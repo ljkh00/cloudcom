@@ -3,7 +3,7 @@
 > **A 10-week, hands-on cloud computing course built around one real app.**
 > Every concept is applied to *CloudEats* — a food delivery platform you build from a single Docker container all the way to a fully monitored, secured, and deployed system.
 
-🌐 **Live course site:** [ljkh00.github.io/2026-cloudcom-labs](https://ljkh00.github.io/2026-cloudcom-labs)
+🌐 **Live course site:** [ljkh00.github.io/cloudcom](https://ljkh00.github.io/cloudcom)
 
 ---
 
@@ -59,8 +59,8 @@ Visit the GitHub Pages link above. No setup required. Works on any device.
 
 ### Option B — Run locally
 ```bash
-git clone https://github.com/ljkh00/2026-cloudcom-labs.git
-cd 2026-cloudcom-labs
+git clone https://github.com/ljkh00/cloudcom.git
+cd cloudcom
 # Open index.html in your browser — no build step needed
 open index.html        # macOS
 xdg-open index.html    # Linux
