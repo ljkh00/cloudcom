@@ -227,7 +227,7 @@
 <!-- ── HERO ── -->
 <div class="lab-hero">
   <div class="hero-inner">
-    <div class="hero-crumb"><a href="week03_Databases_in_the_Cloud.html">← Week 3 Lecture</a> › Lab 3.1</div>
+    <div class="hero-crumb"><a href="index.html">← Week 3 Lecture</a> › Lab 3.1</div>
     <h1>🐳 Docker Compose &amp; MySQL</h1>
     <p style="color:var(--muted);font-size:0.86rem;margin:0.25rem 0 0">Replace the hardcoded menu with a real database — persistent, dynamic, queryable.</p>
     <div class="hero-meta">
@@ -304,6 +304,68 @@
         <div class="flow-box" style="border-color:rgba(0,229,160,0.3);color:var(--green)">🗄️ MySQL :3306</div>
         <div class="flow-arrow">→</div>
         <div class="flow-box" style="border-color:rgba(0,229,160,0.3);color:var(--green)">menu_items table</div>
+      </div>
+
+      <div class="callout amber">
+        <span>🗺️</span>
+        <div><strong>Read this before you start copying code.</strong> This lab has you creating five files (<code>docker-compose.yml</code>, <code>backend/Dockerfile</code>, <code>backend/package.json</code>, <code>backend/server.js</code>, <code>backend/db.js</code>, <code>backend/init.sql</code> — six, actually) one after another. It's easy to paste each block without seeing how they connect, then get lost when something fails. The sub-section below maps every file to its place in the request flow <em>before</em> you type a single line — refer back to it any time a step feels like "just more code to copy."</div>
+      </div>
+
+      <div class="part-header" style="margin-top:1.25rem">
+        <div class="part-pill">Map First</div>
+        <div class="part-title">How a Request Actually Travels: Browser → Node.js :3000 → MySQL :3306 → menu_items</div>
+      </div>
+
+      <p>Four hops, four different files doing the work at each hop. Follow one request for a menu item from start to finish:</p>
+
+      <table class="info-table">
+        <thead><tr><th>Hop</th><th>Who's talking</th><th>File(s) responsible</th><th>What actually happens</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>📄 Browser → 🌐 Node.js <code>:3000</code></td>
+            <td><code>frontend/html/index.html</code> (fetch call)</td>
+            <td>The page in the browser calls <code>fetch('http://[VM-IP]:3000/api/menu')</code>. This is a plain HTTP request leaving the browser and landing on whatever is listening on port 3000.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>🌐 Node.js container is even running</td>
+            <td><code>backend/Dockerfile</code> + <code>backend/package.json</code></td>
+            <td>Before any request can arrive, <code>docker-compose.yml</code> told Docker to <code>build: ./backend</code>. The <strong>Dockerfile</strong> says "install what's in package.json, then run <code>node server.js</code>." <strong>package.json</strong> lists the dependencies (<code>express</code>, <code>mysql2</code>) that make the code in server.js actually work. Without these two files, there is no process listening on 3000 at all.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>🌐 Node.js <code>:3000</code> receives the request</td>
+            <td><code>backend/server.js</code></td>
+            <td>Express (running inside the container that Dockerfile built) matches the route <code>GET /api/menu</code> and runs its handler. That handler needs data — so it turns to <code>db.js</code> for a database connection. server.js never talks to MySQL directly.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>🌐 Node.js → 🗄️ MySQL <code>:3306</code></td>
+            <td><code>backend/db.js</code></td>
+            <td>db.js holds the connection pool, pointed at <code>host: 'db'</code> — the MySQL <strong>service name</strong> from <code>docker-compose.yml</code>, not an IP address. Docker's internal DNS resolves <code>db</code> to the MySQL container. server.js calls <code>db.query(...)</code>; db.js is what actually opens the socket to port 3306.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>🗄️ MySQL <code>:3306</code> → <code>menu_items</code> table</td>
+            <td><code>backend/init.sql</code></td>
+            <td>The <code>menu_items</code> table only exists because <code>docker-compose.yml</code> mounted init.sql into <code>/docker-entrypoint-initdb.d/</code>, and MySQL ran it once on first startup — creating the table and seeding the 7 rows. The query from db.js runs against that table and rows come back up the same chain, in reverse, as JSON.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top:0.75rem"><strong>The one file that ties it all together: <code>docker-compose.yml</code>.</strong> It doesn't sit in this request path at all — but it's what makes every hop above possible before the first request ever fires:</p>
+      <ul class="task-list" style="cursor:default">
+        <li style="cursor:default"><div class="check-box" style="pointer-events:none"></div>Builds the <code>backend</code> service from <code>backend/Dockerfile</code>, and starts the <code>db</code> service from the official MySQL image</li>
+        <li style="cursor:default"><div class="check-box" style="pointer-events:none"></div>Publishes <code>3000:3000</code> so your browser (outside Docker) can reach the backend, and internally exposes <code>3306</code> so <em>only containers on the same network</em> can reach MySQL</li>
+        <li style="cursor:default"><div class="check-box" style="pointer-events:none"></div>Passes <code>DB_HOST: db</code> as an environment variable — this is the name db.js reads to know where MySQL lives</li>
+        <li style="cursor:default"><div class="check-box" style="pointer-events:none"></div>Mounts <code>backend/init.sql</code> into the MySQL container so the <code>menu_items</code> table gets created automatically</li>
+        <li style="cursor:default"><div class="check-box" style="pointer-events:none"></div>Uses <code>depends_on: db: condition: service_healthy</code> so the backend doesn't try to connect before MySQL is actually ready</li>
+      </ul>
+
+      <div class="callout blue">
+        <span>💡</span>
+        <div><strong>If you get lost partway through:</strong> stop and ask which hop you're currently building. Writing <code>backend/Dockerfile</code>? That's hop 2 — it just needs to get Node.js running, nothing to do with MySQL yet. Writing <code>db.js</code>? That's hop 4 — its only job is opening a connection using the service name <code>db</code>. You never need to hold the whole chain in your head at once — just know which link you're on.</div>
       </div>
 
       <p style="margin-bottom:0.5rem"><strong>Learning objectives:</strong></p>
