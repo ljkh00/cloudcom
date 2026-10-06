@@ -130,7 +130,7 @@
 
   /* EXPECTED OUTPUT */
   .out-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.6rem 0 .28rem;}
-  .exp-out{font-family:'Fira Code',monospace;font-size:.76rem;background:rgba(0,229,160,.04);border:1px solid rgba(0,229,160,.15);border-radius:6px;padding:.6rem .85rem;color:#8ee8c4;line-height:1.6;margin-bottom:.5rem;}
+  .exp-out{font-family:'Fira Code',monospace;font-size:.76rem;background:rgba(0,229,160,.04);border:1px solid rgba(0,229,160,.15);border-radius:6px;padding:.6rem .85rem;color:#8ee8c4;line-height:1.6;margin-bottom:.5rem;white-space:pre-wrap;}
 
   /* PACE BLOCKS */
   .pb{border-radius:7px;padding:.6rem .85rem;margin:.5rem 0;font-size:.8rem;line-height:1.55;}
@@ -233,7 +233,7 @@
   <div class="hero-inner">
     <div class="hero-crumb"><a href="index.html">← Week 5 Lecture</a> &rsaquo; Lab 5.1</div>
     <h1>Microservices Split — Refactoring the Monolith</h1>
-    <p class="hero-sub">Break <code>server.js</code> into three independent services: User · Menu · Order. Each service gets its own code, dependencies, and database.</p>
+    <p class="hero-sub">Break the CloudEats monolith (<code>server.js</code> + <code>auth.js</code>) into three independent services: User · Menu · Order. Each service gets its own code, dependencies, and database.</p>
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60–90 min</strong></div>
       <div class="meta-chip">🔧 <strong>Required</strong>&nbsp;All tracks</div>
@@ -248,7 +248,7 @@
 <div class="pace-guide">
   <div class="pace-cards">
     <div class="pace-card b">
-      <div class="pc-label">🟢 Beginner Track (Parts 0–4)</div>
+      <div class="pc-label">🟢 Beginner Track (Parts 0–3, then 6–7)</div>
       <div class="pc-scope">You will extract the <strong>User Service only</strong>. One service, running on its own port. Focus is on understanding <em>why</em> we split, not speed. Analogy-first explanations throughout. Allow 90 min.</div>
     </div>
     <div class="pace-card a">
@@ -298,7 +298,7 @@
   <!-- INTRO -->
   <div class="callout green">
     <span>🎯</span>
-    <div><strong>Goal of this lab:</strong> Your <code>backend/server.js</code> is a monolith — everything in one file. Today you extract it into <strong>three independently runnable services</strong>, each owning its own code, its own <code>package.json</code>, and its own database. If something breaks in one service, the others keep running.</div>
+    <div><strong>Goal of this lab:</strong> Your <code>backend/</code> folder is a monolith — one process, one port, one codebase (<code>server.js</code> + <code>auth.js</code> + <code>db.js</code>). Today you split it into <strong>three independently runnable services</strong>, each owning its own code, its own <code>package.json</code>, and its own database. If something breaks in one service, the others keep running. You will <strong>move</strong> the code you already wrote (register, login, menu) and <strong>write</strong> the parts that so far only existed as shell commands (user lookup, cart, orders).</div>
   </div>
 
   <!-- Before/After diagram -->
@@ -306,16 +306,16 @@
     <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="rgba(0,229,160,.55)"/></marker></defs>
     <rect x="10" y="15" width="185" height="105" rx="7" fill="rgba(255,183,64,.04)" stroke="rgba(255,183,64,.4)" stroke-width="1.8"/>
     <text x="102" y="34" font-size="8.5" font-family="Sora,sans-serif" fill="rgba(255,183,64,.8)" text-anchor="middle" font-weight="700">BEFORE: server.js</text>
-    <text x="102" y="54" font-size="7.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">👤 auth routes</text>
+    <text x="102" y="54" font-size="7.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">👤 auth.js routes</text>
     <text x="102" y="70" font-size="7.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">🍽️ menu routes</text>
-    <text x="102" y="86" font-size="7.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">📦 order routes</text>
-    <text x="102" y="107" font-size="7" font-family="Sora,sans-serif" fill="rgba(255,183,64,.5)" text-anchor="middle">500+ lines · 1 process · 1 port</text>
+    <text x="102" y="86" font-size="7.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">📦 orders — new today</text>
+    <text x="102" y="107" font-size="7" font-family="Sora,sans-serif" fill="rgba(255,183,64,.5)" text-anchor="middle">server.js + auth.js · 1 process · 1 port</text>
     <line x1="197" y1="67" x2="238" y2="67" stroke="rgba(0,229,160,.6)" stroke-width="2.5" marker-end="url(#arr)"/>
     <text x="217" y="59" font-size="7" font-family="Sora,sans-serif" fill="var(--green)" text-anchor="middle" font-weight="700">Lab 5.1</text>
     <rect x="242" y="8" width="125" height="119" rx="6" fill="rgba(0,229,160,.04)" stroke="rgba(0,229,160,.28)" stroke-width="1.5"/>
     <text x="304" y="28" font-size="8" font-family="Sora,sans-serif" fill="var(--green)" text-anchor="middle" font-weight="700">👤 User Service</text>
     <text x="304" y="45" font-size="7" font-family="Fira Code,monospace" fill="rgba(0,229,160,.5)" text-anchor="middle">port 3001</text>
-    <text x="304" y="60" font-size="7.5" font-family="Sora,sans-serif" fill="var(--muted)" text-anchor="middle">register · login · JWT</text>
+    <text x="304" y="60" font-size="7.5" font-family="Sora,sans-serif" fill="var(--muted)" text-anchor="middle">register · login · lookup</text>
     <rect x="255" y="72" width="99" height="44" rx="4" fill="rgba(255,183,64,.06)" stroke="rgba(255,183,64,.18)" stroke-width="1"/>
     <text x="304" y="92" font-size="7" font-family="Sora,sans-serif" fill="var(--amber)" text-anchor="middle">🗄️ MySQL</text>
     <text x="304" y="108" font-size="6.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">users table</text>
@@ -386,33 +386,52 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
     <div class="step open" id="step-p0-2">
       <div class="step-hd" onclick="toggleStep('step-p0-2')">
         <div class="step-num">2</div>
-        <div class="step-label">Backup server.js before touching anything</div>
+        <div class="step-label">Back up server.js and auth.js before touching anything</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">bash — run from backend/ folder</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>cd backend
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — run from backend/ folder</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>cd backend
 cp server.js server.js.monolith
-ls -la server.js*</pre>
-        </div>
-        <div class="out-label">Both files should appear</div>
-        <div class="exp-out">-rw-r--r--  server.js
+cp auth.js auth.js.monolith
+ls -la server.js* auth.js*</pre>
+</div>
+<div class="out-label">All four files should appear</div>
+<div class="exp-out">-rw-r--r--  auth.js
+-rw-r--r--  auth.js.monolith
+-rw-r--r--  server.js
 -rw-r--r--  server.js.monolith</div>
-        <div class="pb b">
-          <div class="pb-label">🟢 Beginner — Think of it like "Save As"</div>
-          You are not deleting anything. You are making a copy of your document with a different name — exactly like "Save As" in Microsoft Word before making big edits. If anything goes wrong, you run <code>node server.js.monolith</code> to get back to normal.
-        </div>
-        <div class="pb adv">
-          <div class="pb-label">🟣 Advanced — This is what Git does automatically</div>
-          In Week 6 you'll learn Git, which snapshots your entire project before every change. This manual <code>cp</code> is a one-file version of <code>git commit</code>. In a real team, nobody merges without committing first — the backup is your safety net.
-        </div>
+<div class="callout blue">
+  <span>💡</span>
+  <div><strong>Know what your monolith contains before you split it.</strong> It is <strong>three files</strong>, not one: <code>server.js</code> (health + menu routes, and mounts the auth routes), <code>auth.js</code> (register + login, from Lab 3.2) and <code>db.js</code> (the MySQL pool, from Lab 3.1). It has <strong>no</strong> <code>GET /api/users/:id</code>, <strong>no</strong> cart routes and <strong>no</strong> order routes — in Lab 4.2 you used <code>redis-cli</code> and <code>mongosh</code> directly, with no API code. So in this lab you <strong>move</strong> register, login and the menu routes, and <strong>write</strong> the user-lookup, cart and order routes as new code.</div>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — optional: list the routes you really have</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>grep -nE <span class="cv">"app\.(get|post|use)"</span> server.js
+grep -nE <span class="cv">"router\.(get|post)"</span> auth.js</pre>
+</div>
+<div class="out-label">You should see these (line numbers will differ)</div>
+<div class="exp-out">server.js: app.get('/health' ...)
+server.js: app.get('/api/menu' ...)
+server.js: app.get('/api/menu/category/:category' ...)
+server.js: app.use('/api/auth', authRoutes)
+auth.js:   router.post('/register' ...)
+auth.js:   router.post('/login' ...)</div>
+<div class="pb b">
+  <div class="pb-label">🟢 Beginner — Think of it like "Save As"</div>
+  You are not deleting anything. You are making a copy of your documents with a different name — exactly like "Save As" in Microsoft Word before making big edits. If anything goes wrong, you can run <code>node server.js.monolith</code> to get back to normal.
+</div>
+<div class="pb adv">
+  <div class="pb-label">🟣 Advanced — This is what Git does automatically</div>
+  In Week 6 you'll learn Git, which snapshots your entire project before every change. This manual <code>cp</code> is a two-file version of <code>git commit</code>. In a real team, nobody merges without committing first — the backup is your safety net.
+</div>
       </div>
     </div>
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 0 done:</strong> 4 containers running · <code>server.js.monolith</code> created. You are ready to start.</div>
+      <div><strong>Part 0 done:</strong> 4 containers running · <code>server.js.monolith</code> and <code>auth.js.monolith</code> created · you know which routes exist and which are new. You are ready to start.</div>
     </div>
   </section>
 
@@ -424,7 +443,7 @@ ls -la server.js*</pre>
       <span class="part-time">10 min · All tracks</span>
     </div>
 
-    <p>Before cutting any code, understand what moves where. Open <code>backend/server.js</code> in VS Code and add comment headers above each logical group of routes. This makes the service boundaries <em>visible</em> before you start splitting.</p>
+    <p>Before cutting any code, work out what moves where. Open <code>backend/server.js</code> and <code>backend/auth.js</code> in VS Code and label what each service will own. This makes the service boundaries <em>visible</em> — and shows you which routes you will <strong>move</strong> and which you will <strong>write fresh</strong>.</p>
 
     <!-- ── EXPAND / COLLAPSE CONTROLS ── -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;padding:0.4rem 0;">
@@ -442,57 +461,53 @@ ls -la server.js*</pre>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="callout blue">
-          <span>💡</span>
-          <div>Find each group of routes in your file and add the corresponding comment block above it. You are <strong>not deleting anything yet</strong> — just labelling zones.</div>
-        </div>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">backend/server.js — add comment headers only</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm">// ════════════════════════════════════════════════════
-// 🟢 USER SERVICE ZONE  →  services/user-service/
-//    Deps: express · mysql2 · bcrypt · jsonwebtoken
-//    DB:   MySQL  (users table)
-// ════════════════════════════════════════════════════</span>
-<span class="cm">// app.post('/api/auth/register', ...)</span>
-<span class="cm">// app.post('/api/auth/login', ...)</span>
-<span class="cm">// app.get('/api/users/:id', ...)</span>
+<div class="callout blue">
+  <span>💡</span>
+  <div>Paste this comment block near the top of <code>backend/server.js</code>, just below the <code>require</code> lines. It is <strong>comments only</strong> — you are not deleting or moving anything yet. Read each zone: the <strong>EXISTS</strong> lines tell you what you can copy from; the <strong>NEW</strong> lines are code this lab gives you in full.</div>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">backend/server.js — add comment headers only</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm">// ════════════════════════════════════════════════════</span>
+<span class="cm">// 🟢 USER SERVICE ZONE  →  services/user-service/</span>
+<span class="cm">//    Deps: express · mysql2 · bcrypt · cors</span>
+<span class="cm">//    DB:   MySQL  (users table)</span>
+<span class="cm">//    EXISTS today (in auth.js):  POST /register · POST /login</span>
+<span class="cm">//    NEW in Lab 5.1:             GET /api/users/:id</span>
+<span class="cm">// ════════════════════════════════════════════════════</span>
 
-<span class="cm">// ════════════════════════════════════════════════════
-// 🔵 MENU SERVICE ZONE  →  services/menu-service/
-//    Deps: express · mysql2
-//    DB:   MySQL  (menu_items table)
-// ════════════════════════════════════════════════════</span>
-<span class="cm">// app.get('/api/menu', ...)</span>
-<span class="cm">// app.get('/api/menu/:id', ...)</span>
-<span class="cm">// app.get('/api/menu/category/:cat', ...)</span>
+<span class="cm">// ════════════════════════════════════════════════════</span>
+<span class="cm">// 🔵 MENU SERVICE ZONE  →  services/menu-service/</span>
+<span class="cm">//    Deps: express · mysql2 · cors</span>
+<span class="cm">//    DB:   MySQL  (menu_items table)</span>
+<span class="cm">//    EXISTS today (in server.js): GET /api/menu · GET /api/menu/category/:category</span>
+<span class="cm">//    NEW in Lab 5.1:              GET /api/menu/:id</span>
+<span class="cm">// ════════════════════════════════════════════════════</span>
 
-<span class="cm">// ════════════════════════════════════════════════════
-// 🟣 ORDER SERVICE ZONE  →  services/order-service/
-//    Deps: express · mongodb · redis · jsonwebtoken
-//    DB:   MongoDB (orders) + Redis (cart)
-// ════════════════════════════════════════════════════</span>
-<span class="cm">// app.get('/api/cart/:userId', ...)</span>
-<span class="cm">// app.post('/api/cart/:userId/items', ...)</span>
-<span class="cm">// app.post('/api/orders', ...)</span>
-<span class="cm">// app.get('/api/orders/user/:userId', ...)</span></pre>
-        </div>
-        <div class="wh g">
-          <div class="wh-label">🔍 Why annotate before cutting?</div>
-          Professional refactoring always starts with understanding. By labelling zones you can immediately see: (1) which <em>npm packages</em> each service needs in its own <code>package.json</code>, and (2) which database connection code moves with each service. This prevents missed dependencies when you extract.
-        </div>
-        <div class="img-ph">
-          <div class="img-ph-icon">📸</div>
-          <div>
-            <div class="img-ph-label">Your Screenshot — Annotated server.js in VS Code showing all 3 zones</div>
-            <div class="img-ph-desc">VS Code with <code>server.js</code> open showing all three comment zone headers clearly visible in the editor. The three colour-coded sections should be visually distinct. Replace this placeholder with your screenshot.</div>
-          </div>
-        </div>
+<span class="cm">// ════════════════════════════════════════════════════</span>
+<span class="cm">// 🟣 ORDER SERVICE ZONE  →  services/order-service/</span>
+<span class="cm">//    Deps: express · mongodb · redis · cors</span>
+<span class="cm">//    DB:   MongoDB (orders) + Redis (cart)</span>
+<span class="cm">//    EXISTS today: nothing — Lab 4.2 used redis-cli and mongosh only</span>
+<span class="cm">//    NEW in Lab 5.1: cart routes + order routes (all written fresh)</span>
+<span class="cm">// ════════════════════════════════════════════════════</span></pre>
+</div>
+<div class="wh g">
+  <div class="wh-label">🔍 Why annotate before cutting?</div>
+  Professional refactoring always starts with understanding. By labelling zones you can immediately see: (1) which <em>npm packages</em> each service needs in its own <code>package.json</code>, (2) which database connection code moves with each service, and (3) which behaviour is genuinely <em>new</em>. Splitting code is easy; discovering halfway through that a route never existed is not.
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — Annotated server.js in VS Code showing all 3 zones</div>
+    <div class="img-ph-desc">VS Code with <code>server.js</code> open showing the three zone comment blocks clearly visible in the editor. Replace this placeholder with your screenshot.</div>
+  </div>
+</div>
       </div>
     </div>
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 1 done:</strong> Three service zones labelled in <code>server.js</code>. You can see exactly what belongs to each service before you start moving code.</div>
+      <div><strong>Part 1 done:</strong> Three service zones labelled. You know what you are moving (register, login, menu routes) and what you will write fresh (user lookup, menu-by-id, cart, orders).</div>
     </div>
   </section>
 
@@ -561,7 +576,7 @@ services/order-service/src/</div>
 
     <div class="callout blue">
       <span>🖥️</span>
-      <div><strong>Split-screen technique:</strong> In VS Code, right-click on the <code>server.js.monolith</code> tab → "Split Right". You'll have the monolith on the left and the new service file on the right. Copy routes from left to right — <strong>never delete from the left</strong>.</div>
+      <div><strong>Split-screen technique:</strong> In VS Code, right-click the <code>backend/auth.js</code> tab → "Split Right". You'll have the monolith's auth code on the left and the new service file on the right. Compare, then copy from left to right — <strong>never delete from the left</strong>.</div>
     </div>
 
     <div class="step open" id="step-p3-1">
@@ -571,102 +586,178 @@ services/order-service/src/</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <p>Create a new file: <code>services/user-service/package.json</code></p>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">services/user-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>{
+<p>Create a new file: <code>services/user-service/package.json</code></p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/user-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>{
   <span class="ca">"name"</span>: <span class="cv">"user-service"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats User &amp; Auth Service"</span>,
   <span class="ca">"main"</span>: <span class="cv">"src/server.js"</span>,
   <span class="ca">"scripts"</span>: {
-    <span class="ca">"start"</span>: <span class="cv">"node src/server.js"</span>,
-    <span class="ca">"dev"</span>:   <span class="cv">"nodemon src/server.js"</span>
+    <span class="ca">"start"</span>: <span class="cv">"node src/server.js"</span>
   },
   <span class="ca">"dependencies"</span>: {
-    <span class="ca">"bcrypt"</span>:        <span class="cv">"^5.1.0"</span>,
-    <span class="ca">"cors"</span>:          <span class="cv">"^2.8.5"</span>,
-    <span class="ca">"express"</span>:       <span class="cv">"^4.18.2"</span>,
-    <span class="ca">"jsonwebtoken"</span>:  <span class="cv">"^9.0.0"</span>,
-    <span class="ca">"mysql2"</span>:        <span class="cv">"^3.6.0"</span>
+    <span class="ca">"bcrypt"</span>:  <span class="cv">"^5.1.1"</span>,
+    <span class="ca">"cors"</span>:    <span class="cv">"^2.8.5"</span>,
+    <span class="ca">"express"</span>: <span class="cv">"^4.18.2"</span>,
+    <span class="ca">"mysql2"</span>:  <span class="cv">"^3.6.0"</span>
   }
 }</pre>
-        </div>
-        <div class="wh g">
-          <div class="wh-label">🔍 Why no Redis or MongoDB here?</div>
-          The User Service handles only authentication — it uses MySQL only. <strong>Listing only the packages you actually need</strong> means: faster <code>npm install</code>, smaller Docker image, fewer security vulnerabilities. This is the "minimum footprint" principle in microservices.
-        </div>
+</div>
+<div class="wh g">
+  <div class="wh-label">🔍 Why no Redis, MongoDB or JWT here?</div>
+  The User Service handles only accounts — it uses MySQL only, and there are no tokens yet (JWT arrives in Week 8 and at the gateway in Lab 5.2). <strong>Listing only the packages you actually need</strong> means: faster <code>npm install</code>, smaller Docker image, fewer security vulnerabilities. This is the "minimum footprint" principle in microservices.
+</div>
       </div>
     </div>
 
     <div class="step open" id="step-p3-2">
       <div class="step-hd" onclick="toggleStep('step-p3-2')">
         <div class="step-num">6</div>
-        <div class="step-label">Create src/server.js — copy auth routes from monolith</div>
+        <div class="step-label">Create src/server.js — User Service (full code)</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <p>Create <code>services/user-service/src/server.js</code>. Use the monolith as a reference (left panel). The structure below is the scaffold — <strong>paste your actual route handler code into each placeholder comment</strong>.</p>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">services/user-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
+<p>Create <code>services/user-service/src/server.js</code> and paste the <strong>whole file</strong> below. <code>register</code> and <code>login</code> are the same logic you wrote in <code>backend/auth.js</code> (Lab 3.2) — only the wrapper changed. <code>GET /api/users/:id</code> is <strong>new</strong>: the Order Service will call it in Part 8.</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/user-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> mysql   = require(<span class="cv">'mysql2/promise'</span>);
 <span class="ck">const</span> bcrypt  = require(<span class="cv">'bcrypt'</span>);
-<span class="ck">const</span> jwt     = require(<span class="cv">'jsonwebtoken'</span>);
 <span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
 
 <span class="ck">const</span> app = express();
 app.use(cors());
 app.use(express.json());
 
+<span class="ck">const</span> SALT_ROUNDS = 10;   <span class="cm">// same value as Lab 3.2 — never go below 10</span>
+
 <span class="cm">// ── Health check endpoint (required for Docker Compose)</span>
-app.get(<span class="cv">'/health'</span>, (req, res) =>
-  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'user-service'</span>, port: <span class="cp">3001</span> })
+app.get(<span class="cv">'/health'</span>, (req, res) =&gt;
+  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'user-service'</span>, port: 3001 })
 );
 
-<span class="cm">// ── MySQL connection (users DB only)</span>
+<span class="cm">// ── MySQL connection — same settings as backend/db.js (Lab 3.1)</span>
 <span class="ck">const</span> db = mysql.createPool({
-  host:     process.env.MYSQL_HOST     || <span class="cv">'db'</span>,
-  user:     process.env.MYSQL_USER     || <span class="cv">'root'</span>,
-  password: process.env.MYSQL_PASSWORD || <span class="cv">'password'</span>,
-  database: process.env.MYSQL_DATABASE || <span class="cv">'cloudeats'</span>,
+  host:     process.env.DB_HOST     || <span class="cv">'db'</span>,
+  user:     process.env.DB_USER     || <span class="cv">'cloudeats_user'</span>,
+  password: process.env.DB_PASSWORD || <span class="cv">'cloudeats_password'</span>,
+  database: process.env.DB_NAME     || <span class="cv">'cloudeats_db'</span>,
+  waitForConnections: true,
+  connectionLimit:    10,
+  queueLimit:         0
 });
 
-<span class="cm">// ── PASTE your /api/auth/register route here ──────────</span>
-app.post(<span class="cv">'/api/auth/register'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
+<span class="cm">// ── POST /api/auth/register  (moved from backend/auth.js, Lab 3.2)</span>
+app.post(<span class="cv">'/api/auth/register'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">const</span> { email, password, full_name, phone } = req.body;
+
+  <span class="ck">if</span> (!email || !password || !full_name) {
+    <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'Email, password, and full name are required'</span> });
+  }
+  <span class="ck">if</span> (password.length &lt; 8) {
+    <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'Password must be at least 8 characters'</span> });
+  }
+
+  <span class="ck">try</span> {
+    <span class="ck">const</span> password_hash = <span class="ck">await</span> bcrypt.hash(password, SALT_ROUNDS);
+    <span class="ck">const</span> [result] = <span class="ck">await</span> db.query(
+      <span class="cv">'INSERT INTO users (email, password_hash, full_name, phone) VALUES (?, ?, ?, ?)'</span>,
+      [email, password_hash, full_name, phone || null]
+    );
+    res.status(201).json({
+      message: <span class="cv">'Account created successfully'</span>,
+      userId:  result.insertId
+    });
+  } <span class="ck">catch</span> (err) {
+    <span class="ck">if</span> (err.code === <span class="cv">'ER_DUP_ENTRY'</span>) {
+      <span class="ck">return</span> res.status(409).json({ error: <span class="cv">'Email already registered'</span> });
+    }
+    console.error(<span class="cv">'Registration error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Registration failed'</span> });
+  }
 });
 
-<span class="cm">// ── PASTE your /api/auth/login route here ─────────────</span>
-app.post(<span class="cv">'/api/auth/login'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
+<span class="cm">// ── POST /api/auth/login  (moved from backend/auth.js, Lab 3.2)</span>
+app.post(<span class="cv">'/api/auth/login'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">const</span> { email, password } = req.body;
+
+  <span class="ck">if</span> (!email || !password) {
+    <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'Email and password are required'</span> });
+  }
+
+  <span class="ck">try</span> {
+    <span class="ck">const</span> [rows] = <span class="ck">await</span> db.query(
+      <span class="cv">'SELECT id, email, password_hash, full_name FROM users WHERE email = ?'</span>,
+      [email]
+    );
+    <span class="cm">// Same message for "not found" and "wrong password" (no email enumeration)</span>
+    <span class="ck">if</span> (rows.length === 0) {
+      <span class="ck">return</span> res.status(401).json({ error: <span class="cv">'Invalid credentials'</span> });
+    }
+
+    <span class="ck">const</span> user  = rows[0];
+    <span class="ck">const</span> match = <span class="ck">await</span> bcrypt.compare(password, user.password_hash);
+    <span class="ck">if</span> (!match) {
+      <span class="ck">return</span> res.status(401).json({ error: <span class="cv">'Invalid credentials'</span> });
+    }
+
+    <span class="cm">// Week 8 will return a JWT here instead</span>
+    res.json({
+      message:  <span class="cv">'Login successful'</span>,
+      userId:   user.id,
+      fullName: user.full_name,
+      email:    user.email
+    });
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Login error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Login failed'</span> });
+  }
 });
 
-<span class="cm">// ── PASTE your /api/users/:id route here ──────────────</span>
-app.get(<span class="cv">'/api/users/:id'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
+<span class="cm">// ── GET /api/users/:id  (NEW in Lab 5.1 — Order Service calls this in Part 8)</span>
+app.get(<span class="cv">'/api/users/:id'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">try</span> {
+    <span class="cm">// Never select password_hash here — other services will call this route</span>
+    <span class="ck">const</span> [rows] = <span class="ck">await</span> db.query(
+      <span class="cv">'SELECT id, email, full_name, phone, created_at FROM users WHERE id = ?'</span>,
+      [req.params.id]
+    );
+    <span class="ck">if</span> (rows.length === 0) {
+      <span class="ck">return</span> res.status(404).json({ error: <span class="cv">'User not found'</span> });
+    }
+    res.json(rows[0]);
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'User lookup error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Could not load user'</span> });
+  }
 });
 
-<span class="ck">const</span> PORT = process.env.PORT || <span class="cp">3001</span>;
-app.listen(PORT, () =>
+<span class="ck">const</span> PORT = process.env.PORT || 3001;
+app.listen(PORT, () =&gt;
   console.log(<span class="cv">`[user-service] Running on http://localhost:${PORT}`</span>)
 );</pre>
-        </div>
-        <div class="pb b">
-          <div class="pb-label">🟢 Beginner — Step-by-step copy process</div>
-          1. Left panel: open <code>backend/server.js.monolith</code> · 2. Find your register route (search: <code>Ctrl+F</code> → type <code>/api/auth/register</code>) · 3. Select everything inside the function body · 4. Right panel: click inside the matching placeholder comment · 5. Paste. Repeat for login and get-user. <strong>Test that it still looks like valid JS</strong> — every opening <code>{</code> should have a closing <code>}</code>.
-        </div>
-        <div class="pb a">
-          <div class="pb-label">🔵 Average — Key difference from monolith</div>
-          Notice the DB connection now uses <code>process.env.MYSQL_HOST</code> instead of <code>'localhost'</code>. When running inside Docker Compose, the MySQL container is accessible by the service name <code>db</code>, not localhost. The <code>|| 'db'</code> fallback handles the Docker environment automatically.
-        </div>
-        <div class="img-ph">
-          <div class="img-ph-icon">📸</div>
-          <div>
-            <div class="img-ph-label">Your Screenshot — Split-screen: monolith left · User Service right</div>
-            <div class="img-ph-desc">VS Code split view showing <code>server.js.monolith</code> on the left and your new <code>user-service/src/server.js</code> on the right. Show both files open with at least one route partially migrated. Replace this placeholder.</div>
-          </div>
-        </div>
+</div>
+<div class="pb b">
+  <div class="pb-label">🟢 Beginner — What changed compared with auth.js?</div>
+  Put <code>auth.js</code> on the left and this file on the right. Find the register handler on both sides — the body is the same. Two differences: (1) the path is written in full, <code>'/api/auth/register'</code> instead of <code>'/register'</code>, because this service has no <code>/api/auth</code> mount; (2) <code>db</code> is created in this same file instead of coming from <code>require('./db')</code>. <strong>Test that it still looks like valid JS</strong> — every opening <code>{</code> needs a closing <code>}</code>.
+</div>
+<div class="pb a">
+  <div class="pb-label">🔵 Average — Same settings, new home</div>
+  The pool reads <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code> and <code>DB_NAME</code> — the <strong>same variable names</strong> as <code>backend/db.js</code> and your Lab 3.1 compose file, so the credentials you already configured still apply. Inside Docker Compose the MySQL container is reachable by its service name <code>db</code>, not <code>localhost</code>; the <code>|| 'db'</code> fallback handles that.
+</div>
+<div class="wh p">
+  <div class="wh-label">🔍 Why does GET /api/users/:id not select password_hash?</div>
+  Other services will call this route. A route that other services depend on must never leak secrets — even by accident. It returns only <code>id, email, full_name, phone, created_at</code>.
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — Split-screen: auth.js left · User Service right</div>
+    <div class="img-ph-desc">VS Code split view showing <code>backend/auth.js</code> on the left and your new <code>user-service/src/server.js</code> on the right. Replace this placeholder.</div>
+  </div>
+</div>
       </div>
     </div>
 
@@ -687,7 +778,7 @@ node src/server.js</pre>
         <div class="exp-out">[user-service] Running on http://localhost:3001</div>
         <div class="callout amber">
           <span>⚠️</span>
-          <div><strong>MySQL connection error is expected here.</strong> Running outside Docker, the service can't reach the MySQL container. That's fine — we only confirm the syntax is valid and the server starts. The real test happens in Part 7 when we run everything through Docker Compose.</div>
+          <div><strong>Only <code>/health</code> will work here.</strong> Running outside Docker, the service can't reach the MySQL container, so register/login would fail. That's fine — we only confirm the syntax is valid and the server starts. The real test happens in Part 7 when we run everything through Docker Compose. Press <code>Ctrl+C</code> to stop it.</div>
         </div>
         <div class="trouble" onclick="toggleTrouble(this, event)">
           <div class="trouble-hd"><span>🔴</span>&nbsp;SyntaxError on startup<span class="trouble-arrow">▶</span></div>
@@ -698,11 +789,11 @@ node src/server.js</pre>
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 3 done:</strong> User Service has its own <code>package.json</code> and <code>src/server.js</code> with all auth routes migrated. Server starts without syntax errors.</div>
+      <div><strong>Part 3 done:</strong> User Service has its own <code>package.json</code> and <code>src/server.js</code> with register, login and user lookup. Server starts without syntax errors.</div>
     </div>
     <div class="callout green" style="margin-top:.75rem">
       <span>🟢</span>
-      <div><strong>Beginner track — well done, you're finished!</strong> Skip ahead to <a href="#p6">Part 6 (Docker Compose)</a> and run just the User Service container. Parts 4 and 5 are for Average and Advanced students.</div>
+      <div><strong>Beginner track — well done, you're finished!</strong> Skip ahead to <a href="#p6">Part 6 (Docker Compose)</a>: add <strong>only</strong> the <code>user-service</code> block, then in Part 7 do steps 14, 15 and 15b for the User Service only. Parts 4 and 5 are for Average and Advanced students.</div>
     </div>
   </section>
 
@@ -743,14 +834,14 @@ node src/server.js</pre>
     <div class="step open" id="step-p4-2">
       <div class="step-hd" onclick="toggleStep('step-p4-2')">
         <div class="step-num">9</div>
-        <div class="step-label">Create src/server.js — paste menu routes from monolith</div>
+        <div class="step-label">Create src/server.js — Menu Service (full code)</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <p>Create <code>services/menu-service/src/server.js</code></p>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
+<p>Create <code>services/menu-service/src/server.js</code> and paste the whole file. Two routes are moved from <code>backend/server.js</code> (Lab 3.1); <code>GET /api/menu/:id</code> is new.</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> mysql   = require(<span class="cv">'mysql2/promise'</span>);
 <span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
 
@@ -758,49 +849,86 @@ node src/server.js</pre>
 app.use(cors());
 app.use(express.json());
 
-app.get(<span class="cv">'/health'</span>, (req, res) =>
-  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'menu-service'</span>, port: <span class="cp">3002</span> })
+app.get(<span class="cv">'/health'</span>, (req, res) =&gt;
+  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'menu-service'</span>, port: 3002 })
 );
 
+<span class="cm">// ── MySQL connection — same settings as backend/db.js (Lab 3.1)</span>
 <span class="ck">const</span> db = mysql.createPool({
-  host:     process.env.MYSQL_HOST     || <span class="cv">'db'</span>,
-  user:     process.env.MYSQL_USER     || <span class="cv">'root'</span>,
-  password: process.env.MYSQL_PASSWORD || <span class="cv">'password'</span>,
-  database: process.env.MYSQL_DATABASE || <span class="cv">'cloudeats'</span>,
+  host:     process.env.DB_HOST     || <span class="cv">'db'</span>,
+  user:     process.env.DB_USER     || <span class="cv">'cloudeats_user'</span>,
+  password: process.env.DB_PASSWORD || <span class="cv">'cloudeats_password'</span>,
+  database: process.env.DB_NAME     || <span class="cv">'cloudeats_db'</span>,
+  waitForConnections: true,
+  connectionLimit:    10,
+  queueLimit:         0
 });
 
-<span class="cm">// ── PASTE your /api/menu routes here ──────────────────</span>
-app.get(<span class="cv">'/api/menu'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
-});
-app.get(<span class="cv">'/api/menu/:id'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
-});
-app.get(<span class="cv">'/api/menu/category/:cat'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith (if exists)</span>
+<span class="cm">// ── GET /api/menu  (moved from backend/server.js, Lab 3.1)</span>
+app.get(<span class="cv">'/api/menu'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">try</span> {
+    <span class="ck">const</span> [rows] = <span class="ck">await</span> db.query(<span class="cv">'SELECT * FROM menu_items ORDER BY category, name'</span>);
+    res.json({ success: true, data: rows });
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Menu fetch error:'</span>, err.message);
+    res.status(500).json({ success: false, error: <span class="cv">'Could not load menu'</span> });
+  }
 });
 
-<span class="ck">const</span> PORT = process.env.PORT || <span class="cp">3002</span>;
-app.listen(PORT, () =>
+<span class="cm">// ── GET /api/menu/category/:category  (moved from backend/server.js, Lab 3.1)</span>
+app.get(<span class="cv">'/api/menu/category/:category'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">try</span> {
+    <span class="ck">const</span> [rows] = <span class="ck">await</span> db.query(
+      <span class="cv">'SELECT * FROM menu_items WHERE category = ? ORDER BY name'</span>,
+      [req.params.category]
+    );
+    res.json({ success: true, data: rows });
+  } <span class="ck">catch</span> (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+<span class="cm">// ── GET /api/menu/:id  (NEW in Lab 5.1)</span>
+app.get(<span class="cv">'/api/menu/:id'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">try</span> {
+    <span class="ck">const</span> [rows] = <span class="ck">await</span> db.query(
+      <span class="cv">'SELECT * FROM menu_items WHERE id = ?'</span>,
+      [req.params.id]
+    );
+    <span class="ck">if</span> (rows.length === 0) {
+      <span class="ck">return</span> res.status(404).json({ success: false, error: <span class="cv">'Menu item not found'</span> });
+    }
+    res.json({ success: true, data: rows[0] });
+  } <span class="ck">catch</span> (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+<span class="ck">const</span> PORT = process.env.PORT || 3002;
+app.listen(PORT, () =&gt;
   console.log(<span class="cv">`[menu-service] Running on http://localhost:${PORT}`</span>)
 );</pre>
-        </div>
-        <div class="pb a">
-          <div class="pb-label">🔵 Average — Notice what is NOT here</div>
-          No <code>bcrypt</code>, no <code>redis</code>, no <code>mongodb</code>. The Menu Service is beautifully simple: it just reads from one MySQL table and returns JSON. This is the point of service separation — each service is focused and simple by design.
-        </div>
-        <div class="img-ph">
-          <div class="img-ph-icon">📸</div>
-          <div>
-            <div class="img-ph-label">Your Screenshot — Menu Service src/server.js with routes pasted in</div>
-            <div class="img-ph-desc">VS Code showing <code>services/menu-service/src/server.js</code> with your actual menu route handler code filled in (not the placeholder comments). Replace this placeholder with your screenshot.</div>
-          </div>
-        </div>
+</div>
+<div class="pb a">
+  <div class="pb-label">🔵 Average — Notice what is NOT here</div>
+  No <code>bcrypt</code>, no <code>redis</code>, no <code>mongodb</code>. The Menu Service is beautifully simple: it just reads from one MySQL table and returns JSON. This is the point of service separation — each service is focused and simple by design.
+</div>
+<div class="pb adv">
+  <div class="pb-label">🟣 Advanced — Why is /category/:category above /:id?</div>
+  Express matches routes in the order you declare them. <code>/api/menu/category/Breakfast</code> has two segments after <code>/menu</code>, so it would not match <code>/:id</code> anyway — but a request to <code>/api/menu/category</code> would. Declaring the more specific route first is a habit worth keeping.
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — Menu Service src/server.js</div>
+    <div class="img-ph-desc">VS Code showing <code>services/menu-service/src/server.js</code> with the three menu routes. Replace this placeholder with your screenshot.</div>
+  </div>
+</div>
       </div>
     </div>
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 4 done:</strong> Menu Service scaffolded with all menu routes migrated from the monolith.</div>
+      <div><strong>Part 4 done:</strong> Menu Service created — two routes moved from the monolith, one new.</div>
     </div>
   </section>
 
@@ -811,110 +939,205 @@ app.listen(PORT, () =>
       <span class="part-title">📦 Extract the Order Service</span>
       <span class="part-time">15 min · Average + Advanced</span>
     </div>
-    <p>Order Service is the most complex — it uses <strong>both</strong> MongoDB (for order history) and Redis (for shopping cart sessions).</p>
+    <p>Order Service is the most complex — it uses <strong>both</strong> MongoDB (for order history) and Redis (for shopping cart sessions). In Lab 4.2 you did these operations by hand in <code>redis-cli</code> and <code>mongosh</code>; here the same operations become API routes. This is <strong>new code</strong> — there is nothing to copy from the monolith.</p>
 
     <div class="step open" id="step-p5-1">
       <div class="step-hd" onclick="toggleStep('step-p5-1')">
         <div class="step-num">10</div>
-        <div class="step-label">Create package.json — Order Service needs 3 databases</div>
+        <div class="step-label">Create package.json — Order Service needs Redis and MongoDB</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">services/order-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>{
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/order-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>{
   <span class="ca">"name"</span>: <span class="cv">"order-service"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats Cart &amp; Order Fulfilment Service"</span>,
   <span class="ca">"main"</span>: <span class="cv">"src/server.js"</span>,
   <span class="ca">"scripts"</span>: { <span class="ca">"start"</span>: <span class="cv">"node src/server.js"</span> },
   <span class="ca">"dependencies"</span>: {
-    <span class="ca">"cors"</span>:          <span class="cv">"^2.8.5"</span>,
-    <span class="ca">"express"</span>:       <span class="cv">"^4.18.2"</span>,
-    <span class="ca">"jsonwebtoken"</span>:  <span class="cv">"^9.0.0"</span>,
-    <span class="ca">"mongodb"</span>:       <span class="cv">"^6.1.0"</span>,
-    <span class="ca">"redis"</span>:         <span class="cv">"^4.6.0"</span>
+    <span class="ca">"cors"</span>:    <span class="cv">"^2.8.5"</span>,
+    <span class="ca">"express"</span>: <span class="cv">"^4.18.2"</span>,
+    <span class="ca">"mongodb"</span>: <span class="cv">"^6.1.0"</span>,
+    <span class="ca">"redis"</span>:   <span class="cv">"^4.6.0"</span>
   }
 }</pre>
-        </div>
+</div>
       </div>
     </div>
 
     <div class="step open" id="step-p5-2">
       <div class="step-hd" onclick="toggleStep('step-p5-2')">
         <div class="step-num">11</div>
-        <div class="step-label">Create src/server.js — Order Service scaffold</div>
+        <div class="step-label">Create src/server.js — Order Service (full code)</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">services/order-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="ck">const</span> express  = require(<span class="cv">'express'</span>);
+<p>Create <code>services/order-service/src/server.js</code> and paste the whole file. Read it top to bottom: it is Lab 4.2 turned into routes — <code>SET ... EX</code> becomes <code>POST /api/cart/:userId/items</code>, <code>insertOne</code> + <code>DEL</code> becomes <code>POST /api/orders</code>.</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/order-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> { MongoClient } = require(<span class="cv">'mongodb'</span>);
-<span class="ck">const</span> redis    = require(<span class="cv">'redis'</span>);
-<span class="ck">const</span> jwt      = require(<span class="cv">'jsonwebtoken'</span>);
-<span class="ck">const</span> cors     = require(<span class="cv">'cors'</span>);
+<span class="ck">const</span> redis   = require(<span class="cv">'redis'</span>);
+<span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
 
 <span class="ck">const</span> app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get(<span class="cv">'/health'</span>, (req, res) =>
-  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'order-service'</span>, port: <span class="cp">3003</span> })
+<span class="ck">const</span> CART_TTL = 3600;   <span class="cm">// seconds — carts expire after 1 hour (Lab 4.2: SET ... EX)</span>
+
+app.get(<span class="cv">'/health'</span>, (req, res) =&gt;
+  res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'order-service'</span>, port: 3003 })
 );
 
-<span class="cm">// ── MongoDB connection</span>
+<span class="cm">// ── MongoDB connection (database name matches Lab 4.2: cloudeats_db)</span>
 <span class="ck">const</span> MONGO_URL = process.env.MONGO_URL || <span class="cv">'mongodb://mongo:27017'</span>;
 <span class="ck">const</span> mongoClient = <span class="ck">new</span> MongoClient(MONGO_URL);
 <span class="ck">let</span> ordersDb;
-mongoClient.connect().then(() => {
-  ordersDb = mongoClient.db(<span class="cv">'cloudeats'</span>);
-  console.log(<span class="cv">'[order-service] MongoDB connected'</span>);
-});
+mongoClient.connect()
+  .then(() =&gt; {
+    ordersDb = mongoClient.db(<span class="cv">'cloudeats_db'</span>);
+    console.log(<span class="cv">'[order-service] MongoDB connected'</span>);
+  })
+  .<span class="ck">catch</span>(err =&gt; console.error(<span class="cv">'[order-service] MongoDB error:'</span>, err.message));
 
 <span class="cm">// ── Redis connection</span>
 <span class="ck">const</span> REDIS_URL = process.env.REDIS_URL || <span class="cv">'redis://redis:6379'</span>;
 <span class="ck">const</span> redisClient = redis.createClient({ url: REDIS_URL });
-redisClient.connect().then(() =>
-  console.log(<span class="cv">'[order-service] Redis connected'</span>)
-);
+redisClient.on(<span class="cv">'error'</span>, err =&gt; console.error(<span class="cv">'[order-service] Redis error:'</span>, err.message));
+redisClient.connect()
+  .then(() =&gt; console.log(<span class="cv">'[order-service] Redis connected'</span>))
+  .<span class="ck">catch</span>(err =&gt; console.error(<span class="cv">'[order-service] Redis connect failed:'</span>, err.message));
 
-<span class="cm">// ── PASTE your /api/cart routes here ─────────────────</span>
-app.get(<span class="cv">'/api/cart/:userId'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
-});
-app.post(<span class="cv">'/api/cart/:userId/items'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
+<span class="cm">// ── Helpers</span>
+<span class="ck">const</span> cartKey   = (userId) =&gt; <span class="cv">`cart:user${userId}`</span>;            <span class="cm">// e.g. cart:user1 (Lab 4.2)</span>
+<span class="ck">const</span> calcTotal = (items) =&gt;
+  Math.round(items.reduce((sum, i) =&gt; sum + i.qty * i.price, 0) * 100) / 100;
+
+<span class="cm">// ── GET /api/cart/:userId  — read the cart from Redis</span>
+app.get(<span class="cv">'/api/cart/:userId'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">try</span> {
+    <span class="ck">const</span> raw = <span class="ck">await</span> redisClient.get(cartKey(req.params.userId));
+    res.json(raw ? JSON.parse(raw) : { items: [], total: 0 });
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Cart read error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Could not read cart'</span> });
+  }
 });
 
-<span class="cm">// ── PASTE your /api/orders routes here ───────────────</span>
-app.post(<span class="cv">'/api/orders'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
-});
-app.get(<span class="cv">'/api/orders/user/:userId'</span>, async (req, res) => {
-  <span class="cm">// copy from server.js.monolith</span>
+<span class="cm">// ── POST /api/cart/:userId/items  — add an item   body: { name, qty, price }</span>
+app.post(<span class="cv">'/api/cart/:userId/items'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">const</span> { name, qty, price } = req.body;
+  <span class="ck">if</span> (!name || !(qty &gt; 0) || !(price &gt;= 0)) {
+    <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'name, qty (&gt; 0) and price are required'</span> });
+  }
+
+  <span class="ck">try</span> {
+    <span class="ck">const</span> key  = cartKey(req.params.userId);
+    <span class="ck">const</span> raw  = <span class="ck">await</span> redisClient.get(key);
+    <span class="ck">const</span> cart = raw ? JSON.parse(raw) : { items: [], total: 0 };
+
+    <span class="ck">const</span> existing = cart.items.find(i =&gt; i.name === name);
+    <span class="ck">if</span> (existing) existing.qty += qty;
+    <span class="ck">else</span> cart.items.push({ name, qty, price });
+
+    cart.total = calcTotal(cart.items);
+    <span class="ck">await</span> redisClient.set(key, JSON.stringify(cart), { EX: CART_TTL });
+    res.status(201).json(cart);
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Cart write error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Could not update cart'</span> });
+  }
 });
 
-<span class="ck">const</span> PORT = process.env.PORT || <span class="cp">3003</span>;
-app.listen(PORT, () =>
+<span class="cm">// ── POST /api/orders  — checkout   body: { userId, items? }  (items default to the cart)</span>
+app.post(<span class="cv">'/api/orders'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">const</span> userId = Number(req.body.userId);
+  <span class="ck">if</span> (!userId) {
+    <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'userId is required'</span> });
+  }
+  <span class="ck">if</span> (!ordersDb) {
+    <span class="ck">return</span> res.status(503).json({ error: <span class="cv">'Order database not ready'</span> });
+  }
+
+  <span class="ck">try</span> {
+    <span class="ck">let</span> items = req.body.items;
+    <span class="ck">if</span> (!items) {
+      <span class="ck">const</span> raw = <span class="ck">await</span> redisClient.get(cartKey(userId));
+      items = raw ? JSON.parse(raw).items : [];
+    }
+    <span class="ck">if</span> (!items.length) {
+      <span class="ck">return</span> res.status(400).json({ error: <span class="cv">'Cart is empty'</span> });
+    }
+
+    <span class="ck">const</span> now   = <span class="ck">new</span> Date();
+    <span class="ck">const</span> order = {
+      userId,
+      items,
+      total:         calcTotal(items),
+      status:        <span class="cv">'pending'</span>,
+      placedAt:      now,
+      statusHistory: [{ status: <span class="cv">'pending'</span>, at: now }]
+    };
+    <span class="ck">const</span> result = <span class="ck">await</span> ordersDb.collection(<span class="cv">'orders'</span>).insertOne(order);
+
+    <span class="cm">// Checkout: the cart (temporary, Redis) becomes an order (permanent, MongoDB)</span>
+    <span class="ck">await</span> redisClient.del(cartKey(userId));
+
+    res.status(201).json({
+      message: <span class="cv">'Order placed'</span>,
+      orderId: result.insertedId,
+      total:   order.total
+    });
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Order create error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Could not place order'</span> });
+  }
+});
+
+<span class="cm">// ── GET /api/orders/user/:userId  — order history from MongoDB</span>
+app.get(<span class="cv">'/api/orders/user/:userId'</span>, <span class="ck">async</span> (req, res) =&gt; {
+  <span class="ck">if</span> (!ordersDb) {
+    <span class="ck">return</span> res.status(503).json({ error: <span class="cv">'Order database not ready'</span> });
+  }
+  <span class="ck">try</span> {
+    <span class="ck">const</span> orders = <span class="ck">await</span> ordersDb.collection(<span class="cv">'orders'</span>)
+      .find({ userId: Number(req.params.userId) })
+      .sort({ placedAt: -1 })
+      .toArray();
+    res.json(orders);
+  } <span class="ck">catch</span> (err) {
+    console.error(<span class="cv">'Order history error:'</span>, err.message);
+    res.status(500).json({ error: <span class="cv">'Could not load orders'</span> });
+  }
+});
+
+<span class="ck">const</span> PORT = process.env.PORT || 3003;
+app.listen(PORT, () =&gt;
   console.log(<span class="cv">`[order-service] Running on http://localhost:${PORT}`</span>)
 );</pre>
-        </div>
-        <div class="pb a">
-          <div class="pb-label">🔵 Average — Two DB connections in one service</div>
-          Order Service is the only service with two database connections (MongoDB + Redis). This is fine — a service can use multiple databases as long as it <em>owns</em> them. No other service should directly read from <code>orders</code> in MongoDB or the <code>cart:*</code> keys in Redis.
-        </div>
-        <div class="pb adv">
-          <div class="pb-label">🟣 Advanced — Cross-service call when creating an order</div>
-          When a new order is placed, the Order Service should verify the user exists. Instead of querying MySQL directly, add a fetch call to the User Service: <code>await fetch(`http://user-service:3001/api/users/${userId}`)</code>. If the user is not found, return 404 before creating the order. This is the "database per service" rule in action — Order Service never touches the users table directly.
-        </div>
-        <div class="img-ph">
-          <div class="img-ph-icon">📸</div>
-          <div>
-            <div class="img-ph-label">Your Screenshot — Order Service server.js with routes populated</div>
-            <div class="img-ph-desc">VS Code showing <code>services/order-service/src/server.js</code> with your actual cart and order route handlers filled in, MongoDB and Redis connection code visible at the top. Replace with your screenshot.</div>
-          </div>
-        </div>
+</div>
+<div class="pb b">
+  <div class="pb-label">🟢 Beginner — Match it to what you typed in Lab 4.2</div>
+  Cart key <code>cart:user1</code> → <code>cartKey(1)</code>. The <code>EX 3600</code> you typed in the Redis shell → <code>{ EX: CART_TTL }</code>. The <code>insertOne</code> you typed in <code>mongosh</code> → <code>ordersDb.collection('orders').insertOne(order)</code>. The cart is deleted at checkout, the order stays — the same boundary you saw in Lab 4.2 Part 4.
+</div>
+<div class="pb a">
+  <div class="pb-label">🔵 Average — Two DB connections in one service</div>
+  Order Service is the only service with two database connections (MongoDB + Redis). This is fine — a service can use multiple databases as long as it <em>owns</em> them. No other service should directly read from <code>orders</code> in MongoDB or the <code>cart:*</code> keys in Redis. The Mongo database is called <code>cloudeats_db</code>, the same name as in Lab 4.2, so any orders you inserted by hand are still there.
+</div>
+<div class="pb adv">
+  <div class="pb-label">🟣 Advanced — Cross-service call when creating an order</div>
+  When a new order is placed, the Order Service should verify the user exists. Instead of querying MySQL directly, it calls the User Service over HTTP. You add that in Part 8. This is the "database per service" rule in action — Order Service never touches the users table directly.
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — Order Service server.js</div>
+    <div class="img-ph-desc">VS Code showing <code>services/order-service/src/server.js</code>, with the MongoDB and Redis connection code visible at the top. Replace with your screenshot.</div>
+  </div>
+</div>
       </div>
     </div>
     <div class="checkpoint">
@@ -933,7 +1156,7 @@ app.listen(PORT, () =>
 
     <div class="callout amber">
       <span>⚠️</span>
-      <div><strong>Important:</strong> Keep your old <code>backend</code> service in docker-compose.yml during this step — comment it out rather than delete it. You'll uncomment it if you need to roll back. Only remove it once all 3 new services are confirmed healthy.</div>
+      <div><strong>Important:</strong> Keep your old <code>backend</code> service in docker-compose.yml — comment it out rather than delete it. In VS Code, select every line of the <code>backend:</code> block and press <code>Ctrl+/</code>. To roll back, select the same lines and press <code>Ctrl+/</code> again. Only remove it once all 3 new services are confirmed healthy.</div>
     </div>
 
     <div class="step open" id="step-p6-1">
@@ -943,125 +1166,127 @@ app.listen(PORT, () =>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <p>Add these three service blocks to your existing <code>docker-compose.yml</code>, alongside your existing database services.</p>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">docker-compose.yml — add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>  <span class="cm"># ── Keep your old backend block commented out as fallback ──</span>
-  <span class="cm"># backend:</span>
-  <span class="cm">#   build: ./backend</span>
-  <span class="cm">#   ports: ["3000:3000"]</span>
-
-  <span class="cv">user-service</span>:
+<p>Add these three service blocks to your existing <code>docker-compose.yml</code>, under <code>services:</code>, next to your existing <code>db</code>, <code>redis</code> and <code>mongo</code> blocks (same two-space indentation). 🟢 Beginners: add only <code>user-service</code>.</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">docker-compose.yml — add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>  user-service:
     build: ./services/user-service
+    container_name: cloudeats-user-service
     ports:
       - <span class="cv">"3001:3001"</span>
     environment:
-      - MYSQL_HOST=db
-      - MYSQL_USER=root
-      - MYSQL_PASSWORD=password
-      - MYSQL_DATABASE=cloudeats
-      - JWT_SECRET=your_jwt_secret
-      - PORT=3001
+      DB_HOST:     db
+      DB_USER:     cloudeats_user
+      DB_PASSWORD: cloudeats_password
+      DB_NAME:     cloudeats_db
+      PORT:        3001
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - cloudeats-network
     restart: unless-stopped
 
-  <span class="cv">menu-service</span>:
+  menu-service:
     build: ./services/menu-service
+    container_name: cloudeats-menu-service
     ports:
       - <span class="cv">"3002:3002"</span>
     environment:
-      - MYSQL_HOST=db
-      - MYSQL_USER=root
-      - MYSQL_PASSWORD=password
-      - MYSQL_DATABASE=cloudeats
-      - PORT=3002
+      DB_HOST:     db
+      DB_USER:     cloudeats_user
+      DB_PASSWORD: cloudeats_password
+      DB_NAME:     cloudeats_db
+      PORT:        3002
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - cloudeats-network
     restart: unless-stopped
 
-  <span class="cv">order-service</span>:
+  order-service:
     build: ./services/order-service
+    container_name: cloudeats-order-service
     ports:
       - <span class="cv">"3003:3003"</span>
     environment:
-      - MONGO_URL=mongodb://mongo:27017
-      - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=your_jwt_secret
-      - PORT=3003
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
+      PORT:      3003
     depends_on:
       mongo:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - cloudeats-network
     restart: unless-stopped</pre>
-        </div>
-        <div class="pb b">
-          <div class="pb-label">🟢 Beginner — What does "depends_on" do?</div>
-          <code>depends_on: db: condition: service_healthy</code> tells Docker Compose: "don't even start <code>user-service</code> until the <code>db</code> container has passed its healthcheck." This is stronger than the plain list form (<code>depends_on: - db</code>), which only waits for the container to <em>start</em> — not for MySQL/Mongo/Redis inside it to actually be ready to accept connections.
-        </div>
-        <div class="pb a">
-          <div class="pb-label">🔵 Average — Docker service DNS names</div>
-          Notice <code>MYSQL_HOST=db</code> — this matches the service name in docker-compose.yml. Docker creates an internal DNS entry for each service name. So <code>user-service</code> can reach MySQL at the hostname <code>db</code>, MongoDB at <code>mongo</code>, and Redis at <code>redis</code> — Docker resolves these names automatically inside the shared network.
-        </div>
-        <div class="pb adv">
-          <div class="pb-label">🟣 Advanced — Why "started" is not "ready"</div>
-          A database container reports as <code>Up</code> the instant its process launches — but MySQL/Mongo/Redis can take several more seconds to finish initializing before they'll accept connections. The plain <code>depends_on: - db</code> form races against that gap: your app container starts immediately, tries to connect, and fails. <code>condition: service_healthy</code> closes that gap by waiting for a real readiness signal.
-        </div>
+</div>
+<div class="pb b">
+  <div class="pb-label">🟢 Beginner — What does "depends_on" do?</div>
+  <code>depends_on: db: condition: service_healthy</code> tells Docker Compose: "don't even start <code>user-service</code> until the <code>db</code> container has passed its healthcheck." This is stronger than the plain list form (<code>depends_on: - db</code>), which only waits for the container to <em>start</em> — not for MySQL/Mongo/Redis inside it to actually be ready to accept connections.
+</div>
+<div class="pb a">
+  <div class="pb-label">🔵 Average — Docker service DNS names, and why <code>networks:</code> matters</div>
+  Notice <code>DB_HOST: db</code> — this matches the service name in docker-compose.yml. Docker creates an internal DNS entry for each service name, so <code>user-service</code> can reach MySQL at <code>db</code>, MongoDB at <code>mongo</code> and Redis at <code>redis</code>. <strong>But only on a shared network.</strong> Your <code>db</code>, <code>mongo</code> and <code>redis</code> services are on <code>cloudeats-network</code> (Labs 3.1 and 4.2). A service with no <code>networks:</code> key lands on a different default network and cannot resolve <code>db</code> — you would see <code>getaddrinfo ENOTFOUND db</code>. Every service block above lists <code>cloudeats-network</code> for exactly this reason.
+</div>
+<div class="pb adv">
+  <div class="pb-label">🟣 Advanced — Why "started" is not "ready"</div>
+  A database container reports as <code>Up</code> the instant its process launches — but MySQL/Mongo/Redis can take several more seconds to finish initializing before they'll accept connections. The plain <code>depends_on: - db</code> form races against that gap: your app container starts immediately, tries to connect, and fails. <code>condition: service_healthy</code> closes that gap by waiting for a real readiness signal.
+</div>
       </div>
     </div>
 
     <div class="step open" id="step-p6-1b">
       <div class="step-hd" onclick="toggleStep('step-p6-1b')">
         <div class="step-num">12b</div>
-        <div class="step-label">Add healthchecks to db, mongo, and redis</div>
+        <div class="step-label">Check db, then add healthchecks to mongo and redis</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="callout amber">
-          <span>⚠️</span>
-          <div><code>condition: service_healthy</code> only works if the database service actually <em>has</em> a <code>healthcheck:</code> block. Add these to your existing <code>db</code>, <code>mongo</code>, and <code>redis</code> service definitions — find them further up in the same file, don't create new blocks.</div>
-        </div>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing db: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>  <span class="cv">db</span>:
-    <span class="cm"># ...keep your existing image, environment, ports, volumes unchanged...</span>
+<div class="callout amber">
+  <span>⚠️</span>
+  <div><code>condition: service_healthy</code> only works if the database service actually <em>has</em> a <code>healthcheck:</code> block. Your <code>db</code> already has one from Lab 3.1 — <strong>don't change it</strong>, just confirm it matches below. <code>mongo</code> and <code>redis</code> need new ones. Add them to your <em>existing</em> service definitions — don't create new blocks.</div>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">docker-compose.yml — db: already has this from Lab 3.1 (check, do not edit)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>  db:
+    <span class="cm"># ...image, environment, volumes already there...</span>
     healthcheck:
-      test: [<span class="cv">"CMD"</span>, <span class="cv">"mysqladmin"</span>, <span class="cv">"ping"</span>, <span class="cv">"-h"</span>, <span class="cv">"localhost"</span>, <span class="cv">"-u"</span>, <span class="cv">"root"</span>, <span class="cv">"-ppassword"</span>]
+      test: [<span class="cv">"CMD"</span>, <span class="cv">"mysqladmin"</span>, <span class="cv">"ping"</span>, <span class="cv">"-h"</span>, <span class="cv">"localhost"</span>, <span class="cv">"-u"</span>, <span class="cv">"root"</span>, <span class="cv">"-prootpassword"</span>]
       interval: 5s
       timeout: 5s
       retries: 10</pre>
-        </div>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing mongo: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>  <span class="cv">mongo</span>:
-    <span class="cm"># ...keep your existing image, ports, volumes unchanged...</span>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing mongo: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>  mongo:
+    <span class="cm"># ...keep your existing image, ports, volumes, networks unchanged...</span>
     healthcheck:
-      test: [<span class="cv">"CMD"</span>, <span class="cv">"mongosh"</span>, <span class="cv">"--eval"</span>, <span class="cv">"db.adminCommand('ping')"</span>]
+      test: [<span class="cv">"CMD"</span>, <span class="cv">"mongosh"</span>, <span class="cv">"--quiet"</span>, <span class="cv">"--eval"</span>, <span class="cv">"db.adminCommand('ping')"</span>]
       interval: 5s
       timeout: 5s
       retries: 10</pre>
-        </div>
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing redis: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>  <span class="cv">redis</span>:
-    <span class="cm"># ...keep your existing image, ports unchanged...</span>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing redis: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>  redis:
+    <span class="cm"># ...keep your existing image, ports, networks unchanged...</span>
     healthcheck:
       test: [<span class="cv">"CMD"</span>, <span class="cv">"redis-cli"</span>, <span class="cv">"ping"</span>]
       interval: 5s
       timeout: 3s
       retries: 5</pre>
-        </div>
-        <div class="pb b">
-          <div class="pb-label">🟢 Beginner — Where exactly do I paste this?</div>
-          Each <code>healthcheck:</code> block goes <strong>inside</strong> the matching service — same indentation level as <code>ports:</code> or <code>environment:</code> in that service. Don't create a new top-level <code>healthcheck:</code> section. If you're unsure, compare against the checkpoint file at the bottom of this lab.
-        </div>
-        <div class="trouble" onclick="toggleTrouble(this, event)">
-          <div class="trouble-hd"><span>🔴</span>&nbsp;order-service keeps restarting — "ConnectionTimeoutError"<span class="trouble-arrow">▶</span></div>
-          <div class="trouble-body">This is the exact symptom of missing/incorrect healthchecks or <code>depends_on</code> conditions. Run <code>docker compose logs order-service</code> — if you see repeated Redis or Mongo connection timeouts immediately after "Running on http://localhost:3003", double-check: (1) <code>redis</code> and <code>mongo</code> both have <code>healthcheck:</code> blocks, (2) <code>order-service</code>'s <code>depends_on</code> uses the <code>condition: service_healthy</code> map form, not a plain list. A single misplaced dash or wrong indentation will silently fall back to "just wait for container start."</div>
-        </div>
+</div>
+<div class="pb b">
+  <div class="pb-label">🟢 Beginner — Where exactly do I paste this?</div>
+  Each <code>healthcheck:</code> block goes <strong>inside</strong> the matching service — same indentation level as <code>ports:</code> or <code>environment:</code> in that service. Don't create a new top-level <code>healthcheck:</code> section. If you're unsure, compare against the checkpoint file at the bottom of this part.
+</div>
+<div class="trouble" onclick="toggleTrouble(this, event)">
+  <div class="trouble-hd"><span>🔴</span>&nbsp;order-service keeps restarting — "ConnectionTimeoutError"<span class="trouble-arrow">▶</span></div>
+  <div class="trouble-body">This is the exact symptom of missing/incorrect healthchecks or <code>depends_on</code> conditions. Run <code>docker compose logs order-service</code> — if you see repeated Redis or Mongo connection timeouts immediately after "Running on http://localhost:3003", double-check: (1) <code>redis</code> and <code>mongo</code> both have <code>healthcheck:</code> blocks, (2) <code>order-service</code>'s <code>depends_on</code> uses the <code>condition: service_healthy</code> map form, not a plain list. A single misplaced dash or wrong indentation will silently fall back to "just wait for container start."</div>
+</div>
       </div>
     </div>
 
@@ -1082,7 +1307,7 @@ WORKDIR /app
 
 <span class="cm"># Copy package files first (layer caching)</span>
 COPY package*.json ./
-RUN npm install --production
+RUN npm install --omit=dev
 
 <span class="cm"># Copy source code</span>
 COPY src/ ./src/
@@ -1135,12 +1360,12 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
     </div>
     <div class="pb a">
       <div class="pb-label">🔵 Average — Diff it instead of eyeballing it</div>
-      Save the download next to your own file and run:
+      Save the download next to your own file and run the command below. Service order, blank lines and comments may differ — look for <strong>missing</strong> lines such as <code>networks:</code>, <code>healthcheck:</code> or the <code>DB_*</code> names.
       <div class="code-block" style="margin-top:.5rem;">
         <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre>diff docker-compose.yml lab5.1_docker-compose.yml</pre>
       </div>
-      No output means they match. Any output shows exactly which lines differ.
+      No output means they match exactly. Otherwise each line starting with <code>&lt;</code> is yours and <code>&gt;</code> is the checkpoint file.
     </div>
     <div class="pb adv">
       <div class="pb-label">🟣 Advanced — Use only if stuck</div>
@@ -1163,31 +1388,35 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
-        <div class="code-block">
-          <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm"># Stop old containers and rebuild with new services</span>
-docker compose down
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm"># Stop old containers (including the old backend) and rebuild with the new services</span>
+docker compose down --remove-orphans
 docker compose up --build -d
 
 <span class="cm"># Check all containers are Up</span>
 docker compose ps</pre>
-        </div>
-        <div class="out-label">Expected — 6+ containers all Up</div>
-        <div class="exp-out">NAME                   STATUS    PORTS
-cloudeats-db           Up        3306/tcp
-cloudeats-mongo        Up        27017/tcp
-cloudeats-redis        Up        6379/tcp
-cloudeats-user-service Up        0.0.0.0:3001->3001/tcp
-cloudeats-menu-service Up        0.0.0.0:3002->3002/tcp
-cloudeats-order-service Up       0.0.0.0:3003->3003/tcp</div>
-        <div class="trouble" onclick="toggleTrouble(this, event)">
-          <div class="trouble-hd"><span>🔴</span>&nbsp;Build fails — module not found<span class="trouble-arrow">▶</span></div>
-          <div class="trouble-body">Run <code>docker compose logs user-service</code> (or menu/order). A "Cannot find module" error means a package was imported in the code but not listed in <code>package.json</code>. Add the missing package name to the dependencies object and re-run <code>docker compose up --build -d</code>.</div>
-        </div>
-        <div class="trouble" onclick="toggleTrouble(this, event)">
-          <div class="trouble-hd"><span>🔴</span>&nbsp;Container exits immediately<span class="trouble-arrow">▶</span></div>
-          <div class="trouble-body">Run <code>docker compose logs &lt;service-name&gt;</code> to read the crash log. Most common: syntax error in your pasted route code. Fix the JavaScript error in the service's <code>src/server.js</code>, then run <code>docker compose up --build -d</code> again.</div>
-        </div>
+</div>
+<div class="out-label">Expected — 6 containers, all Up (the old cloudeats-backend should be gone)</div>
+<div class="exp-out">NAME                      STATUS          PORTS
+cloudeats-db              Up (healthy)    3306/tcp, 33060/tcp
+cloudeats-mongo           Up (healthy)    0.0.0.0:27017-&gt;27017/tcp
+cloudeats-redis           Up (healthy)    0.0.0.0:6379-&gt;6379/tcp
+cloudeats-user-service    Up              0.0.0.0:3001-&gt;3001/tcp
+cloudeats-menu-service    Up              0.0.0.0:3002-&gt;3002/tcp
+cloudeats-order-service   Up              0.0.0.0:3003-&gt;3003/tcp</div>
+<div class="trouble" onclick="toggleTrouble(this, event)">
+  <div class="trouble-hd"><span>🔴</span>&nbsp;Build fails — module not found<span class="trouble-arrow">▶</span></div>
+  <div class="trouble-body">Run <code>docker compose logs user-service</code> (or menu/order). A "Cannot find module" error means a package was imported in the code but not listed in <code>package.json</code>. Add the missing package name to the dependencies object and re-run <code>docker compose up --build -d</code>.</div>
+</div>
+<div class="trouble" onclick="toggleTrouble(this, event)">
+  <div class="trouble-hd"><span>🔴</span>&nbsp;Container exits immediately<span class="trouble-arrow">▶</span></div>
+  <div class="trouble-body">Run <code>docker compose logs &lt;service-name&gt;</code> to read the crash log. Most common: a syntax error from a bad paste. Fix the JavaScript error in the service's <code>src/server.js</code>, then run <code>docker compose up --build -d</code> again.</div>
+</div>
+<div class="trouble" onclick="toggleTrouble(this, event)">
+  <div class="trouble-hd"><span>🔴</span>&nbsp;"getaddrinfo ENOTFOUND db" or "Access denied for user"<span class="trouble-arrow">▶</span></div>
+  <div class="trouble-body"><code>ENOTFOUND db</code> means the service is not on <code>cloudeats-network</code> — add <code>networks: - cloudeats-network</code> to its block. <code>Access denied</code> means the <code>DB_USER</code> / <code>DB_PASSWORD</code> / <code>DB_NAME</code> values in the compose file don't match the ones from Lab 3.1 (<code>cloudeats_user</code>, <code>cloudeats_password</code>, <code>cloudeats_db</code>).</div>
+</div>
       </div>
     </div>
 
@@ -1212,6 +1441,76 @@ curl http://localhost:3003/health</pre>
           <div class="pb-label">🟢 Beginner — What is a health check endpoint?</div>
           A health endpoint is like a "ping" — it tells you the service is alive and responding. Monitoring tools, load balancers, and Docker itself use health checks to automatically restart services that stop responding. It's good practice to add one to every service you build.
         </div>
+      </div>
+    </div>
+
+    <div class="step open" id="step-p7-2b">
+      <div class="step-hd" onclick="toggleStep('step-p7-2b')">
+        <div class="step-num">15b</div>
+        <div class="step-label">Prove the routes really work — not just /health</div>
+        <span class="step-arrow">▶</span>
+      </div>
+      <div class="step-body">
+<div class="callout amber">
+  <span>⚠️</span>
+  <div><strong>A green <code>/health</code> does not prove the service works</strong> — it only proves the process started. These requests exercise the real routes. Run the User Service block first; Average and Advanced students then run the Menu and Order blocks. User <code>1</code> exists whether or not you kept your Lab 3.2 data (if you registered Ali in Lab 3.2 he is user 1; otherwise the register call below creates user 1).</div>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — User Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm"># ── User Service: register, login, look up a user</span>
+curl -s -X POST http://localhost:3001/api/auth/register \
+  -H <span class="cv">"Content-Type: application/json"</span> \
+  -d <span class="cv">'{"email":"lab51@example.com","password":"SecurePass1","full_name":"Lab Five"}'</span>
+curl -s -X POST http://localhost:3001/api/auth/login \
+  -H <span class="cv">"Content-Type: application/json"</span> \
+  -d <span class="cv">'{"email":"lab51@example.com","password":"SecurePass1"}'</span>
+curl -s http://localhost:3001/api/users/1</pre>
+</div>
+<div class="out-label">Expected (userId and timestamps will differ)</div>
+<div class="exp-out">{"message":"Account created successfully","userId":3}
+{"message":"Login successful","userId":3,"fullName":"Lab Five","email":"lab51@example.com"}
+{"id":1,"email":"ali@example.com","full_name":"Ali Hassan","phone":"0123456789","created_at":"..."}</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — Menu Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm"># ── Menu Service  (Average + Advanced)</span>
+curl -s http://localhost:3002/api/menu/1
+curl -s http://localhost:3002/api/menu/category/Beverages</pre>
+</div>
+<div class="out-label">Expected</div>
+<div class="exp-out">{"success":true,"data":{"id":1,"name":"Nasi Lemak Special","category":"Breakfast","price":"12.00", ...}}
+{"success":true,"data":[{"id":7,"name":"Milo Ais", ...},{"id":6,"name":"Teh Tarik", ...}]}</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash — Order Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm"># ── Order Service  (Average + Advanced): cart -&gt; checkout -&gt; history</span>
+curl -s -X POST http://localhost:3003/api/cart/1/items \
+  -H <span class="cv">"Content-Type: application/json"</span> \
+  -d <span class="cv">'{"name":"Nasi Lemak","qty":2,"price":8}'</span>
+curl -s http://localhost:3003/api/cart/1
+curl -s -X POST http://localhost:3003/api/orders \
+  -H <span class="cv">"Content-Type: application/json"</span> \
+  -d <span class="cv">'{"userId":1}'</span>
+curl -s http://localhost:3003/api/orders/user/1</pre>
+</div>
+<div class="out-label">Expected (orderId will differ)</div>
+<div class="exp-out">{"items":[{"name":"Nasi Lemak","qty":2,"price":8}],"total":16}
+{"items":[{"name":"Nasi Lemak","qty":2,"price":8}],"total":16}
+{"message":"Order placed","orderId":"65f1a2b3c4d5e6f7a8b9c0d1","total":16}
+[{"_id":"65f1a2b3c4d5e6f7a8b9c0d1","userId":1,"items":[...],"total":16,"status":"pending", ...}]</div>
+<div class="pb a">
+  <div class="pb-label">🔵 Average — Check the cart was cleared</div>
+  Run <code>curl -s http://localhost:3003/api/cart/1</code> once more after the order. You should get <code>{"items":[],"total":0}</code> — the cart (Redis, temporary) became an order (MongoDB, permanent), exactly the transition you saw by hand in Lab 4.2.
+</div>
+<div class="trouble" onclick="toggleTrouble(this, event)">
+  <div class="trouble-hd"><span>🔴</span>&nbsp;Register returns "Registration failed" or the service logs "Table 'cloudeats_db.users' doesn't exist"<span class="trouble-arrow">▶</span></div>
+  <div class="trouble-body">The <code>users</code> table was never created in this database volume (for example after a <code>docker compose down -v</code> that wiped it). Re-apply the Lab 3.2 schema: <code>docker exec -i cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db &lt; backend/init.sql</code>, then try again.</div>
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — register, login and order responses</div>
+    <div class="img-ph-desc">Terminal showing the register/login/user-lookup responses, and (Average/Advanced) the order response. This is your evidence that the services do real work, not just answer <code>/health</code>. Replace with your screenshot.</div>
+  </div>
+</div>
       </div>
     </div>
 
@@ -1251,7 +1550,7 @@ docker compose start order-service</pre>
     </div>
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 7 done:</strong> All 3 services pass health checks. Independence test confirmed — fault isolation works. Core lab complete for all tracks.</div>
+      <div><strong>Part 7 done:</strong> All services pass health checks <em>and</em> their real routes respond correctly. Independence test confirmed — fault isolation works. Core lab complete for all tracks.</div>
     </div>
   </section>
 
@@ -1273,28 +1572,41 @@ docker compose start order-service</pre>
           <span class="step-arrow">▶</span>
         </div>
         <div class="step-body">
-          <div class="code-block">
-            <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># Scale menu-service to 2 running instances</span>
+<div class="callout amber">
+  <span>⚠️</span>
+  <div>Two replicas cannot share the same host port <strong>or</strong> the same <code>container_name</code>. Make two <strong>temporary</strong> edits to the <code>menu-service</code> block: (1) delete the <code>container_name: cloudeats-menu-service</code> line, and (2) change <code>"3002:3002"</code> to <code>"3010-3019:3002"</code> — Docker then gives each replica a free host port from that range. You will undo both edits at the end.</div>
+</div>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre><span class="cm"># Scale menu-service to 2 running instances</span>
 docker compose up -d --scale menu-service=2
 
 <span class="cm"># Confirm 2 menu-service containers appear</span>
-docker compose ps | grep menu</pre>
-          </div>
-          <div class="out-label">Expected — 2 menu-service containers</div>
-          <div class="exp-out">cloudeats-menu-service-1  Up   0.0.0.0:3002->3002/tcp
-cloudeats-menu-service-2  Up   (no host port — internal only)</div>
-          <div class="callout amber">
-            <span>⚠️</span>
-            <div>The second instance doesn't bind to a host port (Docker prevents two containers binding the same host port). In production, a load balancer sits in front. For now, you've proven horizontal scaling is possible — each container is stateless, so both instances serve the same data from the same MySQL database.</div>
-          </div>
-          <div class="img-ph">
-            <div class="img-ph-icon">📸</div>
-            <div>
-              <div class="img-ph-label">Your Screenshot — docker compose ps showing 2 menu-service containers</div>
-              <div class="img-ph-desc">Terminal showing <code>docker compose ps</code> output with two menu-service containers listed, both Up. This proves the service is stateless and horizontally scalable. Replace with your screenshot.</div>
-            </div>
-          </div>
+docker compose ps menu-service
+
+<span class="cm"># Each replica answers on its own host port</span>
+curl http://localhost:3010/health
+curl http://localhost:3011/health</pre>
+</div>
+<div class="out-label">Expected — 2 menu-service containers (the name prefix is your project folder name)</div>
+<div class="exp-out">NAME                   STATUS    PORTS
+cloudeats-menu-service-1   Up    0.0.0.0:3010-&gt;3002/tcp
+cloudeats-menu-service-2   Up    0.0.0.0:3011-&gt;3002/tcp</div>
+<div class="callout blue">
+  <span>💡</span>
+  <div>In production a load balancer sits in front of the replicas and spreads requests across them — that is the job of the API gateway in Lab 5.2. For now you have proven horizontal scaling works: each container is stateless, so both instances serve the same data from the same MySQL database.</div>
+</div>
+<div class="callout amber">
+  <span>⚠️</span>
+  <div><strong>Undo before Lab 5.2:</strong> restore <code>container_name: cloudeats-menu-service</code> and <code>"3002:3002"</code> in the <code>menu-service</code> block, then run <code>docker compose up -d --remove-orphans</code>. Lab 5.2 expects menu-service on port 3002.</div>
+</div>
+<div class="img-ph">
+  <div class="img-ph-icon">📸</div>
+  <div>
+    <div class="img-ph-label">Your Screenshot — docker compose ps showing 2 menu-service containers</div>
+    <div class="img-ph-desc">Terminal showing <code>docker compose ps</code> output with two menu-service containers listed, both Up. This proves the service is stateless and horizontally scalable. Replace with your screenshot.</div>
+  </div>
+</div>
         </div>
       </div>
 
@@ -1305,35 +1617,55 @@ cloudeats-menu-service-2  Up   (no host port — internal only)</div>
           <span class="step-arrow">▶</span>
         </div>
         <div class="step-body">
-          <p>In <code>services/order-service/src/server.js</code>, update your <code>POST /api/orders</code> handler to call the User Service before creating an order:</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-lang">services/order-service/src/server.js — POST /api/orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>app.post(<span class="cv">'/api/orders'</span>, async (req, res) => {
-  <span class="ck">const</span> { userId, items } = req.body;
+<p>In <code>services/order-service/src/server.js</code>, add the block below to <code>POST /api/orders</code> — <strong>after</strong> the <code>ordersDb</code> check and <strong>before</strong> the existing <code>try {</code>. Paste <strong>only</strong> the block that starts at <code>// ── Part 8</code>; everything else in the handler stays as it was in Part 5.</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">services/order-service/src/server.js — insert inside POST /api/orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>  <span class="cm">// ... your existing userId and ordersDb checks stay exactly as they are ...</span>
 
-  <span class="cm">// ── Cross-service call: verify user exists in User Service</span>
+  <span class="cm">// ── Part 8 (Advanced): verify the user exists by asking the User Service</span>
   <span class="ck">try</span> {
-    <span class="ck">const</span> userRes = await fetch(
-      <span class="cv">`http://user-service:3001/api/users/${userId}`</span>
+    <span class="ck">const</span> userRes = <span class="ck">await</span> fetch(
+      <span class="cv">`http://user-service:3001/api/users/${userId}`</span>,
+      { signal: AbortSignal.timeout(3000) }
     );
-    <span class="ck">if</span> (!userRes.ok) {
-      <span class="ck">return</span> res.status(<span class="cp">404</span>).json({
+    <span class="ck">if</span> (userRes.status === 404) {
+      <span class="ck">return</span> res.status(404).json({
         error: <span class="cv">'User not found'</span>,
-        hint: <span class="cv">'Order Service checked User Service'</span>
+        hint:  <span class="cv">'Order Service checked User Service'</span>
       });
     }
+    <span class="ck">if</span> (!userRes.ok) {
+      <span class="ck">return</span> res.status(502).json({ error: <span class="cv">'User Service returned an error'</span> });
+    }
   } <span class="ck">catch</span> (err) {
-    <span class="ck">return</span> res.status(<span class="cp">503</span>).json({ error: <span class="cv">'User Service unreachable'</span> });
+    <span class="ck">return</span> res.status(503).json({ error: <span class="cv">'User Service unreachable'</span> });
   }
 
-  <span class="cm">// ── Proceed with order creation in MongoDB</span>
-  <span class="cm">// ... your existing order creation code here ...</span>
-});</pre>
-          </div>
-          <div class="wh p">
-            <div class="wh-label">🔍 Database-per-service rule in action</div>
-            The Order Service does NOT query the MySQL <code>users</code> table directly — even though MySQL is accessible. Instead, it calls the User Service API over HTTP. This is the database-per-service rule enforced in code. If you later migrate users to a different database, Order Service requires zero changes.
-          </div>
+  <span class="cm">// ... your existing "try { ... } catch { ... }" block continues here, unchanged ...</span></pre>
+</div>
+<p>Rebuild only that service, then test both outcomes:</p>
+<div class="code-block">
+  <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+  <pre>docker compose up -d --build order-service
+
+<span class="cm"># A user that exists -&gt; order placed (add something to the cart first)</span>
+curl -s -X POST http://localhost:3003/api/cart/1/items -H <span class="cv">"Content-Type: application/json"</span> -d <span class="cv">'{"name":"Teh Tarik","qty":1,"price":3}'</span>
+curl -s -X POST http://localhost:3003/api/orders -H <span class="cv">"Content-Type: application/json"</span> -d <span class="cv">'{"userId":1}'</span>
+
+<span class="cm"># A user that does not exist -&gt; 404 from the User Service, no order created</span>
+curl -s -X POST http://localhost:3003/api/orders -H <span class="cv">"Content-Type: application/json"</span> -d <span class="cv">'{"userId":9999}'</span></pre>
+</div>
+<div class="out-label">Expected</div>
+<div class="exp-out">{"message":"Order placed","orderId":"...","total":3}
+{"error":"User not found","hint":"Order Service checked User Service"}</div>
+<div class="wh p">
+  <div class="wh-label">🔍 Database-per-service rule in action</div>
+  The Order Service does NOT query the MySQL <code>users</code> table directly — even though MySQL is accessible. Instead, it calls the User Service API over HTTP. This is the database-per-service rule enforced in code. If you later migrate users to a different database, Order Service requires zero changes.
+</div>
+<div class="pb adv">
+  <div class="pb-label">🟣 Advanced — Try breaking it</div>
+  Run <code>docker compose stop user-service</code>, then place an order. You should get <code>503 User Service unreachable</code> after at most 3 seconds (that is the <code>AbortSignal.timeout(3000)</code>). Start it again with <code>docker compose start user-service</code>. This is the cost of synchronous calls between services: if the callee is down, the caller is affected. Week 9 returns to this when we look at resilience.
+</div>
         </div>
       </div>
     </div>
@@ -1403,7 +1735,7 @@ git push -u origin main</pre>
     <span>🎉</span>
     <div>
       <strong>Lab 5.1 Complete!</strong><br>
-      You have refactored a monolith into three independently deployable microservices. Each service has its own code, dependencies, and database. Fault isolation verified. Next: <strong><a href="week05_lab2_api_gateway.html">Lab 5.2 — API Gateway</a></strong> (Advanced track) or review the Week 5 lecture summary.
+      You have refactored a monolith into three independently deployable microservices. Each service has its own code, dependencies, and database. Fault isolation verified. Next: <strong><a href="lab2_api_gateway.html">Lab 5.2 — API Gateway</a></strong> (Advanced track) or review the Week 5 lecture summary.
     </div>
   </div>
 
@@ -1412,9 +1744,9 @@ git push -u origin main</pre>
 
 <footer style="border-top:1px solid var(--border);padding:1.25rem 1.5rem;text-align:center;color:var(--muted);font-size:.76rem;max-width:1200px;margin:0 auto">
   Cloud Computing · Lab 5.1 · Microservices Split &nbsp;|&nbsp; CloudEats Academy &nbsp;|&nbsp;
-  <a href="week05_Microservices_Architecture.html" style="color:var(--muted);text-decoration:none">← Lecture Notes</a>
+  <a href="index.html" style="color:var(--muted);text-decoration:none">← Lecture Notes</a>
   &nbsp;|&nbsp;<span class="ghp-badge">🐙 Private Backup Ready</span>&nbsp;|&nbsp;
-  <a href="week05_lab2_api_gateway.html" style="color:var(--muted);text-decoration:none">Lab 5.2 →</a>
+  <a href="lab2_api_gateway.html" style="color:var(--muted);text-decoration:none">Lab 5.2 →</a>
 </footer>
 
 <script>
