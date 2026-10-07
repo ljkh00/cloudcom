@@ -248,8 +248,8 @@
 <div class="pace-guide">
   <div class="pace-cards">
     <div class="pace-card b">
-      <div class="pc-label">🟢 Beginner Track (Parts 0–3, then 6–7)</div>
-      <div class="pc-scope">You will extract the <strong>User Service only</strong>. One service, running on its own port. Focus is on understanding <em>why</em> we split, not speed. Analogy-first explanations throughout. Allow 90 min.</div>
+      <div class="pc-label">🟢 Beginner Track (Parts 0–7)</div>
+      <div class="pc-scope">You extract <strong>all three services</strong>: the rest of the course (Lab 5.2 and Weeks 7–10) runs on them. Parts 4 and 5 give you the complete files to paste, then you check each one. Focus is on understanding <em>why</em> we split, not speed. Allow 90 min.</div>
     </div>
     <div class="pace-card a">
       <div class="pc-label">🔵 Average Track (Parts 0–7)</div>
@@ -257,7 +257,7 @@
     </div>
     <div class="pace-card adv">
       <div class="pc-label">🟣 Advanced Track (Parts 0–8)</div>
-      <div class="pc-scope">All three services + <strong>scale test</strong> + cross-service HTTP call (Order calls User). Consider attempting Lab 5.2 (API Gateway) after this. Allow 90 min.</div>
+      <div class="pc-scope">All three services + <strong>scale test</strong> + cross-service HTTP call (Order calls User). Then continue to <strong>Lab 5.2 (API Gateway, required for everyone)</strong>. Allow 90 min.</div>
     </div>
   </div>
 </div>
@@ -793,7 +793,7 @@ node src/server.js</pre>
     </div>
     <div class="callout green" style="margin-top:.75rem">
       <span>🟢</span>
-      <div><strong>Beginner track — well done, you're finished!</strong> Skip ahead to <a href="#p6">Part 6 (Docker Compose)</a>: add <strong>only</strong> the <code>user-service</code> block, then in Part 7 do steps 14, 15 and 15b for the User Service only. Parts 4 and 5 are for Average and Advanced students.</div>
+      <div><strong>User Service done — keep going, everyone.</strong> Parts 4 and 5 (Menu and Order services) are <strong>required for all tracks</strong>: Lab 5.2 and Weeks 7–10 need all three services. Both parts give you the complete file to paste; read it, paste it, run the check.</div>
     </div>
   </section>
 
@@ -1784,7 +1784,7 @@ function updateProgress(){
   document.getElementById('prog-max').textContent=total;
 }
 const trackLabels={
-  beginner:'<span class="track-pill b">🟢 Parts 0–4 · User Service</span>',
+  beginner:'<span class="track-pill b">🟢 Parts 0–7 · All 3 Services</span>',
   average:'<span class="track-pill a">🔵 Parts 0–7 · All 3 Services</span>',
   advanced:'<span class="track-pill adv">🟣 Parts 0–8 · All + Scale</span>'
 };

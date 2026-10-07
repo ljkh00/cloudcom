@@ -199,7 +199,7 @@
       <span style="font-size:.88rem;font-weight:600">API Gateway · CloudEats</span>
     </div>
     <div style="display:flex;align-items:center;gap:.7rem">
-      <span class="adv-badge">🟣 Advanced Track</span>
+      <span class="adv-badge">🎯 Core Lab</span>
       <span class="ghp-badge">🐙 GitHub Pages Ready</span>
     </div>
   </div>
@@ -216,7 +216,7 @@
     <p class="hero-sub">Build an Express gateway that routes all client traffic to three upstream services and gives your frontend one URL to call. Central JWT checking is added in Week 8.</p>
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60 min</strong></div>
-      <div class="meta-chip">🟣 <strong>Advanced</strong>&nbsp;Optional</div>
+      <div class="meta-chip">🎯 <strong>Core</strong>&nbsp;Needed for Weeks 7–8</div>
       <div class="meta-chip">🚪 <strong>Reverse Proxy</strong>&nbsp;Express</div>
       <div class="meta-chip">🔑 <strong>JWT</strong>&nbsp;Week 8</div>
       <div class="meta-chip">🐳 <strong>Docker Compose</strong>&nbsp;4th service</div>
@@ -525,14 +525,14 @@ app.get(<span class="cv">'/health'</span>, (req, res) =>
 
 <span class="cm">// ── User Service ───────────────────────────────────────</span>
 app.use(<span class="cv">'/api/auth'</span>,   proxy(SERVICES.user));
-app.use(<span class="cv">'/api/users'</span>,  proxy(SERVICES.user));   <span class="cm">// Week 8: add requireAuth</span>
+app.use(<span class="cv">'/api/users'</span>,  proxy(SERVICES.user));   <span class="cm">// Week 8: add authenticateToken</span>
 
 <span class="cm">// ── Menu Service — public (browsing doesn't need login) ─</span>
 app.use(<span class="cv">'/api/menu'</span>,   proxy(SERVICES.menu));
 
 <span class="cm">// ── Order Service ──────────────────────────────────────</span>
-app.use(<span class="cv">'/api/cart'</span>,   proxy(SERVICES.order));  <span class="cm">// Week 8: add requireAuth</span>
-app.use(<span class="cv">'/api/orders'</span>, proxy(SERVICES.order));  <span class="cm">// Week 8: add requireAuth</span>
+app.use(<span class="cv">'/api/cart'</span>,   proxy(SERVICES.order));  <span class="cm">// Week 8: add authenticateToken</span>
+app.use(<span class="cv">'/api/orders'</span>, proxy(SERVICES.order));  <span class="cm">// Week 8: add authenticateToken</span>
 
 <span class="cm">// ── 404 for unknown routes ─────────────────────────────</span>
 app.use((req, res) =>
@@ -584,17 +584,17 @@ app.listen(PORT, () => {
 
     <div class="code-block">
       <div class="code-hd"><span class="code-lang">Week 8 preview — do not add now</span></div>
-      <pre><span class="ck">function</span> requireAuth(req, res, next) {
+      <pre><span class="ck">function</span> authenticateToken(req, res, next) {
   <span class="ck">const</span> header = req.headers[<span class="cv">'authorization'</span>] || <span class="cv">''</span>;
   <span class="ck">if</span> (!header.startsWith(<span class="cv">'Bearer '</span>))
     <span class="ck">return</span> res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Missing token'</span> });
   <span class="ck">try</span> {
-    <span class="ck">const</span> d = jwt.verify(header.slice(<span class="cp">7</span>), process.env.JWT_SECRET);
+    <span class="ck">const</span> d = jwt.verify(header.slice(<span class="cp">7</span>), process.env.JWT_SECRET, { algorithms: ['HS256'] });
     req.headers[<span class="cv">'x-user-id'</span>] = String(d.userId);   <span class="cm">// same field Lab 8.1 signs</span>
     next();
   } <span class="ck">catch</span> { res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Invalid or expired token'</span> }); }
 }
-app.use(<span class="cv">'/api/orders'</span>, requireAuth, proxy(SERVICES.order));</pre>
+app.use(<span class="cv">'/api/orders'</span>, authenticateToken, proxy(SERVICES.order));</pre>
     </div>
 
     <div class="callout blue">
@@ -604,7 +604,7 @@ app.use(<span class="cv">'/api/orders'</span>, requireAuth, proxy(SERVICES.order
 
     <div class="pb adv">
       <div class="pb-label">🟣 Advanced — a known gap (think before Week 8)</div>
-      Even with a valid token, user 7 could call <code>/api/orders/user/8</code> and read someone else's orders, because the URL carries the user ID. Validating a token proves <em>who</em> you are, not <em>what</em> you may access. How would the gateway (or the service) compare <code>x-user-id</code> with the ID in the URL? Lab 8.2 (RBAC) revisits this.
+      Even with a valid token, user 7 could call <code>/api/orders/user/8</code> and read someone else's orders, because the URL carries the user ID. Validating a token proves <em>who</em> you are, not <em>what</em> you may access. How would the gateway (or the service) compare <code>x-user-id</code> with the ID in the URL? Lab 8.1 closes this gap with a <code>requireSelf</code> check; Lab 8.2 adds roles.
     </div>
 
     <div class="checkpoint">
