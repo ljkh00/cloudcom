@@ -215,7 +215,7 @@
     <h1>API Gateway — Single Entry Point</h1>
     <p class="hero-sub">Build an Express gateway that routes all client traffic to three upstream services and gives your frontend one URL to call. Central JWT checking is added in Week 8.</p>
     <div class="hero-meta">
-      <div class="meta-chip">⏱ <strong>60 min</strong></div>
+      <div class="meta-chip">⏱ <strong>45 min</strong>&nbsp;core · +15 optional</div>
       <div class="meta-chip">🎯 <strong>Core</strong>&nbsp;Needed for Weeks 7–8</div>
       <div class="meta-chip">🚪 <strong>Reverse Proxy</strong>&nbsp;Express</div>
       <div class="meta-chip">🔑 <strong>JWT</strong>&nbsp;Week 8</div>
@@ -249,9 +249,9 @@
     <li><a href="#p5">Part 5 · Docker Compose</a></li>
     <li class="sb-section">Test</li>
     <li><a href="#p6">Part 6 · Test All Routes</a></li>
-    <li><a href="#p7">Part 7 · Failure Tests</a></li>
+    <li><a href="#p7">Part 7 · Failure Tests (optional)</a></li>
     <li class="sb-section">Reflect</li>
-    <li><a href="#p8">Part 8 · Production Gateways</a></li>
+    <li><a href="#p8">Part 8 · Production Gateways (optional)</a></li>
     <li><a href="#ghp">🐙 GitHub Pages</a></li>
   </ul>
 </aside>
@@ -745,7 +745,7 @@ curl -X POST http://localhost:8000/api/auth/login \
 {"message":"Login successful","userId":2,"fullName":"Gateway Tester","email":"gw@cloudeats.com"}</div>
         <div class="callout amber">
           <span>💡</span>
-          <div><strong>Note the <code>userId</code></strong> from the login response — you'll use it in Part 7. If register says "Email already registered", you ran it before; just log in.</div>
+          <div><strong>Note the <code>userId</code></strong> from the login response — you'll use it in the optional Part 7. If register says "Email already registered", you ran it before; just log in.</div>
         </div>
         <div class="img-ph">
           <div class="img-ph-icon">📸</div>
@@ -767,8 +767,9 @@ curl -X POST http://localhost:8000/api/auth/login \
     <div class="part-head ph-green">
       <span class="part-pill pp-green">Part 7</span>
       <span class="part-title">🧯 Test the Rest — and Break Something</span>
-      <span class="part-time">10 min</span>
+      <span class="part-time">10 min · Optional</span>
     </div>
+    <div class="callout blue"><span>ℹ️</span><div><strong>Optional:</strong> Parts 1–6 are the core lab and are all Weeks 7–8 need. Do this part if time allows, or at home. If you run it, finish with <code>docker compose up -d</code> so every service is running again.</div></div>
 
     <div class="step open" id="step-p7-1">
       <div class="step-hd" onclick="toggleStep('step-p7-1')">
@@ -837,8 +838,9 @@ Test 4: HTTP/1.1 503 → {"error":"Upstream service unavailable","target":"http:
     <div class="part-head ph-amber">
       <span class="part-pill pp-amber">Part 8</span>
       <span class="part-title">🌍 Real-World Gateways — What You Built vs Production</span>
-      <span class="part-time">5 min · Reflection</span>
+      <span class="part-time">5 min · Reflection · Optional</span>
     </div>
+    <div class="callout blue"><span>ℹ️</span><div><strong>Optional:</strong> reading and discussion only. Skip it if you are short of time.</div></div>
 
     <p>You built a working API Gateway from scratch. Here's how it compares to production tools you'll encounter in industry:</p>
 
