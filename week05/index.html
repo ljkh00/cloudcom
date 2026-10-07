@@ -200,7 +200,7 @@
       <div class="meta-chip">⏱ <strong>4 hours</strong>&nbsp;Contact</div>
       <div class="meta-chip">🔬 <strong>Labs 5.1 &amp; 5.2</strong>&nbsp;This Week</div>
       <div class="meta-chip">✂️ <strong>3 Services</strong>&nbsp;User · Menu · Order</div>
-      <div class="meta-chip">🚪 <strong>API Gateway</strong>&nbsp;Advanced Track</div>
+      <div class="meta-chip">🚪 <strong>API Gateway</strong>&nbsp;Core Lab</div>
       <div class="meta-chip mid-term-chip">📝 <strong>Mid-Term Quiz</strong>&nbsp;Week 5 Session</div>
     </div>
   </div>
@@ -232,7 +232,7 @@
 <span class="ck">const</span> redis    = require(<span class="cv">'redis'</span>);
 <span class="ck">const</span> mongodb  = require(<span class="cv">'mongodb'</span>);
 
-<span class="cm">// ── USER ROUTES (bcrypt, JWT, MySQL) ──</span>
+<span class="cm">// ── USER ROUTES (bcrypt, MySQL) ──</span>
 app.post(<span class="cv">'/api/auth/register'</span>, ...);
 app.post(<span class="cv">'/api/auth/login'</span>, ...);
 
@@ -375,7 +375,7 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
     <pre>              [Browser / Frontend]
                        │
              ┌─────────┴─────────┐
-             │    API Gateway     │  ← Lab 5.2 · Optional · :8000
+             │    API Gateway     │  ← Lab 5.2 · :8000
              │  (auth · routing)  │
              └─────────┬─────────┘
           ┌────────────┼────────────┐
@@ -521,7 +521,7 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
   </div>
   <ul class="term-list" style="margin-top:1rem">
     <li><span class="term-key">Routing</span><span class="term-val">Forwards each request to the correct upstream service based on the URL path.</span></li>
-    <li><span class="term-key">Authentication</span><span class="term-val">Validates JWT tokens once at the gateway. Downstream services trust that gateway-forwarded requests are pre-authenticated.</span></li>
+    <li><span class="term-key">Authentication</span><span class="term-val">Validates JWT tokens once at the gateway (you build this in Week 8). Downstream services trust that gateway-forwarded requests are pre-authenticated.</span></li>
     <li><span class="term-key">Rate Limiting</span><span class="term-val">Limits requests per client per minute. Protects services from being overwhelmed.</span></li>
     <li><span class="term-key">Load Balancing</span><span class="term-val">If Menu Service runs 3 copies, the gateway distributes requests across them.</span></li>
     <li><span class="term-key">Centralised Logging</span><span class="term-val">All requests pass through one point — easy to trace, log, and audit.</span></li>
@@ -549,7 +549,7 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
       <tr><td><strong>Service Boundary</strong></td><td>Maps to a business capability. Wrong boundaries → distributed monolith.</td><td>Lab 5.1 Part 1</td></tr>
       <tr><td><strong>Sync Communication</strong></td><td>HTTP REST call. Caller waits. Simple to implement, adds latency in chains.</td><td>Lab 5.1, Lab 5.2</td></tr>
       <tr><td><strong>Docker DNS</strong></td><td>Use service names not IP addresses. Docker resolves <code>user-service</code> to container IP automatically.</td><td>Lab 5.1 docker-compose.yml</td></tr>
-      <tr><td><strong>API Gateway</strong></td><td>Single entry point. Routes requests, centralises auth, enables services to move without client changes.</td><td>Lab 5.2 (Optional/Advanced)</td></tr>
+      <tr><td><strong>API Gateway</strong></td><td>Single entry point. Routes requests, can centralise auth (added in Week 8), enables services to move without client changes.</td><td>Lab 5.2 (core)</td></tr>
       <tr><td><strong>DB per Service</strong></td><td>Each service owns its database. No direct cross-service DB access. Enforces loose coupling.</td><td>Lab 5.1, Week 10 migration</td></tr>
     </tbody>
   </table>
@@ -709,30 +709,30 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
       </div>
     </div>
     <div class="level-row" style="margin-top:.75rem">
-      <span class="level-pill beginner">🟢 Beginner: Parts 0–4 · User Service only</span>
-      <span class="level-pill average">🔵 Average: Parts 0–7 · All 3 services</span>
-      <span class="level-pill advanced">🟣 Advanced: All parts + scale test + Lab 5.2</span>
+      <span class="level-pill beginner">🟢 Beginner: Parts 0–7 · All 3 services (files provided)</span>
+      <span class="level-pill average">🔵 Average: Parts 0–7 · All 3 services, then Lab 5.2</span>
+      <span class="level-pill advanced">🟣 Advanced: All parts + scale test, then Lab 5.2</span>
     </div>
   </div>
 
   <div class="lab-card" style="border-color:rgba(180,110,245,.3)">
     <div class="lab-card-header">
-      <span class="lab-num-p">Optional · Advanced · Lab 5.2</span>
+      <span class="lab-num-p">Core · All tracks · Lab 5.2</span>
       <span class="lab-title">API Gateway — Single Entry Point</span>
       <span class="lab-duration">60 min</span>
     </div>
-    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">Build an Express-based API Gateway that handles authentication and routes all client requests to the correct upstream service. Requires Lab 5.1 complete. Advanced track only.</p>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">Build an Express-based API Gateway that routes all client requests to the correct upstream service. Authentication is added at the gateway in Week 8. Requires Lab 5.1 complete (all three services). <strong>Everyone does this lab</strong>: Weeks 7&ndash;10 build on the gateway.</p>
     <div class="compare-grid">
       <div>
         <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin-bottom:.5rem">Parts covered</div>
         <ul class="checklist">
           <li>Part 1 · The problem: 3 URLs → 1 Gateway</li>
           <li>Part 2 · Scaffold <code>services/api-gateway/</code></li>
-          <li>Part 3 · Route <code>/api/users/*</code> → :3001</li>
-          <li>Part 4 · Route <code>/api/menu/*</code> → :3002</li>
-          <li>Part 5 · Route <code>/api/orders/*</code> → :3003</li>
-          <li>Part 6 · JWT middleware at gateway level</li>
-          <li>Part 7 · Test all routes via :8000</li>
+          <li>Part 3 · Route to the user, menu and order services</li>
+          <li>Part 4 · Preview: where JWT goes in Week 8 (read only)</li>
+          <li>Part 5 · Add the gateway to Docker Compose</li>
+          <li>Part 6 · Test all routes via :8000</li>
+          <li>Part 7 · Failure tests (stop a service)</li>
         </ul>
       </div>
       <div>
@@ -740,7 +740,7 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
         <ul class="checklist">
           <li>Why a single entry point simplifies frontend code</li>
           <li>How to build a reverse proxy in Express</li>
-          <li>Where to put authentication in a microservices system</li>
+          <li>Where authentication will go in a microservices system (Week 8)</li>
           <li>How the gateway maps to production tools (nginx, Kong, AWS API GW)</li>
         </ul>
       </div>
@@ -774,7 +774,7 @@ app.post(<span class="cv">'/api/orders'</span>, ...);
     <text x="420" y="52" font-size="9" text-anchor="middle">👤</text><text x="472" y="52" font-size="9" text-anchor="middle">🍽️</text><text x="524" y="52" font-size="9" text-anchor="middle">📦</text>
     <text x="472" y="68" font-size="8" font-family="Sora,sans-serif" fill="var(--text)" text-anchor="middle" font-weight="600">3 Independent Services</text>
     <text x="472" y="82" font-size="7" font-family="Fira Code,monospace" fill="rgba(180,110,245,.6)" text-anchor="middle">database per service rule</text>
-    <text x="472" y="96" font-size="7" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">API Gateway (optional)</text>
+    <text x="472" y="96" font-size="7" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">API Gateway (Lab 5.2)</text>
     <line x1="574" y1="59" x2="592" y2="59" stroke="rgba(107,127,160,.2)" stroke-width="1.2" marker-end="url(#ppa5)"/>
     <rect x="595" y="30" width="130" height="58" rx="5" fill="rgba(107,127,160,.02)" stroke="rgba(107,127,160,.1)" stroke-dasharray="4,3" stroke-width="1.2"/>
     <text x="660" y="52" font-size="7" font-family="Sora,sans-serif" fill="rgba(107,127,160,.38)" text-anchor="middle" font-weight="700">Week 6 (Next)</text>
