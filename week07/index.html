@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Week 7 · CI/CD and Infrastructure as Code · CloudEats Academy</title>
-<meta name="description" content="Learn Infrastructure as Code with Docker Compose, build a complete GitHub Actions CI/CD pipeline, and automate zero-downtime deployments for the CloudEats food ordering app.">
+<meta name="description" content="Learn Infrastructure as Code with Docker Compose, build a complete GitHub Actions CI/CD pipeline, and automate deployments to your own VM, and get a first taste of Terraform for the CloudEats food ordering app.">
 <meta name="author" content="CloudEats Academy">
 <meta property="og:title" content="Week 7 · CI/CD and Infrastructure as Code · CloudEats Academy">
 <meta property="og:description" content="Define your entire cloud stack in one file, then wire GitHub Actions to auto-deploy every passing commit — the DevOps workflow used at every modern software company.">
@@ -192,6 +192,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
 .lab-num{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .55rem;border-radius:20px;}
 .lab-num.amber{background:rgba(255,183,64,.12);color:var(--amber);border:1px solid rgba(255,183,64,.25);}
 .lab-num.blue{background:rgba(0,200,255,.12);color:var(--accent);border:1px solid rgba(0,200,255,.25);}
+.lab-num.green{background:rgba(0,229,160,.12);color:var(--green);border:1px solid rgba(0,229,160,.25);}
 .lab-title{font-size:1rem;font-weight:700;}
 .checklist{list-style:none;margin:.5rem 0;}
 .checklist li{display:flex;gap:.55rem;font-size:.81rem;color:var(--muted);padding:.28rem 0;line-height:1.45;}
@@ -258,10 +259,10 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
   <div class="hero-inner">
     <div class="hero-crumb">CloudEats Academy &rsaquo; <span>Week 7</span></div>
     <h1>CI/CD &amp; Infrastructure as Code</h1>
-    <p class="hero-sub">Define your entire cloud stack in a single file &middot; Automate deployments on every commit &middot; Zero-downtime production updates &middot; The workflow every software company uses</p>
+    <p class="hero-sub">Define your entire cloud stack in a single file &middot; Automate deployments on every commit &middot; Push-to-deploy on your own VM &middot; A first taste of Terraform &middot; The workflow every software company uses</p>
     <div class="hero-meta">
       <div class="meta-chip">&#9200; <strong>4 hours</strong>&nbsp;Contact</div>
-      <div class="meta-chip">&#128300; <strong>Labs 7.1 &amp; 7.2</strong>&nbsp;This Week</div>
+      <div class="meta-chip">&#128300; <strong>Labs 7.1 &ndash; 7.3</strong>&nbsp;This Week</div>
       <div class="meta-chip">&#128073; <strong>Prereq:</strong>&nbsp;Week 6 Labs complete</div>
       <div class="meta-chip">&#8594; <strong>Next:</strong>&nbsp;Week 8 Security</div>
     </div>
@@ -417,7 +418,7 @@ mysql -e "GRANT ALL ON cloudeats.* TO..."      <span class="ck">MYSQL_DATABASE</
         <td><strong>Terraform</strong></td>
         <td>Cloud resources: VMs, VPCs, databases, load balancers, DNS</td>
         <td>Declarative HCL</td>
-        <td>&#10007; Requires billing account</td>
+        <td>&#9888; Taster in Lab 7.3 (local Docker provider, no billing)</td>
       </tr>
       <tr>
         <td><strong>Ansible</strong></td>
@@ -436,7 +437,7 @@ mysql -e "GRANT ALL ON cloudeats.* TO..."      <span class="ck">MYSQL_DATABASE</
 
   <div class="callout amber">
     <span class="callout-icon">&#128161;</span>
-    <div><strong>Why Compose and not Terraform?</strong> Terraform requires cloud-provider accounts with billing, IAM setup, and a steeper learning curve that would consume weeks. Docker Compose achieves the same <em>conceptual goal</em> inside the Proxmox lab: infrastructure as a file, committed to Git, applied with one command. Every concept you learn about Compose directly transfers to Terraform when you encounter it in industry.</div>
+    <div><strong>Why Compose first, and Terraform as a taster?</strong> Real cloud Terraform needs a provider account, billing and IAM setup &mdash; too much for one week. So Lab 7.1 uses Compose for the app, and <strong>Lab 7.3</strong> runs Terraform against your local Docker (no account, no cost) so you see the <code>init &rarr; plan &rarr; apply &rarr; destroy</code> lifecycle, <em>state</em> and <em>drift</em>. The same workflow applies unchanged when the provider is AWS or Azure.</div>
   </div>
 
   <div class="level-block advanced">
@@ -565,7 +566,7 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
     <div class="pipe-arrow">&#8595;</div>
     <div class="pipe-step cd">
       <span class="pipe-icon">&#128272;</span>
-      <span class="pipe-label"><strong>4.</strong> GitHub Actions connects to the Proxmox VM via SSH using the private key stored in GitHub Secrets</span>
+      <span class="pipe-label"><strong>4.</strong> The deploy job runs on a <strong>self-hosted runner</strong> installed on your Ubuntu VM. The runner connects <em>out</em> to GitHub, so no inbound access or SSH keys are needed</span>
       <span class="pipe-badge pb-cd">CD</span>
     </div>
     <div class="pipe-arrow">&#8595;</div>
@@ -583,7 +584,7 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
     <div class="pipe-arrow">&#8595;</div>
     <div class="pipe-step cd">
       <span class="pipe-icon">&#9989;</span>
-      <span class="pipe-label"><strong>7.</strong> Rolling restart with zero downtime: <code>docker compose up -d --no-deps &lt;service&gt;</code> &rarr; health check confirms live</span>
+      <span class="pipe-label"><strong>7.</strong> Restart only the changed services (minimal downtime): <code>docker compose up -d --build --no-deps &lt;service&gt;</code> &rarr; <code>curl /health</code> confirms live</span>
       <span class="pipe-badge pb-cd">CD</span>
     </div>
   </div>
@@ -599,7 +600,7 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
     <div class="ci-step pending" id="ci-1"><span class="ci-icon">&#129302;</span> GitHub Actions: workflow triggered</div>
     <div class="ci-step pending" id="ci-2"><span class="ci-icon">&#128230;</span> npm install &amp;&amp; npm test</div>
     <div class="ci-step pending" id="ci-3"><span class="ci-icon">&#128680;</span> Quality Gate</div>
-    <div class="ci-step pending" id="ci-4"><span class="ci-icon">&#128272;</span> SSH into VM (appleboy/ssh-action)</div>
+    <div class="ci-step pending" id="ci-4"><span class="ci-icon">&#128272;</span> Deploy job on self-hosted runner (your VM)</div>
     <div class="ci-step pending" id="ci-5"><span class="ci-icon">&#128229;</span> git pull origin main</div>
     <div class="ci-step pending" id="ci-6"><span class="ci-icon">&#128296;</span> docker compose build --service</div>
     <div class="ci-step pending" id="ci-7"><span class="ci-icon">&#128640;</span> docker compose up -d --no-deps</div>
@@ -612,7 +613,7 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
   </div>
   <div class="level-block beginner">
     <div class="level-block-label">&#127807; Beginner &mdash; What &ldquo;no human needed&rdquo; really means</div>
-    After Lab 7.2 works, the only human action needed is <code>git push</code>. Everything after that &mdash; running tests, connecting to the server, pulling code, rebuilding containers, restarting services &mdash; happens automatically in GitHub's cloud. Your teammate could push code at 3am while you're asleep, and by 3:02am it would be tested and live on your VM. That's what CD means.
+    After Lab 7.2 works, the only human action needed is <code>git push</code>. Everything after that &mdash; running tests, connecting to the server, pulling code, rebuilding containers, restarting services &mdash; happens automatically (tests in GitHub's cloud, deployment on your own VM). Your teammate could push code at 3am while you're asleep, and by 3:02am it would be tested and live on your VM. That's what CD means.
   </div>
   <div class="level-block average">
     <div class="level-block-label">&#9889; Average &mdash; Deployment frequency is a quality metric</div>
@@ -620,84 +621,56 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
   </div>
   <div class="level-block advanced">
     <div class="level-block-label">&#128640; Advanced &mdash; GitOps and pull-based CD</div>
-    The Lab 7.2 approach is &ldquo;push-based&rdquo; CD: GitHub Actions pushes changes to the server via SSH. An emerging alternative is <em>GitOps</em> (Argo CD, Flux): an agent <em>running on the server</em> continuously watches the Git repo and pulls changes when it sees a new commit. This eliminates the need for SSH keys and works better at scale. The conceptual model is identical; only the direction of the connection changes.
+    The Lab 7.2 approach is &ldquo;push-based&rdquo; CD: a GitHub Actions job runs your deploy commands (on a self-hosted runner in the lab; over SSH for servers with a public IP). An emerging alternative is <em>GitOps</em> (Argo CD, Flux): an agent <em>running on the server</em> continuously watches the Git repo and pulls changes when it sees a new commit. This eliminates the need for SSH keys and works better at scale. The conceptual model is identical; only the direction of the connection changes.
   </div>
 
   <hr class="section-divider">
 
-  <!-- 3.2 SSH Keys -->
+  <!-- 3.2 Self-hosted runner -->
   <div class="sec-header">
     <span class="sec-pill blue">3.2</span>
-    <span class="sec-title">SSH Keys for Automated Deployment</span>
+    <span class="sec-title">Where Does the Deploy Run? Self-Hosted Runners</span>
     <span class="sec-time">20 min</span>
   </div>
 
-  <p>GitHub Actions must SSH into the Proxmox VM to deploy. It <strong>cannot type a password</strong> &mdash; there is no human available. Instead it uses an SSH key pair: a mathematical lock and key derived from the same algorithm.</p>
+  <p>CI runs on GitHub's machines, but the <strong>deploy has to happen on your server</strong>. In the lab that server is an Ubuntu VM inside your Windows PC &mdash; it has a private address, so GitHub <strong>cannot connect in</strong> (no SSH from the internet). The fix is to reverse the direction.</p>
 
   <div class="ssh-diagram">
     <div class="ssh-box">
-      <h4>&#129302; GitHub Actions Runner</h4>
-      <div><span class="key-chip key-private">&#128273; Private Key</span></div>
-      <div style="font-size:.74rem;color:var(--muted);margin-top:.5rem">Stored as an encrypted<br>GitHub Secret. Never visible<br>in logs or to anyone.</div>
+      <h4>&#9729; GitHub</h4>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:.5rem">Hosts the repo, queues the<br>deploy job, shows the logs.</div>
     </div>
-    <div class="ssh-arrow">&#129354;</div>
+    <div class="ssh-arrow">&#8672;</div>
     <div class="ssh-box">
-      <h4>&#128187; Proxmox VM</h4>
-      <div><span class="key-chip key-public">&#128275; Public Key</span></div>
-      <div style="font-size:.74rem;color:var(--muted);margin-top:.5rem">Stored in<br><code>~/.ssh/authorized_keys</code><br>on the deployment server</div>
+      <h4>&#128187; Ubuntu VM + runner</h4>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:.5rem">The runner makes an <strong>outbound</strong> HTTPS<br>connection, picks up the job and<br>runs <code>docker compose</code> locally.</div>
     </div>
   </div>
 
-  <p><strong>The handshake:</strong> when GitHub Actions connects, it presents the private key. The VM checks it against the stored public key. If they are a mathematically matching pair, access is granted &mdash; no password typed anywhere.</p>
-
   <div class="code-block">
-    <div class="code-header"><span class="code-lang">SSH key setup &mdash; run once on your deployment VM</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-    <pre><span class="cm"># Generate an ed25519 key pair (modern, compact, secure)</span>
-ssh-keygen -t ed25519 -C "github-actions-cloudeats" \
-           -f ~/.ssh/github_actions_key -N ""
-<span class="cm"># -N ""   no passphrase — required for unattended automation</span>
-<span class="cm"># Creates: github_actions_key  (private — goes to GitHub Secrets)</span>
-<span class="cm">#          github_actions_key.pub (public — goes to authorized_keys)</span>
-
-<span class="cm"># Authorise GitHub Actions to connect</span>
-cat ~/.ssh/github_actions_key.pub >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys   <span class="cm"># owner read/write only</span>
-chmod 700 ~/.ssh                   <span class="cm"># owner access only</span>
-
-<span class="cm"># CRITICAL: test manually before adding to GitHub</span>
-ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
-<span class="cm"># If this succeeds from your terminal, GitHub Actions will too</span></pre>
+    <div class="code-header"><span class="code-lang">GitHub Actions workflow &mdash; the deploy job (Lab 7.2)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+    <pre><span class="ck">deploy</span>:
+  <span class="ck">name</span>: <span class="cv">Deploy to VM</span>
+  <span class="ck">needs</span>: <span class="cv">test-menu-service</span>   <span class="cm"># the job ID of your CI job</span>
+  <span class="ck">if</span>: <span class="cv">github.event_name == 'push' &amp;&amp; github.ref == 'refs/heads/main'</span>
+  <span class="ck">runs-on</span>: <span class="cv">self-hosted</span>        <span class="cm"># ← runs on YOUR VM</span>
+  <span class="ck">steps</span>:
+    - <span class="ck">name</span>: <span class="cv">Update code and redeploy</span>
+      <span class="ck">run</span>: |
+        set -e
+        cd ~/cloudeats-app
+        git pull --ff-only origin main
+        docker compose up -d --build --no-deps user-service menu-service order-service api-gateway
+        curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost:8000/health</pre>
   </div>
 
   <div class="callout amber">
     <span class="callout-icon">&#9888;</span>
-    <div><strong>Instructor note &mdash; highest-risk step for diploma students:</strong> SSH key setup accounts for &gt;80% of Lab 7.2 failures. Demonstrate the key generation and <code>authorized_keys</code> steps live on the projector before students attempt it. Make every pair do the manual SSH test before adding the key to GitHub. If the manual test works, GitHub Actions will work.</div>
-  </div>
-
-  <div class="code-block">
-    <div class="code-header"><span class="code-lang">GitHub Actions workflow &mdash; using the stored secret</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-    <pre><span class="cm"># In .github/workflows/ci.yml — the deploy job</span>
-<span class="ck">deploy</span>:
-  <span class="ck">runs-on</span>: <span class="cv">ubuntu-latest</span>
-  <span class="ck">needs</span>: <span class="cv">test</span>        <span class="cm"># ← only run if test job passes</span>
-  <span class="ck">if</span>: <span class="cv">github.ref == 'refs/heads/main'</span>
-  <span class="ck">steps</span>:
-    - <span class="ck">name</span>: <span class="cv">Deploy to VM</span>
-      <span class="ck">uses</span>: <span class="cv">appleboy/ssh-action@v1.0.0</span>
-      <span class="ck">with</span>:
-        <span class="ck">host</span>:     <span class="cv">${{ secrets.DEPLOY_HOST }}</span>
-        <span class="ck">username</span>: <span class="cv">${{ secrets.DEPLOY_USER }}</span>
-        <span class="ck">key</span>:      <span class="cv">${{ secrets.DEPLOY_KEY }}</span>
-        <span class="ck">script</span>: |
-          cd ~/cloudeats-app
-          git pull origin main
-          docker compose build user-service
-          docker compose up -d --no-deps --build user-service
-          curl -f http://localhost:8000/health || exit 1</pre>
+    <div><strong>Security:</strong> a self-hosted runner runs workflow code on your machine. Deploy only on pushes to <code>main</code> (never on pull requests from forks), keep the repository private or restrict who can contribute, and never put secrets in workflow files.</div>
   </div>
 
   <div class="why-box">
-    <strong>Why GitHub Secrets?</strong> Secrets are encrypted at rest and in transit. They appear as <code>***</code> in all workflow logs &mdash; nobody can read them, even repository admins. Anyone who forks your repo does not get your secrets. This is the same principle as AWS Secrets Manager and Azure Key Vault (Week 8). The pattern: never put a real credential in a file. Store it somewhere with access controls. Reference it by name.
+    <strong>What about SSH?</strong> For a cloud server with a <em>public IP</em>, a GitHub-hosted runner can deploy over SSH (<code>appleboy/ssh-action</code>) using a private key stored as a <strong>GitHub Secret</strong> (<code>VM_HOST</code>, <code>VM_USER</code>, <code>DEPLOY_KEY</code>). Secrets are encrypted, masked as <code>***</code> in logs, and not passed to workflows from forks. The principle is the same as AWS Secrets Manager (Week 8): never commit a credential. Lab 7.2 shows the SSH variant as a read-only advanced step.
   </div>
 
   <hr class="section-divider">
@@ -705,7 +678,7 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
   <!-- 3.3 Zero-Downtime -->
   <div class="sec-header">
     <span class="sec-pill blue">3.3</span>
-    <span class="sec-title">Zero-Downtime Deployment</span>
+    <span class="sec-title">Minimal-Downtime and Zero-Downtime Deployment</span>
     <span class="sec-time">15 min</span>
   </div>
 
@@ -714,8 +687,8 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
   <div class="card-grid cols2">
     <div class="concept-card hl-green">
       <span class="cc-icon">&#128260;</span>
-      <div class="cc-title">Rolling Update &mdash; used in Lab 7.2</div>
-      <div class="cc-body">Build the new image while the old container is still running and serving requests. Swap the container &mdash; the old one stops only after the new one is confirmed healthy. Total downtime: milliseconds (the container swap itself).</div>
+      <div class="cc-title">Targeted Restart &mdash; used in Lab 7.2</div>
+      <div class="cc-body">Build the new image while the old container keeps serving, then recreate <em>only the changed services</em> and leave the databases alone. Each recreated container is briefly unavailable (seconds), so this is <strong>minimal</strong> downtime, not zero. The health check tells you whether the new version came up.</div>
       <div class="code-block" style="margin:.65rem 0 0">
         <div class="code-header"><span class="code-lang">Command</span></div>
         <pre style="font-size:.72rem">docker compose up -d \
@@ -730,7 +703,7 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
     <div class="concept-card hl-blue">
       <span class="cc-icon">&#128310;</span>
       <div class="cc-title">Blue-Green Deployment &mdash; industry standard</div>
-      <div class="cc-body">Run two identical environments simultaneously. Blue handles all live traffic. Green receives the new deployment and is tested in isolation. When Green is healthy, the load balancer flips from Blue to Green in one atomic switch. Blue becomes the instant rollback target. Downtime: zero. Used by: Netflix, Spotify, AWS, every major SaaS product.</div>
+      <div class="cc-body">Run two identical environments simultaneously. Blue handles all live traffic. Green receives the new deployment and is tested in isolation. When Green is healthy, the load balancer flips from Blue to Green in one atomic switch. Blue becomes the instant rollback target. Downtime: none. Used by: Netflix, Spotify, AWS, every major SaaS product.</div>
       <div style="margin-top:.6rem;font-size:.73rem;color:var(--accent)">Blue-green concepts appear in interviews &mdash; know the pattern even if the lab uses rolling.</div>
     </div>
   </div>
@@ -745,7 +718,7 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
   </div>
   <div class="level-block advanced">
     <div class="level-block-label">&#128640; Advanced &mdash; Canary releases</div>
-    Between rolling and blue-green: route 5% of traffic to the new version and monitor error rates and latency in real-time. If metrics stay within bounds, gradually increase to 10%, 25%, 50%, 100%. If anything spikes, instant rollback with no user impact. Tools: Nginx split_clients, AWS CodeDeploy canary hooks, Kubernetes Argo Rollouts. The CloudEats API Gateway (a single nginx proxy) could implement a basic canary with split location blocks.
+    Between rolling and blue-green: route 5% of traffic to the new version and monitor error rates and latency in real-time. If metrics stay within bounds, gradually increase to 10%, 25%, 50%, 100%. If anything spikes, instant rollback with no user impact. Tools: Nginx split_clients, AWS CodeDeploy canary hooks, Kubernetes Argo Rollouts. The CloudEats API Gateway (a single Express proxy) could implement a basic canary with split location blocks.
   </div>
 
 </div><!-- /panel-h3 -->
@@ -763,16 +736,15 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
       <span class="lab-num amber">Lab 7.1</span>
       <span class="lab-title">Infrastructure as Code &mdash; Docker Compose</span>
     </div>
-    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">60 minutes &middot; Pairs &middot; VirtualBox VM &middot; No cloud account needed</p>
-    <p>Consolidate everything from previous labs into a single <code>docker-compose.yml</code> that deploys the complete CloudEats stack with one command. Add health checks so services never start before their databases are ready.</p>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">60 minutes &middot; Pairs &middot; Ubuntu VM (browser on your Windows host) &middot; No cloud account needed</p>
+    <p>Describe the complete CloudEats stack (gateway, three services, MySQL, MongoDB, Redis) in one <code>docker-compose.yml</code> and deploy it with one command, using the same variable names as your Lab 5.1 services.</p>
     <ul class="checklist">
-      <li>Write the complete seven-service <code>docker-compose.yml</code> from scratch</li>
-      <li>Add health checks to all three databases: MySQL (<code>mysqladmin ping</code>), Redis (<code>redis-cli ping</code>), MongoDB (<code>mongosh --eval db.adminCommand</code>)</li>
-      <li>Add <code>depends_on: condition: service_healthy</code> to each microservice</li>
-      <li>Create <code>.env</code> with all secrets; add to <code>.gitignore</code></li>
-      <li>Deploy with <code>docker compose up -d</code> &mdash; all seven services up in one command</li>
-      <li>Prove data persistence: write to Redis, delete container, restart, data survives</li>
-      <li>Commit <code>docker-compose.yml</code> to Git &mdash; the infrastructure is now version-controlled</li>
+      <li>Wipe old volumes and understand why (<code>down -v</code>, first-run passwords)</li>
+      <li>Write the seven-service <code>docker-compose.yml</code> with health checks and <code>depends_on: condition: service_healthy</code></li>
+      <li>Create <code>.env</code> (ignored) and <code>.env.example</code> (committed); validate with <code>docker compose config -q</code></li>
+      <li>Deploy with <code>docker compose up -d --build</code>; verify <code>/health</code> and <code>/api/menu</code> from the VM and your Windows host</li>
+      <li>Prove data persistence with a Redis <code>SAVE</code> and a restart</li>
+      <li>Commit on a branch and merge by pull request (CI from Lab 6.2 runs)</li>
     </ul>
     <div style="margin-top:.85rem">
       <a href="../week07/lab1_infrastructure_as_code.html">&#8594; Go to Lab 7.1</a>
@@ -784,24 +756,43 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
       <span class="lab-num blue">Lab 7.2</span>
       <span class="lab-title">Deployment Automation &mdash; GitHub Actions CD</span>
     </div>
-    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">60 minutes &middot; Pairs &middot; Proxmox / Home VM &middot; Works in all three environments</p>
-    <p>Add a <code>deploy</code> job to the GitHub Actions workflow from Lab 6.2. After this lab, a <code>git push</code> to <code>main</code> automatically tests the code and, if tests pass, deploys to your VM &mdash; zero human steps after the push.</p>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">60 minutes &middot; Individual &middot; Ubuntu VM + GitHub &middot; Needs internet access from the VM</p>
+    <p>Install a self-hosted GitHub Actions runner on your VM and add a <code>deploy</code> job. After this lab a merge to <code>main</code> tests the code and, if tests pass, redeploys CloudEats on your VM automatically.</p>
     <ul class="checklist">
-      <li>Fill in the lab config table: DEPLOY_HOST, DEPLOY_USER, DEPLOY_PORT, APP_DIR</li>
-      <li>Generate an SSH key pair on the deployment VM</li>
-      <li>Add the public key to <code>~/.ssh/authorized_keys</code>; test connection manually first</li>
-      <li>Add three GitHub Secrets: <code>DEPLOY_KEY</code>, <code>DEPLOY_HOST</code>, <code>DEPLOY_USER</code></li>
-      <li>Append the <code>deploy</code> job to <code>.github/workflows/ci.yml</code> using <code>appleboy/ssh-action@v1.0.0</code></li>
-      <li>Push a code change, watch the Actions tab, verify the change is live on the VM</li>
+      <li>Understand why GitHub cannot SSH into a VM behind your Windows host</li>
+      <li>Register a runner (Settings &rarr; Actions &rarr; Runners), run it as a service, add your user to the <code>docker</code> group</li>
+      <li>Add a <code>deploy</code> job with <code>needs: test-menu-service</code>, <code>runs-on: self-hosted</code>, push-to-main only</li>
+      <li>Ship a visible change (version in <code>/health</code>) through a PR and watch it go live</li>
+      <li>Break it on purpose, then roll back with a Git revert</li>
+      <li>Advanced: selective deploy; SSH variant for cloud VMs</li>
     </ul>
     <div style="margin-top:.85rem">
       <a href="../week07/lab2_deployment_automation.html">&#8594; Go to Lab 7.2</a>
     </div>
   </div>
 
+  <div class="lab-card">
+    <div class="lab-card-header">
+      <span class="lab-num green">Lab 7.3</span>
+      <span class="lab-title">Terraform Taster &mdash; Docker Provider</span>
+    </div>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">45 minutes &middot; Individual &middot; Ubuntu VM &middot; No cloud account, no billing &middot; Exposure lab</p>
+    <p>Install Terraform and manage a Redis container with it to see the <code>init &rarr; plan &rarr; apply &rarr; destroy</code> lifecycle, state and drift. Advanced students add a MySQL container with a sensitive variable and read an AWS example (not applied).</p>
+    <ul class="checklist">
+      <li>Compare Compose and Terraform; install Terraform</li>
+      <li>Write <code>main.tf</code>, then <code>init</code>, <code>fmt</code>, <code>validate</code>, <code>plan</code>, <code>apply</code></li>
+      <li>Change a variable and read the plan (replace vs update)</li>
+      <li>Delete the container by hand and let Terraform detect the drift</li>
+      <li>Destroy; commit <code>main.tf</code> and the lock file, never the state</li>
+    </ul>
+    <div style="margin-top:.85rem">
+      <a href="../week07/lab3_terraform_taster.html">&#8594; Go to Lab 7.3</a>
+    </div>
+  </div>
+
   <div class="callout green">
     <span class="callout-icon">&#127919;</span>
-    <div><strong>After both labs:</strong> a single <code>git push</code> triggers tests, and if they pass, deploys CloudEats to your VM &mdash; entirely automatically. This is the foundation of every professional cloud deployment workflow at every company from startups to Netflix.</div>
+    <div><strong>After Labs 7.1 and 7.2:</strong> a merge to <code>main</code> triggers tests, and if they pass, redeploys CloudEats on your VM automatically. Lab 7.3 then shows how the same &ldquo;infrastructure as code&rdquo; idea scales beyond containers. This is the foundation of every professional cloud deployment workflow at every company from startups to Netflix.</div>
   </div>
 
   <div class="ghp-section">
@@ -855,11 +846,11 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
 
   <!-- Q3 -->
   <div class="kc-question">
-    <div class="kc-q">Q3 &mdash; A developer pushes a commit to <code>main</code>. Two of the three tests fail. The GitHub Actions workflow has a <code>deploy</code> job with <code>needs: test</code>. What happens?</div>
+    <div class="kc-q">Q3 &mdash; A developer pushes a commit to <code>main</code>. Two of the three tests fail. The GitHub Actions workflow has a <code>deploy</code> job with <code>needs: test-menu-service</code>. What happens?</div>
     <ul class="kc-options">
-      <li onclick="answer(this,false,'needs: test means the deploy job only runs if test passes. It does not run on failure.')"><span class="kc-radio"></span>The deploy job runs anyway &mdash; tests are informational</li>
+      <li onclick="answer(this,false,'needs means the deploy job only runs if the test job passes. It does not run on failure.')"><span class="kc-radio"></span>The deploy job runs anyway &mdash; tests are informational</li>
       <li onclick="answer(this,false,'Partial failure still counts as a failure for the test job.')"><span class="kc-radio"></span>The deploy job runs because one test passed</li>
-      <li onclick="answer(this,true,'The test job fails because not all tests passed. The deploy job has needs: test so it only runs if test succeeds. The pipeline stops at the quality gate.')"><span class="kc-radio"></span>The test job fails; the deploy job does not run; developer is notified</li>
+      <li onclick="answer(this,true,'The test job fails because not all tests passed. The deploy job has needs on the test job so it only runs if that job succeeds. The pipeline stops at the quality gate.')"><span class="kc-radio"></span>The test job fails; the deploy job does not run; developer is notified</li>
       <li onclick="answer(this,false,'GitHub does not automatically revert pushes.')"><span class="kc-radio"></span>GitHub automatically reverts the push</li>
     </ul>
     <div class="kc-explain" id="kc-explain-2"></div>
@@ -867,7 +858,7 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
 
   <!-- Q4 -->
   <div class="kc-question">
-    <div class="kc-q">Q4 &mdash; Why is an SSH private key stored as a GitHub Secret rather than written directly into the <code>.github/workflows/ci.yml</code> file?</div>
+    <div class="kc-q">Q4 &mdash; Why is a deployment credential (such as an SSH private key) stored as a GitHub Secret rather than written directly into the <code>.github/workflows/ci.yml</code> file?</div>
     <ul class="kc-options">
       <li onclick="answer(this,false,'SSH key file size is not the reason.')"><span class="kc-radio"></span>The private key is too large for a YAML value</li>
       <li onclick="answer(this,false,'GitHub Actions does support SSH in workflow files; the issue is security, not compatibility.')"><span class="kc-radio"></span>GitHub Actions does not support SSH</li>
@@ -919,18 +910,23 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
       </tr>
       <tr>
         <td><strong>CI vs CD</strong></td>
-        <td>CI: test on push. CD: deploy when tests pass. Combined = complete pipeline. <code>needs: test</code> is the quality gate that links them.</td>
+        <td>CI: test on push. CD: deploy when tests pass. Combined = complete pipeline. <code>needs: &lt;job-id&gt;</code> is the quality gate that links them; <code>if: ... refs/heads/main</code> limits deploys to merges.</td>
         <td>Describe step-by-step what happens when a developer pushes to main with CD configured</td>
       </tr>
       <tr>
-        <td><strong>SSH key authentication</strong></td>
-        <td>Private key in GitHub Secrets (encrypted, never visible). Public key in <code>~/.ssh/authorized_keys</code> on server. No password needed for automation.</td>
-        <td>Explain why SSH keys are used instead of passwords for automated deployment</td>
+        <td><strong>Self-hosted runner &amp; secrets</strong></td>
+        <td>A runner on the VM connects <em>out</em> to GitHub, so it works behind NAT. Deploy only on pushes to <code>main</code>. For public-IP servers, SSH with a private key stored in GitHub Secrets.</td>
+        <td>Explain why GitHub cannot SSH into a VM behind NAT and how a self-hosted runner solves it</td>
       </tr>
       <tr>
-        <td><strong>Zero-downtime deployment</strong></td>
-        <td><code>--no-deps --build</code> keeps old container live while new one builds. Blue-green is the production-grade pattern; canary is the most sophisticated.</td>
-        <td>Describe one zero-downtime strategy and explain what downtime it prevents</td>
+        <td><strong>Minimal vs zero downtime</strong></td>
+        <td><code>--no-deps --build</code> restarts only changed services (seconds of downtime) and a health check confirms them. Blue-green gives zero downtime; canary is the most cautious.</td>
+        <td>Explain why Lab 7.2 is minimal-downtime, and describe one zero-downtime strategy</td>
+      </tr>
+      <tr>
+        <td><strong>Terraform basics</strong></td>
+        <td><code>init &rarr; plan &rarr; apply &rarr; destroy</code>; providers; the state file (never commit it); drift = reality differs from state; same workflow for AWS/Azure.</td>
+        <td>Explain what <code>terraform plan</code> shows and why the state file must not be committed</td>
       </tr>
     </tbody>
   </table>
@@ -949,7 +945,7 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
     </div>
     <div class="concept-card hl-red">
       <div class="cc-title">&#8594; Week 8 — Security</div>
-      <div class="cc-body">SSH keys and GitHub Secrets introduced here <em>are</em> security practices. The secrets management mental model from Lab 7.2 feeds directly into Lab 8.1. Lab 8 deepens what Lab 7 introduces.</div>
+      <div class="cc-body">GitHub Secrets, <code>.env</code> files and the self-hosted runner security notes introduced here <em>are</em> security practices. The secrets management mental model from Lab 7.2 feeds directly into Lab 8.1. Lab 8 deepens what Lab 7 introduces.</div>
     </div>
     <div class="concept-card hl-blue">
       <div class="cc-title">&#8594; Week 9 — Monitoring</div>
@@ -973,14 +969,14 @@ ssh -i ~/.ssh/github_actions_key student@&lt;YOUR_VM_IP&gt;
     <tbody>
       <tr><td><strong>1</strong></td><td>IaC concepts &mdash; ClickOps vs IaC, declarative vs imperative, tools landscape, Docker Compose key concepts</td><td>Lecture</td><td>LO1, LO2, LO3</td></tr>
       <tr><td><strong>2</strong></td><td>Lab 7.1 &mdash; seven-service docker-compose.yml, health checks, .env secrets, first deploy</td><td>Pairs lab</td><td>LO3</td></tr>
-      <tr><td><strong>3</strong></td><td>CI/CD pipeline &mdash; complete flow, SSH key auth, zero-downtime strategies</td><td>Lecture</td><td>LO4, LO5, LO6</td></tr>
-      <tr><td><strong>4</strong></td><td>Lab 7.2 &mdash; SSH keys, GitHub Secrets, deploy job, watch first auto-deploy</td><td>Pairs lab</td><td>LO4, LO5</td></tr>
+      <tr><td><strong>3</strong></td><td>CI/CD pipeline &mdash; complete flow, self-hosted runner vs SSH, minimal vs zero downtime</td><td>Lecture</td><td>LO4, LO5, LO6</td></tr>
+      <tr><td><strong>4</strong></td><td>Lab 7.2 &mdash; runner setup, deploy job, ship a change, rollback. Lab 7.3 (Terraform taster) if time allows, otherwise homework</td><td>Pairs lab</td><td>LO4, LO5</td></tr>
     </tbody>
   </table>
 
   <div class="callout blue">
     <span class="callout-icon">&#127919;</span>
-    <div><strong>Learning objectives for Week 7:</strong> describe IaC and ClickOps &middot; explain declarative vs imperative &middot; use Docker Compose as an IaC tool &middot; build a complete CI/CD pipeline &middot; set up SSH key-based auth &middot; describe zero-downtime deployment.</div>
+    <div><strong>Learning objectives for Week 7:</strong> describe IaC and ClickOps &middot; explain declarative vs imperative &middot; use Docker Compose as an IaC tool &middot; build a complete CI/CD pipeline &middot; install a self-hosted runner and automate deployment &middot; compare minimal and zero downtime &middot; run a basic Terraform lifecycle.</div>
   </div>
 
 </div><!-- /panel-summary -->
