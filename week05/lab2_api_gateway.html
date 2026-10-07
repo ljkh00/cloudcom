@@ -213,12 +213,12 @@
       <a href="lab1_microservices.html">Lab 5.1</a> &rsaquo; Lab 5.2
     </div>
     <h1>API Gateway — Single Entry Point</h1>
-    <p class="hero-sub">Build an Express gateway that routes all client traffic to three upstream services, validates JWT tokens centrally, and gives your frontend one URL to call.</p>
+    <p class="hero-sub">Build an Express gateway that routes all client traffic to three upstream services and gives your frontend one URL to call. Central JWT checking is added in Week 8.</p>
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60 min</strong></div>
       <div class="meta-chip">🟣 <strong>Advanced</strong>&nbsp;Optional</div>
       <div class="meta-chip">🚪 <strong>Reverse Proxy</strong>&nbsp;Express</div>
-      <div class="meta-chip">🔑 <strong>JWT Auth</strong>&nbsp;Centralised</div>
+      <div class="meta-chip">🔑 <strong>JWT</strong>&nbsp;Week 8</div>
       <div class="meta-chip">🐳 <strong>Docker Compose</strong>&nbsp;4th service</div>
     </div>
   </div>
@@ -226,7 +226,7 @@
 
 <!-- PREREQ -->
 <div class="prereq-banner">
-  <strong>Prerequisite:</strong> Lab 5.1 must be fully complete — all three services (<code>user-service :3001</code>, <code>menu-service :3002</code>, <code>order-service :3003</code>) passing their <code>/health</code> checks via <code>docker compose ps</code> before starting this lab.
+  <strong>Prerequisite:</strong> Lab 5.1 must be fully complete — all three services (<code>user-service :3001</code>, <code>menu-service :3002</code>, <code>order-service :3003</code>) passing their <code>/health</code> checks via <code>docker compose ps</code> before starting this lab. Your <code>docker-compose.yml</code> should match <a href="lab5.1_docker-compose.yml">the Lab 5.1 checkpoint</a> (it has <code>cloudeats-network</code>).
 </div>
 
 <div class="page-body">
@@ -236,7 +236,7 @@
   <div class="progress-wrap">
     <div class="sb-title" style="margin-bottom:.45rem">Progress</div>
     <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
-    <div class="prog-text">Step <span id="prog-cur">0</span> of <span id="prog-max">12</span></div>
+    <div class="prog-text">Step <span id="prog-cur">0</span> of <span id="prog-max">7</span></div>
   </div>
   <div class="sb-title">Contents</div>
   <ul class="sb-nav">
@@ -245,11 +245,11 @@
     <li class="sb-section">Build</li>
     <li><a href="#p2">Part 2 · Scaffold Gateway</a></li>
     <li><a href="#p3">Part 3 · Route to Services</a></li>
-    <li><a href="#p4">Part 4 · JWT Middleware</a></li>
+    <li><a href="#p4">Part 4 · JWT Preview (Week 8)</a></li>
     <li><a href="#p5">Part 5 · Docker Compose</a></li>
     <li class="sb-section">Test</li>
     <li><a href="#p6">Part 6 · Test All Routes</a></li>
-    <li><a href="#p7">Part 7 · Auth Test</a></li>
+    <li><a href="#p7">Part 7 · Failure Tests</a></li>
     <li class="sb-section">Reflect</li>
     <li><a href="#p8">Part 8 · Production Gateways</a></li>
     <li><a href="#ghp">🐙 GitHub Pages</a></li>
@@ -262,7 +262,7 @@
   <!-- INTRO CALLOUT -->
   <div class="callout purple">
     <span>🎯</span>
-    <div><strong>What you're building:</strong> An API Gateway is a thin Express server that sits in front of all three microservices. The frontend calls only <code>:8000</code>. The gateway reads the URL path, decides which service to forward to, validates JWT tokens, and proxies the request. No business logic lives in the gateway.</div>
+    <div><strong>What you're building:</strong> An API Gateway is a thin Express server that sits in front of all three microservices. The frontend calls only <code>:8000</code>. The gateway reads the URL path, decides which service to forward to, and proxies the request. In Week 8 it will also validate JWT tokens. No business logic lives in the gateway.</div>
   </div>
 
   <!-- Architecture SVG -->
@@ -337,7 +337,7 @@
         <ul>
           <li>Frontend must know 3 separate service URLs and ports</li>
           <li>CORS must be configured on every individual service</li>
-          <li>JWT token must be validated in every service separately</li>
+          <li>Authentication (JWT, from Week 8) would have to be checked in every service separately</li>
           <li>Moving a service to a new port breaks all frontend calls to it</li>
           <li>Rate limiting and logging must be added to each service</li>
           <li>HTTPS certificates needed on 3 separate services</li>
@@ -348,7 +348,7 @@
         <ul>
           <li>Frontend calls <code>:8000</code> for everything — one URL</li>
           <li>CORS handled in one place — gateway only</li>
-          <li>JWT validated once at the gateway — services trust it</li>
+          <li>Week 8: JWT validated once at the gateway — services trust it</li>
           <li>Services can move/change ports — gateway absorbs the change</li>
           <li>Rate limiting, logging, analytics all in one place</li>
           <li>One HTTPS certificate on the gateway</li>
@@ -368,18 +368,18 @@
       <tbody>
         <tr><td><code>/api/auth/register</code></td><td>user-service:3001</td><td>No</td></tr>
         <tr><td><code>/api/auth/login</code></td><td>user-service:3001</td><td>No</td></tr>
-        <tr><td><code>/api/users/*</code></td><td>user-service:3001</td><td>Yes — JWT</td></tr>
+        <tr><td><code>/api/users/*</code></td><td>user-service:3001</td><td>Week 8 — JWT</td></tr>
         <tr><td><code>/api/menu</code></td><td>menu-service:3002</td><td>No</td></tr>
         <tr><td><code>/api/menu/*</code></td><td>menu-service:3002</td><td>No</td></tr>
-        <tr><td><code>/api/cart/*</code></td><td>order-service:3003</td><td>Yes — JWT</td></tr>
-        <tr><td><code>/api/orders</code></td><td>order-service:3003</td><td>Yes — JWT</td></tr>
-        <tr><td><code>/api/orders/*</code></td><td>order-service:3003</td><td>Yes — JWT</td></tr>
+        <tr><td><code>/api/cart/*</code></td><td>order-service:3003</td><td>Week 8 — JWT</td></tr>
+        <tr><td><code>/api/orders</code></td><td>order-service:3003</td><td>Week 8 — JWT</td></tr>
+        <tr><td><code>/api/orders/*</code></td><td>order-service:3003</td><td>Week 8 — JWT</td></tr>
       </tbody>
     </table>
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 1 done:</strong> You understand what the gateway does and which routes map to which services. Build starts in Part 2.</div>
+      <div><strong>Part 1 done:</strong> You understand what the gateway does and which routes map to which services. This week every route is open; Week 8 locks the “JWT” rows. Build starts in Part 2.</div>
     </div>
   </section>
 
@@ -423,8 +423,7 @@
   <span class="ca">"dependencies"</span>: {
     <span class="ca">"cors"</span>:          <span class="cv">"^2.8.5"</span>,
     <span class="ca">"express"</span>:       <span class="cv">"^4.18.2"</span>,
-    <span class="ca">"http-proxy-middleware"</span>: <span class="cv">"^3.0.0"</span>,
-    <span class="ca">"jsonwebtoken"</span>:  <span class="cv">"^9.0.0"</span>
+    <span class="ca">"http-proxy-middleware"</span>: <span class="cv">"^3.0.0"</span>
   }
 }</pre>
         </div>
@@ -481,12 +480,12 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
           <div class="code-hd"><span class="code-lang">services/api-gateway/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
           <pre><span class="ck">const</span> express      = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> cors         = require(<span class="cv">'cors'</span>);
-<span class="ck">const</span> jwt          = require(<span class="cv">'jsonwebtoken'</span>);
 <span class="ck">const</span> { createProxyMiddleware } = require(<span class="cv">'http-proxy-middleware'</span>);
 
 <span class="ck">const</span> app = express();
 app.use(cors());
-app.use(express.json());
+<span class="cm">// Do NOT add express.json() here. It would consume the request body and
+// the proxied POST/PUT requests would hang. The gateway only forwards bytes.</span>
 
 <span class="cm">// ── Service URLs (Docker Compose DNS names) ────────────</span>
 <span class="ck">const</span> SERVICES = {
@@ -500,34 +499,14 @@ app.get(<span class="cv">'/health'</span>, (req, res) =>
   res.json({ status: <span class="cv">'ok'</span>, service: <span class="cv">'api-gateway'</span>, port: <span class="cp">8000</span>, routes: SERVICES })
 );
 
-<span class="cm">// ── JWT Authentication Middleware ──────────────────────</span>
-<span class="ck">const</span> JWT_SECRET = process.env.JWT_SECRET || <span class="cv">'your_jwt_secret'</span>;
-
-<span class="ck">function</span> requireAuth(req, res, next) {
-  <span class="ck">const</span> header = req.headers[<span class="cv">'authorization'</span>];
-  <span class="ck">if</span> (!header || !header.startsWith(<span class="cv">'Bearer '</span>)) {
-    <span class="ck">return</span> res.status(<span class="cp">401</span>).json({
-      error: <span class="cv">'Missing or malformed Authorization header'</span>,
-      hint:  <span class="cv">'Send: Authorization: Bearer &lt;your_token&gt;'</span>
-    });
-  }
-  <span class="ck">const</span> token = header.slice(<span class="cp">7</span>);
-  <span class="ck">try</span> {
-    <span class="ck">const</span> decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded;   <span class="cm">// downstream services can read this header</span>
-    req.headers[<span class="cv">'x-user-id'</span>]    = decoded.id;
-    req.headers[<span class="cv">'x-user-email'</span>] = decoded.email;
-    next();
-  } <span class="ck">catch</span> (err) {
-    <span class="ck">return</span> res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Invalid or expired token'</span> });
-  }
-}
-
 <span class="cm">// ── Proxy factory helper ───────────────────────────────</span>
 <span class="ck">function</span> proxy(target) {
   <span class="ck">return</span> createProxyMiddleware({
     target,
     changeOrigin: <span class="ck">true</span>,
+    <span class="cm">// app.use('/api/menu', …) strips '/api/menu' from req.url, but our services
+    // define full paths (/api/menu/…). Put the original URL back.</span>
+    pathRewrite: (path, req) => req.originalUrl,
     on: {
       error: (err, req, res) => {
         res.status(<span class="cp">503</span>).json({
@@ -544,18 +523,16 @@ app.get(<span class="cv">'/health'</span>, (req, res) =>
 //  ROUTE TABLE
 // ══════════════════════════════════════════════════════</span>
 
-<span class="cm">// ── User Service — public routes (no auth) ─────────────</span>
-app.use(<span class="cv">'/api/auth'</span>, proxy(SERVICES.user));
-
-<span class="cm">// ── User Service — protected routes ───────────────────</span>
-app.use(<span class="cv">'/api/users'</span>, requireAuth, proxy(SERVICES.user));
+<span class="cm">// ── User Service ───────────────────────────────────────</span>
+app.use(<span class="cv">'/api/auth'</span>,   proxy(SERVICES.user));
+app.use(<span class="cv">'/api/users'</span>,  proxy(SERVICES.user));   <span class="cm">// Week 8: add requireAuth</span>
 
 <span class="cm">// ── Menu Service — public (browsing doesn't need login) ─</span>
-app.use(<span class="cv">'/api/menu'</span>, proxy(SERVICES.menu));
+app.use(<span class="cv">'/api/menu'</span>,   proxy(SERVICES.menu));
 
-<span class="cm">// ── Order Service — protected (must be logged in) ─────</span>
-app.use(<span class="cv">'/api/cart'</span>,   requireAuth, proxy(SERVICES.order));
-app.use(<span class="cv">'/api/orders'</span>, requireAuth, proxy(SERVICES.order));
+<span class="cm">// ── Order Service ──────────────────────────────────────</span>
+app.use(<span class="cv">'/api/cart'</span>,   proxy(SERVICES.order));  <span class="cm">// Week 8: add requireAuth</span>
+app.use(<span class="cv">'/api/orders'</span>, proxy(SERVICES.order));  <span class="cm">// Week 8: add requireAuth</span>
 
 <span class="cm">// ── 404 for unknown routes ─────────────────────────────</span>
 app.use((req, res) =>
@@ -576,17 +553,17 @@ app.listen(PORT, () => {
         </div>
         <div class="wh p">
           <div class="wh-label">🔍 How the routing works — line by line</div>
-          <code>app.use('/api/auth', proxy(SERVICES.user))</code> tells Express: <em>"for any request whose path starts with /api/auth, forward it to user-service:3001 and stream the response back."</em> The <code>changeOrigin: true</code> option rewrites the <code>Host</code> header so the upstream service accepts the forwarded request. The <code>requireAuth</code> middleware runs <em>before</em> the proxy — so a bad token is rejected at the gateway and never reaches the upstream service.
+          <code>app.use('/api/auth', proxy(SERVICES.user))</code> tells Express: <em>"for any request whose path starts with /api/auth, forward it to user-service:3001 and stream the response back."</em> The <code>changeOrigin: true</code> option rewrites the <code>Host</code> header so the upstream service accepts the forwarded request. Two details matter: there is no <code>express.json()</code> (it would swallow POST bodies before the proxy sees them), and <code>pathRewrite</code> restores the full <code>/api/...</code> path, because Express removes the mount path and our services expect it.
         </div>
         <div class="pb adv">
-          <div class="pb-label">🟣 Advanced — x-user-id header forwarding</div>
-          Notice how <code>requireAuth</code> sets <code>req.headers['x-user-id'] = decoded.id</code> before proxying. This means downstream services (order-service, user-service) can read the authenticated user's ID from the request header without having to re-validate the JWT themselves. This is the pattern used by Kong, AWS API Gateway, and nginx-based gateways in production.
+          <div class="pb-label">🟣 Advanced — try removing pathRewrite</div>
+          Delete the <code>pathRewrite</code> line, rebuild, and call <code>/api/menu</code>. The menu-service receives <code>/</code> instead of <code>/api/menu</code> and answers 404. Put it back. Understanding why Express strips the mount path is the real lesson here.
         </div>
       </div>
     </div>
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 3 done:</strong> Gateway <code>server.js</code> written with routing rules and JWT middleware.</div>
+      <div><strong>Part 3 done:</strong> Gateway <code>server.js</code> written with the routing table. No auth yet — that comes in Week 8.</div>
     </div>
   </section>
 
@@ -594,44 +571,45 @@ app.listen(PORT, () => {
   <section id="p4">
     <div class="part-head ph-blue">
       <span class="part-pill pp-blue">Part 4</span>
-      <span class="part-title">🔑 Understanding JWT at the Gateway</span>
-      <span class="part-time">10 min · Concept + Verify</span>
+      <span class="part-title">🔑 Preview — Where JWT Will Go (Week 8)</span>
+      <span class="part-time">5 min · Read only</span>
     </div>
 
-    <p>The <code>requireAuth</code> middleware in the gateway validates every protected request. Here is what happens at each stage:</p>
+    <div class="callout amber">
+      <span>⚠️</span>
+      <div><strong>Nothing to build here.</strong> The login route you built in Lab 5.1 returns <code>userId</code>, not a token. JWTs are introduced in Lab 8.1, so this week the gateway forwards everything and does <em>not</em> check identity. Do not expose this stack to the internet as-is.</div>
+    </div>
 
-    <svg viewBox="0 0 680 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--border);background:var(--bg2);margin:.75rem 0 1rem">
-      <defs><marker id="ja" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="rgba(107,127,160,.4)"/></marker></defs>
-      <rect x="10" y="28" width="90" height="44" rx="5" fill="rgba(107,127,160,.06)" stroke="rgba(107,127,160,.2)" stroke-width="1.2"/>
-      <text x="55" y="47" font-size="7.5" font-family="Sora,sans-serif" fill="var(--text)" text-anchor="middle">🌐 Client</text>
-      <text x="55" y="62" font-size="6.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">Authorization:</text>
-      <text x="55" y="73" font-size="6.5" font-family="Fira Code,monospace" fill="var(--muted)" text-anchor="middle">Bearer eyJ...</text>
-      <line x1="102" y1="50" x2="125" y2="50" stroke="rgba(107,127,160,.3)" stroke-width="1.2" marker-end="url(#ja)"/>
-      <rect x="128" y="20" width="130" height="60" rx="5" fill="rgba(180,110,245,.06)" stroke="rgba(180,110,245,.3)" stroke-width="1.5"/>
-      <text x="193" y="38" font-size="8" font-family="Sora,sans-serif" fill="var(--purple)" text-anchor="middle" font-weight="700">🚪 Gateway</text>
-      <text x="193" y="53" font-size="7" font-family="Sora,sans-serif" fill="var(--muted)" text-anchor="middle">requireAuth()</text>
-      <text x="193" y="67" font-size="6.5" font-family="Fira Code,monospace" fill="rgba(180,110,245,.5)" text-anchor="middle">jwt.verify(token)</text>
-      <line x1="260" y1="37" x2="290" y2="22" stroke="rgba(255,94,122,.35)" stroke-width="1.2" marker-end="url(#ja)"/>
-      <rect x="293" y="8" width="130" height="28" rx="5" fill="rgba(255,94,122,.05)" stroke="rgba(255,94,122,.2)" stroke-width="1"/>
-      <text x="358" y="26" font-size="7.5" font-family="Sora,sans-serif" fill="var(--red)" text-anchor="middle">❌ Bad token → 401 Unauthorised</text>
-      <line x1="260" y1="63" x2="290" y2="63" stroke="rgba(0,229,160,.35)" stroke-width="1.2" marker-end="url(#ja)"/>
-      <rect x="293" y="46" width="375" height="34" rx="5" fill="rgba(0,229,160,.05)" stroke="rgba(0,229,160,.2)" stroke-width="1"/>
-      <text x="375" y="61" font-size="7.5" font-family="Sora,sans-serif" fill="var(--green)" text-anchor="middle">✅ Valid token → proxy to service + x-user-id header forwarded</text>
-    </svg>
+    <p>In Week 8 you will add one middleware to the gateway and put it in front of the protected routes. This is a preview so you can see how little changes:</p>
+
+    <div class="code-block">
+      <div class="code-hd"><span class="code-lang">Week 8 preview — do not add now</span></div>
+      <pre><span class="ck">function</span> requireAuth(req, res, next) {
+  <span class="ck">const</span> header = req.headers[<span class="cv">'authorization'</span>] || <span class="cv">''</span>;
+  <span class="ck">if</span> (!header.startsWith(<span class="cv">'Bearer '</span>))
+    <span class="ck">return</span> res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Missing token'</span> });
+  <span class="ck">try</span> {
+    <span class="ck">const</span> d = jwt.verify(header.slice(<span class="cp">7</span>), process.env.JWT_SECRET);
+    req.headers[<span class="cv">'x-user-id'</span>] = String(d.userId);   <span class="cm">// same field Lab 8.1 signs</span>
+    next();
+  } <span class="ck">catch</span> { res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Invalid or expired token'</span> }); }
+}
+app.use(<span class="cv">'/api/orders'</span>, requireAuth, proxy(SERVICES.order));</pre>
+    </div>
 
     <div class="callout blue">
       <span>💡</span>
-      <div><strong>Key insight:</strong> Once the gateway validates the JWT, downstream services (user-service, order-service) <em>don't need to validate it again</em>. They can trust that any request reaching them from the gateway is already authenticated. They just read the <code>x-user-id</code> header. This is called <strong>trust boundary shifting</strong> — the gateway is the trust boundary.</div>
+      <div><strong>Trust boundary:</strong> once the gateway validates a token, downstream services can trust the <code>x-user-id</code> header, because only the gateway is reachable from outside. Service-to-service calls (such as order-service → user-service in Lab 5.1 Part 8) stay inside Docker's network and use <code>http://user-service:3001</code> directly, not the gateway.</div>
     </div>
 
     <div class="pb adv">
-      <div class="pb-label">🟣 Advanced — What about service-to-service calls?</div>
-      When order-service calls user-service directly (as in Part 8 of Lab 5.1), that request does NOT go through the gateway — it uses Docker's internal network directly. That call is already inside the trust boundary. This is why the internal URL is <code>http://user-service:3001</code> (internal Docker DNS), not <code>http://api-gateway:8000</code>.
+      <div class="pb-label">🟣 Advanced — a known gap (think before Week 8)</div>
+      Even with a valid token, user 7 could call <code>/api/orders/user/8</code> and read someone else's orders, because the URL carries the user ID. Validating a token proves <em>who</em> you are, not <em>what</em> you may access. How would the gateway (or the service) compare <code>x-user-id</code> with the ID in the URL? Lab 8.2 (RBAC) revisits this.
     </div>
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 4 done:</strong> JWT flow understood. The gateway is the single authentication point. Downstream services trust the gateway.</div>
+      <div><strong>Part 4 done:</strong> You know where authentication will be added and why it is deferred.</div>
     </div>
   </section>
 
@@ -655,23 +633,25 @@ app.listen(PORT, () => {
           <div class="code-hd"><span class="code-lang">docker-compose.yml — add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
           <pre>  <span class="cv">api-gateway</span>:
     build: ./services/api-gateway
+    container_name: cloudeats-api-gateway
     ports:
       - <span class="cv">"8000:8000"</span>
     environment:
-      - USER_SERVICE_URL=http://user-service:3001
-      - MENU_SERVICE_URL=http://menu-service:3002
-      - ORDER_SERVICE_URL=http://order-service:3003
-      - JWT_SECRET=your_jwt_secret
-      - PORT=8000
+      USER_SERVICE_URL:  http://user-service:3001
+      MENU_SERVICE_URL:  http://menu-service:3002
+      ORDER_SERVICE_URL: http://order-service:3003
+      PORT: 8000
     depends_on:
       - user-service
       - menu-service
       - order-service
+    networks:
+      - cloudeats-network
     restart: unless-stopped</pre>
         </div>
         <div class="wh p">
           <div class="wh-label">🔍 Why depends_on the services, not the databases?</div>
-          The gateway doesn't connect to any database — it only talks to the three services. So <code>depends_on</code> lists the services, not the databases. The services themselves already declare their own database dependencies. Docker Compose handles the full startup chain: databases first → services → gateway.
+          The gateway doesn't connect to any database — it only talks to the three services. So <code>depends_on</code> lists the services, not the databases. The services themselves already declare their own database dependencies. Docker Compose handles the full startup chain: databases first → services → gateway. <code>networks:</code> is required — without it the gateway cannot resolve <code>user-service</code> by name. The finished file is in <a href="lab5.1_docker-compose.yml">the 5.1 checkpoint</a> plus this block.
         </div>
       </div>
     </div>
@@ -689,15 +669,15 @@ app.listen(PORT, () => {
 docker compose up --build -d
 docker compose ps</pre>
         </div>
-        <div class="out-label">Expected — 7 containers, all Up</div>
-        <div class="exp-out">NAME                       STATUS    PORTS
-cloudeats-db               Up        3306/tcp
-cloudeats-mongo            Up        27017/tcp
-cloudeats-redis            Up        6379/tcp
-cloudeats-user-service     Up        0.0.0.0:3001->3001/tcp
-cloudeats-menu-service     Up        0.0.0.0:3002->3002/tcp
-cloudeats-order-service    Up        0.0.0.0:3003->3003/tcp
-cloudeats-api-gateway      Up        0.0.0.0:8000->8000/tcp</div>
+        <div class="out-label">Expected — 7 containers, all Up (db, mongo, redis show "healthy")</div>
+        <div class="exp-out">NAME                       STATUS                  PORTS
+cloudeats-db               Up (healthy)            3306/tcp
+cloudeats-mongo            Up (healthy)            0.0.0.0:27017->27017/tcp
+cloudeats-redis            Up (healthy)            0.0.0.0:6379->6379/tcp
+cloudeats-user-service     Up                      0.0.0.0:3001->3001/tcp
+cloudeats-menu-service     Up                      0.0.0.0:3002->3002/tcp
+cloudeats-order-service    Up                      0.0.0.0:3003->3003/tcp
+cloudeats-api-gateway      Up                      0.0.0.0:8000->8000/tcp</div>
         <div class="trouble" onclick="toggleTrouble(this, event)">
           <div class="trouble-hd"><span>🔴</span>&nbsp;api-gateway exits immediately<span class="trouble-arrow">▶</span></div>
           <div class="trouble-body">Run <code>docker compose logs api-gateway</code>. Most common: "Cannot find module 'http-proxy-middleware'" — check that <code>package.json</code> in <code>services/api-gateway/</code> lists this dependency correctly. Run <code>docker compose up --build -d api-gateway</code> after fixing.</div>
@@ -737,18 +717,22 @@ cloudeats-api-gateway      Up        0.0.0.0:8000->8000/tcp</div>
           <pre><span class="cm"># Gateway health</span>
 curl http://localhost:8000/health
 
-<span class="cm"># Public route — menu (no token needed)</span>
+<span class="cm"># Menu (no login needed)</span>
 curl http://localhost:8000/api/menu
 
-<span class="cm"># Public route — register a test user via gateway</span>
+<span class="cm"># Menu by id and by category (path must survive the proxy)</span>
+curl http://localhost:8000/api/menu/1
+curl http://localhost:8000/api/menu/category/Drinks
+
+<span class="cm"># Register a test user via the gateway (POST body must survive too)</span>
 curl -X POST http://localhost:8000/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"name":"Test User","email":"test@cloudeats.com","password":"Test1234"}'
+  -d '{"full_name":"Gateway Tester","email":"gw@cloudeats.com","password":"Test1234"}'
 
-<span class="cm"># Login to get a JWT token</span>
+<span class="cm"># Login — returns userId (a JWT token arrives in Week 8)</span>
 curl -X POST http://localhost:8000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"test@cloudeats.com","password":"Test1234"}'</pre>
+  -d '{"email":"gw@cloudeats.com","password":"Test1234"}'</pre>
         </div>
         <div class="out-label">Expected gateway health response</div>
         <div class="exp-out">{"status":"ok","service":"api-gateway","port":8000,"routes":{
@@ -756,22 +740,25 @@ curl -X POST http://localhost:8000/api/auth/login \
   "menu":"http://menu-service:3002",
   "order":"http://order-service:3003"
 }}</div>
+        <div class="out-label">Expected register / login responses</div>
+        <div class="exp-out">{"message":"Account created successfully","userId":2}
+{"message":"Login successful","userId":2,"fullName":"Gateway Tester","email":"gw@cloudeats.com"}</div>
         <div class="callout amber">
           <span>💡</span>
-          <div><strong>Copy the token from the login response</strong> — you'll use it in Part 7 to test protected routes. The token is the long string after <code>"token":</code> in the JSON response. It starts with <code>eyJ</code>.</div>
+          <div><strong>Note the <code>userId</code></strong> from the login response — you'll use it in Part 7. If register says "Email already registered", you ran it before; just log in.</div>
         </div>
         <div class="img-ph">
           <div class="img-ph-icon">📸</div>
           <div>
-            <div class="img-ph-label">Your Screenshot — Login response showing JWT token from :8000</div>
-            <div class="img-ph-desc">Terminal showing the full <code>curl</code> login response with the JWT token returned by the gateway (which proxied to User Service). The URL in the command must be <code>localhost:8000</code>, not 3001. Replace with your screenshot.</div>
+            <div class="img-ph-label">Your Screenshot — Login response from :8000</div>
+            <div class="img-ph-desc">Terminal showing the full <code>curl</code> login response returned by the gateway (which proxied to User Service). The URL in the command must be <code>localhost:8000</code>, not 3001. Replace with your screenshot.</div>
           </div>
         </div>
       </div>
     </div>
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 6 done:</strong> Public routes working via gateway. JWT token received from login. Ready to test protected routes.</div>
+      <div><strong>Part 6 done:</strong> Menu, register and login all work through port 8000 — paths and POST bodies survive the proxy.</div>
     </div>
   </section>
 
@@ -779,54 +766,69 @@ curl -X POST http://localhost:8000/api/auth/login \
   <section id="p7">
     <div class="part-head ph-green">
       <span class="part-pill pp-green">Part 7</span>
-      <span class="part-title">🔐 Test Auth — Accepted vs Rejected Tokens</span>
-      <span class="part-time">5 min</span>
+      <span class="part-title">🧯 Test the Rest — and Break Something</span>
+      <span class="part-time">10 min</span>
     </div>
 
     <div class="step open" id="step-p7-1">
       <div class="step-hd" onclick="toggleStep('step-p7-1')">
         <div class="step-num">7</div>
-        <div class="step-label">Test protected routes — valid token, no token, bad token</div>
+        <div class="step-label">Cart, orders, unknown route, and a dead upstream</div>
         <span class="step-arrow">▶</span>
       </div>
       <div class="step-body">
+        <p>Use the <code>userId</code> from Part 6 (shown as <code>2</code> below — change it to yours).</p>
         <div class="code-block">
-          <div class="code-hd"><span class="code-lang">bash — replace YOUR_TOKEN with token from Part 6 login</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm"># Test 1 — Valid token: should reach order-service</span>
-curl http://localhost:8000/api/orders \
-  -H "Authorization: Bearer YOUR_TOKEN"
+          <div class="code-hd"><span class="code-lang">bash — all via gateway port 8000</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+          <pre><span class="cm"># Test 1 — User service via gateway</span>
+curl http://localhost:8000/api/users/2
 
-<span class="cm"># Test 2 — No token: gateway should reject with 401</span>
-curl http://localhost:8000/api/orders
+<span class="cm"># Test 2 — Order service: add to cart, then place an order</span>
+curl -X POST http://localhost:8000/api/cart/2/items \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Nasi Lemak","qty":2,"price":8.5}'
+curl -X POST http://localhost:8000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"userId":2}'
+curl http://localhost:8000/api/orders/user/2
 
-<span class="cm"># Test 3 — Bad token: gateway should reject with 401</span>
-curl http://localhost:8000/api/orders \
-  -H "Authorization: Bearer thisisnotavalidtoken"
+<span class="cm"># Test 3 — Unknown route: the gateway itself answers 404</span>
+curl http://localhost:8000/api/payments
 
-<span class="cm"># Test 4 — Unknown route: gateway should return 404</span>
-curl http://localhost:8000/api/payments</pre>
+<span class="cm"># Test 4 — Kill an upstream: gateway should answer 503, not hang</span>
+docker compose stop menu-service
+curl -i http://localhost:8000/api/menu
+docker compose start menu-service</pre>
         </div>
         <div class="out-label">Expected results</div>
-        <div class="exp-out">Test 1 (valid): orders array from MongoDB (or empty array)
-Test 2 (no token): {"error":"Missing or malformed Authorization header"}
-Test 3 (bad token): {"error":"Invalid or expired token"}
-Test 4 (unknown): {"error":"Route not found in gateway","availableRoutes":[...]}</div>
+        <div class="exp-out">Test 1: {"id":2,"email":"gw@cloudeats.com","full_name":"Gateway Tester",...}  (no password_hash)
+Test 2: cart JSON (201) → {"message":"Order placed","orderId":"...","total":17} → array with 1 order
+Test 3: {"error":"Route not found in gateway","requestedPath":"/api/payments","availableRoutes":[...]}
+Test 4: HTTP/1.1 503 → {"error":"Upstream service unavailable","target":"http://menu-service:3002",...}</div>
         <div class="wh p">
-          <div class="wh-label">🔍 Why this matters</div>
-          Tests 2 and 3 prove the gateway acts as a security firewall. The order-service never even receives a request when the token is invalid — the gateway rejects it before proxying. This centralises security and means your services can focus on business logic, not authentication code.
+          <div class="wh-label">🔍 Why Test 4 matters</div>
+          One service going down must not take the whole entry point with it. Menu is down, yet <code>/health</code> and <code>/api/users/2</code> still work. This is the main benefit of splitting the monolith. The 503 comes from the <code>on.error</code> handler in <code>proxy()</code>.
+        </div>
+        <div class="trouble" onclick="toggleTrouble(this, event)">
+          <div class="trouble-hd"><span>🔴</span>&nbsp;POST requests hang or time out<span class="trouble-arrow">▶</span></div>
+          <div class="trouble-body">Check that <code>server.js</code> has no <code>app.use(express.json())</code>. A body parser in the gateway consumes the request body, so the upstream never receives it.</div>
+        </div>
+        <div class="trouble" onclick="toggleTrouble(this, event)">
+          <div class="trouble-hd"><span>🔴</span>&nbsp;Every proxied call returns 404 from the service<span class="trouble-arrow">▶</span></div>
+          <div class="trouble-body">The <code>pathRewrite: (path, req) =&gt; req.originalUrl</code> line is missing or mistyped. Rebuild after fixing: <code>docker compose up --build -d api-gateway</code>.</div>
         </div>
         <div class="img-ph">
           <div class="img-ph-icon">📸</div>
           <div>
-            <div class="img-ph-label">Your Screenshot — side-by-side: valid token (200) vs no token (401)</div>
-            <div class="img-ph-desc">Two terminal windows side by side: left showing Test 1 (valid token, data returned), right showing Test 2 (no token, 401 error returned). This is the key evidence that the gateway auth is working. Replace with your screenshot.</div>
+            <div class="img-ph-label">Your Screenshot — Test 4: 503 while menu-service is stopped</div>
+            <div class="img-ph-desc">Terminal showing <code>docker compose stop menu-service</code> followed by the 503 JSON from <code>curl -i localhost:8000/api/menu</code>. Replace with your screenshot.</div>
           </div>
         </div>
       </div>
     </div>
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Part 7 done:</strong> All 4 auth test cases pass. Gateway accepts valid tokens, rejects invalid ones, returns clear errors for unknown routes.</div>
+      <div><strong>Part 7 done:</strong> All routes work through the gateway, unknown routes return a clear 404, and a dead service gives 503 instead of a hang.</div>
     </div>
   </section>
 
@@ -873,7 +875,7 @@ Test 4 (unknown): {"error":"Route not found in gateway","availableRoutes":[...]}
 
     <div class="callout purple" style="margin-top:.85rem">
       <span>🎓</span>
-      <div><strong>What you now understand:</strong> Every production gateway — Kong, AWS API Gateway, nginx — does exactly what you built: route requests, validate tokens, proxy to upstreams, return errors for unknown routes. The concepts are identical. The production tools just add more plugins and handle much higher traffic. Your mental model transfers directly.</div>
+      <div><strong>What you now understand:</strong> Every production gateway — Kong, AWS API Gateway, nginx — does exactly what you built: route requests, (in Week 8) validate tokens, proxy to upstreams, return errors for unknown routes. The concepts are identical. The production tools just add more plugins and handle much higher traffic. Your mental model transfers directly.</div>
     </div>
 
     <div class="img-ph">
@@ -886,7 +888,7 @@ Test 4 (unknown): {"error":"Route not found in gateway","availableRoutes":[...]}
 
     <div class="checkpoint">
       <span>✅</span>
-      <div><strong>Lab 5.2 Complete!</strong> You've built a working API Gateway with JWT auth and upstream proxying. Both labs 5.1 and 5.2 are done. Week 5 architecture is complete.</div>
+      <div><strong>Lab 5.2 Complete!</strong> You've built a working API Gateway with upstream proxying and failure handling. JWT auth follows in Week 8. Both labs 5.1 and 5.2 are done. Week 5 architecture is complete.</div>
     </div>
   </section>
 
@@ -895,20 +897,17 @@ Test 4 (unknown): {"error":"Route not found in gateway","availableRoutes":[...]}
     <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">
     <div class="ghp-section">
       <div class="ghp-section-title">🐙 Week 5 Complete — Push Everything to GitHub Pages</div>
-      <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">You now have 3 new files for Week 5. Add them to your course repo and they're live instantly.</p>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">You now have the Week 5 files. Add them to your course repo and they're live instantly.</p>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">bash — from your course HTML folder</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Add all three Week 5 files</span>
-git add week05_Microservices_Architecture.html
-git add week05_lab1_microservices.html
-git add week05_lab2_api_gateway.html
-
-git commit -m <span class="cv">"Add Week 5: Microservices Architecture + Labs 5.1 & 5.2"</span>
+        <pre><span class="cm"># Add the Week 5 files (paths from your repo root)</span>
+git add week05/
+git commit -m <span class="cv">"Week 5: microservices + API gateway labs"</span>
 git push origin main
 
 <span class="cm"># GitHub Pages will redeploy in ~60 seconds
 # Your live URL:
-# https://YOUR_USERNAME.github.io/YOUR_REPO/week05_Microservices_Architecture.html</span></pre>
+# https://YOUR_USERNAME.github.io/YOUR_REPO/week05/index.html</span></pre>
       </div>
       <div class="callout purple" style="margin-top:.85rem">
         <span>💡</span>
@@ -921,7 +920,7 @@ git push origin main
   <div class="callout green" style="margin-top:1.5rem">
     <span>🎉</span>
     <div>
-      <strong>Week 5 Done!</strong> You've refactored a monolith, deployed three independent microservices, and built an API gateway with centralised JWT authentication. Next week: <a href="../week06/index.html">Week 6 — DevOps &amp; Git</a> where you'll set up CI/CD pipelines to automate deployment of each service independently.
+      <strong>Week 5 Done!</strong> You've refactored a monolith, deployed three independent microservices, and built an API gateway. Week 8 adds JWT authentication at the gateway. Next week: <a href="../week06/index.html">Week 6 — DevOps &amp; Git</a> where you'll set up CI/CD pipelines to automate deployment of each service independently.
     </div>
   </div>
 
