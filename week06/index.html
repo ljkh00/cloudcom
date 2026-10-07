@@ -789,7 +789,7 @@ REDIS_URL=<span class="cv">redis://localhost:6379</span></pre>
     <button class="ci-run-btn" id="ciRunBtn" onclick="runCIPipeline()">&#128640; Push to GitHub &mdash; trigger CI</button>
     <div class="ci-pipeline" id="ciPipeline" style="margin-top:1rem">
       <div class="ci-step pending" id="ci0"><span class="ci-icon">&#9899;</span>Workflow triggered by <code>git push origin main</code></div>
-      <div class="ci-step pending" id="ci1"><span class="ci-icon">&#9899;</span>Checkout code (<code>actions/checkout@v3</code>)</div>
+      <div class="ci-step pending" id="ci1"><span class="ci-icon">&#9899;</span>Checkout code (<code>actions/checkout@v4</code>)</div>
       <div class="ci-step pending" id="ci2"><span class="ci-icon">&#9899;</span>Setup Node.js 18</div>
       <div class="ci-step pending" id="ci3"><span class="ci-icon">&#9899;</span>Install dependencies (<code>npm install</code>)</div>
       <div class="ci-step pending" id="ci4"><span class="ci-icon">&#9899;</span>Run tests (<code>npm test</code>)</div>
@@ -814,11 +814,11 @@ REDIS_URL=<span class="cv">redis://localhost:6379</span></pre>
 
     <span class="cp">steps:</span>
       <span class="cm"># Step 1 &mdash; get the code</span>
-      - <span class="cp">uses:</span> <span class="cv">actions/checkout@v3</span>
+      - <span class="cp">uses:</span> <span class="cv">actions/checkout@v4</span>
 
       <span class="cm"># Step 2 &mdash; install Node.js</span>
       - <span class="cp">name:</span> <span class="cv">Setup Node.js</span>
-        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v3</span>
+        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v4</span>
         <span class="cp">with:</span>
           <span class="cp">node-version:</span> <span class="cv">'18'</span>
 
@@ -1087,14 +1087,14 @@ Test Suites: <span class="cv">1 passed</span>, 1 total  |  Tests: <span class="c
       <span class="lab-title">Git Version Control</span>
       <span style="font-size:.72rem;color:var(--muted);margin-left:auto">60 min</span>
     </div>
-    <p style="font-size:.82rem;color:var(--muted)">Push the CloudEats repository to GitHub, create a feature branch, commit with clear messages, simulate a Pull Request, and resolve a guided merge conflict.</p>
+    <p style="font-size:.82rem;color:var(--muted)">Push the CloudEats repository to GitHub, create a feature branch, commit with clear messages, open and merge a Pull Request, and resolve a guided merge conflict.</p>
     <ul class="checklist">
       <li>Initialise the repo and push to GitHub for the first time</li>
-      <li>Create <code>feature/add-laksa-to-menu</code> from main</li>
-      <li>Write at least three commits with imperative present-tense messages</li>
-      <li>Open a Pull Request on GitHub and read the diff view</li>
-      <li>Trigger and resolve a guided merge conflict in <code>server.js</code></li>
-      <li><span style="color:var(--purple);font-weight:700">Advanced only:</span> Set up a branch protection rule requiring CI to pass before any merge to main</li>
+      <li>Create <code>feature/add-laksa-to-menu</code> from main and add a laksa menu item to <code>backend/init.sql</code></li>
+      <li>Make two logical commits with imperative present-tense (Conventional Commits) messages</li>
+      <li>Open a Pull Request on GitHub, read the diff view and merge it</li>
+      <li>Trigger and resolve a guided merge conflict in <code>services/menu-service/src/server.js</code></li>
+      <li><span style="color:var(--purple);font-weight:700">Advanced only:</span> Publish a CloudEats portfolio page with GitHub Pages</li>
     </ul>
     <a href="../week06/lab1_git_version_control.html" style="display:inline-block;margin-top:.75rem;font-size:.8rem;font-weight:700;padding:.4rem .9rem;background:rgba(255,183,64,.1);color:var(--amber);border:1px solid rgba(255,183,64,.35);border-radius:6px;text-decoration:none">Open Lab 6.1 &rarr;</a>
   </div>
@@ -1105,14 +1105,14 @@ Test Suites: <span class="cv">1 passed</span>, 1 total  |  Tests: <span class="c
       <span class="lab-title">Automated Testing with GitHub Actions</span>
       <span style="font-size:.72rem;color:var(--muted);margin-left:auto">60 min</span>
     </div>
-    <p style="font-size:.82rem;color:var(--muted)">Run pre-written Jest tests, find and fix a deliberately broken test, write the GitHub Actions CI workflow, push to GitHub, and watch CI run automatically on your commit.</p>
+    <p style="font-size:.82rem;color:var(--muted)">Install Jest, run unit tests for the menu service, break one on purpose and fix it, write the GitHub Actions CI workflow, and watch CI gate your Pull Request automatically.</p>
     <ul class="checklist">
-      <li>Run the existing test suite and read the pass/fail output carefully</li>
-      <li>Find and fix the deliberately broken <code>calculateTotal</code> test (guided)</li>
+      <li>Install Jest and run 13 unit tests for <code>validateRating()</code>; read the pass/fail output carefully</li>
+      <li>Break a test on purpose (change the upper bound 5 &rarr; 10), read the failure and fix it</li>
       <li>Create <code>.github/workflows/ci.yml</code> from scratch</li>
-      <li>Push to GitHub and monitor the Actions tab in real time</li>
-      <li>Introduce a deliberate test failure and watch CI block the merge</li>
-      <li><span style="color:var(--purple);font-weight:700">Advanced only:</span> Add a Husky pre-commit hook that runs tests before every local commit</li>
+      <li>Push a branch, open a PR and monitor the Actions tab and PR checks in real time</li>
+      <li>Push a deliberately broken commit and watch CI block the merge</li>
+      <li><span style="color:var(--purple);font-weight:700">Advanced only:</span> Make the CI check mandatory with branch protection, and add a Husky pre-commit hook that runs tests before every local commit</li>
     </ul>
     <a href="../week06/lab2_automated_testing.html" style="display:inline-block;margin-top:.75rem;font-size:.8rem;font-weight:700;padding:.4rem .9rem;background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.35);border-radius:6px;text-decoration:none">Open Lab 6.2 &rarr;</a>
   </div>
@@ -1317,7 +1317,7 @@ const ciData=[
 ];
 const ciLabels=[
   'Workflow triggered by <code>git push origin main</code>',
-  'Checkout code (<code>actions/checkout@v3</code>)',
+  'Checkout code (<code>actions/checkout@v4</code>)',
   'Setup Node.js 18',
   'Install dependencies (<code>npm install</code>)',
   'Run tests (<code>npm test</code>) — 7 tests, 0 failures',

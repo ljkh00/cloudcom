@@ -7,7 +7,7 @@
 <meta name="description" content="Run Jest unit tests, catch a real bug, write the GitHub Actions CI workflow, push it to GitHub, and watch automated testing protect your main branch.">
 <meta name="author" content="CloudEats Academy">
 <meta property="og:title" content="Lab 6.2 · Automated Testing &amp; GitHub Actions · CloudEats Academy">
-<meta property="og:description" content="Install Jest, run 12 unit tests, break one on purpose, fix it, then hook it all up to GitHub Actions CI — the full testing loop.">
+<meta property="og:description" content="Install Jest, run 13 unit tests, break one on purpose, fix it, then hook it all up to GitHub Actions CI — the full testing loop.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#07090f">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -187,7 +187,7 @@ section{margin-bottom:2.25rem;}
       <a href="lab1_git_version_control.html">Lab 6.1</a> &rsaquo; Lab 6.2
     </div>
     <h1>Automated Testing &amp; GitHub Actions CI</h1>
-    <p class="hero-sub">Install Jest, run 12 unit tests, break one on purpose, fix it, write the CI workflow, push to GitHub and watch it gate your merges automatically.</p>
+    <p class="hero-sub">Install Jest, run 13 unit tests, break one on purpose, fix it, write the CI workflow, push to GitHub and watch it gate your merges automatically.</p>
     <div class="hero-meta">
       <div class="meta-chip">&#9200; <strong>60 min</strong></div>
       <div class="meta-chip">&#128279; <strong>Prereq:</strong>&nbsp;Lab 6.1 complete &middot; repo on GitHub</div>
@@ -243,7 +243,7 @@ section{margin-bottom:2.25rem;}
 
 <div class="callout green">
   <span>&#127919;</span>
-  <div><strong>Goal:</strong> By the end of this lab, every push to your GitHub repo automatically runs 12 unit tests. If any test fails, the merge is blocked. You will have seen a green CI tick on a real commit.</div>
+  <div><strong>Goal:</strong> By the end of this lab, every push to your GitHub repo automatically runs 13 unit tests. If any test fails, the merge is blocked. You will have seen a green CI tick on a real commit.</div>
 </div>
 
 <div class="ctrl-bar">
@@ -307,7 +307,7 @@ section{margin-bottom:2.25rem;}
         <div style="background:var(--bg3);border:1px solid var(--border);border-top:3px solid var(--green);border-radius:8px;padding:.9rem">
           <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:.55rem">&#10004; Automated Testing</div>
           <div style="font-size:.8rem;color:var(--muted);line-height:1.6">
-            Write tests once &rarr; run <code>npm test</code> in 2 seconds &rarr; 12 cases checked &rarr; CI runs same 12 tests on every push automatically
+            Write tests once &rarr; run <code>npm test</code> in 2 seconds &rarr; 13 cases checked &rarr; CI runs same 13 tests on every push automatically
           </div>
         </div>
       </div>
@@ -385,27 +385,21 @@ section{margin-bottom:2.25rem;}
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
-      <p>Add <code>"test"</code>, <code>"test:watch"</code>, and <code>"test:coverage"</code> scripts so you can run Jest without typing the full path.</p>
+      <p>Add <code>"test"</code>, <code>"test:watch"</code>, and <code>"test:coverage"</code> scripts so you can run Jest without typing the full path. Open <code>services/menu-service/package.json</code>. <strong>Only edit the <code>"scripts"</code> block.</strong> Keep every dependency already in the file (<code>cors</code>, <code>express</code>, <code>mysql2</code>); <code>npm install --save-dev jest</code> already added <code>jest</code> under <code>devDependencies</code>.</p>
 
       <div class="code-block">
-        <div class="code-hd"><span class="code-lang">services/menu-service/package.json &mdash; scripts section</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre>{
-  <span class="cp">"name"</span>: <span class="cv">"menu-service"</span>,
-  <span class="cp">"version"</span>: <span class="cv">"1.0.0"</span>,
-  <span class="cp">"scripts"</span>: {
+        <div class="code-hd"><span class="code-lang">services/menu-service/package.json &mdash; replace only the scripts block</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <pre>  <span class="cp">"scripts"</span>: {
     <span class="cp">"start"</span>: <span class="cv">"node src/server.js"</span>,
     <span class="cp">"test"</span>: <span class="cv">"jest"</span>,
     <span class="cp">"test:watch"</span>: <span class="cv">"jest --watch"</span>,
     <span class="cp">"test:coverage"</span>: <span class="cv">"jest --coverage"</span>
-  },
-  <span class="cp">"dependencies"</span>: {
-    <span class="cp">"express"</span>: <span class="cv">"^4.18.0"</span>,
-    <span class="cp">"mysql2"</span>: <span class="cv">"^3.0.0"</span>
-  },
-  <span class="cp">"devDependencies"</span>: {
-    <span class="cp">"jest"</span>: <span class="cv">"^29.0.0"</span>
-  }
-}</pre>
+  },</pre>
+      </div>
+
+      <div class="callout amber">
+        <span>&#9888;&#65039;</span>
+        <div><strong>Do not paste a whole new file over <code>package.json</code>.</strong> Losing <code>cors</code> or <code>mysql2</code> from <code>dependencies</code> makes the menu service crash on startup in Docker. Check with <code>cat package.json</code> afterwards: <code>cors</code>, <code>express</code>, <code>mysql2</code> and <code>jest</code> should all be listed.</div>
       </div>
 
       <div class="pb b">
@@ -466,10 +460,10 @@ section{margin-bottom:2.25rem;}
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
-      <p>Jest imports your function to test it. But <code>server.js</code> currently does not export anything &mdash; and it also starts a live server unconditionally the moment the file is loaded. Both need a guard. Replace your existing <code>app.listen(...)</code> line at the bottom of the file with the block below, which only starts the server outside of tests, and add the conditional export beneath it.</p>
+      <p>Jest imports your function to test it. But <code>server.js</code> currently does not export anything &mdash; and it also starts a live server unconditionally the moment the file is loaded. Both need a guard. At the bottom of the file you currently have <code>const PORT = ...;</code> followed by <code>app.listen(...)</code>. <strong>Delete both</strong> and replace them with the block below (it declares <code>PORT</code> itself, so keeping the old line causes <code>SyntaxError: Identifier 'PORT' has already been declared</code>). The block only starts the server outside of tests, and adds the conditional export beneath it.</p>
 
       <div class="code-block">
-        <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; replace app.listen(...) at the bottom of the file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; replace const PORT + app.listen(...) at the bottom of the file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm">// ===== START SERVER (skip during tests) =====</span>
 <span class="cm">// Jest sets NODE_ENV=test automatically — only start listening otherwise</span>
 <span class="ck">const</span> PORT = process.env.<span class="cp">PORT</span> || <span class="ca">3002</span>;
@@ -537,7 +531,7 @@ section{margin-bottom:2.25rem;}
 <span class="cm"># Expected: (empty for now)</span></pre>
       </div>
 
-      <p>Now create the test file. This contains 12 tests organised into four groups: valid ratings, invalid ratings, edge cases, and boundary values.</p>
+      <p>Now create the test file. This contains 13 tests organised into four groups: valid ratings, invalid ratings, edge cases, and boundary values.</p>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">__tests__/unit/validation.test.js &mdash; create this file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
@@ -664,7 +658,7 @@ section{margin-bottom:2.25rem;}
 <span class="cm"># Run all tests</span>
 <span class="ca">npm test</span></pre>
       </div>
-      <div class="out-label">What you should see (all 12 green)</div>
+      <div class="out-label">What you should see (all 13 green)</div>
       <div class="exp-out"> PASS  __tests__/unit/validation.test.js
   validateRating Function
     &#10003; should accept valid rating of 1 (3ms)
@@ -682,12 +676,12 @@ section{margin-bottom:2.25rem;}
     &#10003; should reject one above upper boundary: 6 (1ms)
 
 Test Suites: 1 passed, 1 total
-Tests:       12 passed, 12 total
+Tests:       13 passed, 13 total
 Time:        2.1 s</div>
 
       <div class="callout green">
         <span>&#127881;</span>
-        <div><strong>12/12 passing.</strong> Each tick represents a case that would have caught a production bug automatically. This suite now runs in 2 seconds instead of the 5 minutes it would take to test manually.</div>
+        <div><strong>13/13 passing.</strong> Each tick represents a case that would have caught a production bug automatically. This suite now runs in 2 seconds instead of the 5 minutes it would take to test manually.</div>
       </div>
 
       <div class="trouble" onclick="toggleTrouble(this)">
@@ -705,7 +699,7 @@ Time:        2.1 s</div>
     </div>
   </div>
 
-  <div class="checkpoint">&#9989; <div><strong>Part 2 complete.</strong> 12 tests passing. You can now change any line of <code>validateRating</code> and know within 2 seconds whether you broke something.</div></div>
+  <div class="checkpoint">&#9989; <div><strong>Part 2 complete.</strong> 13 tests passing. You can now change any line of <code>validateRating</code> and know within 2 seconds whether you broke something.</div></div>
 </section>
 
 <!-- ═══════════════════════════════════════════
@@ -735,12 +729,12 @@ Time:        2.1 s</div>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">server.js &mdash; find and change this one line</span></div>
         <pre><span class="cm">// BEFORE (correct):</span>
-<span class="ck">if</span> (ratingNum &lt; <span class="ca">1</span> || ratingNum &gt; <span class="ca">5</span>) {
+<span class="ck">if</span> (rating &lt; <span class="ca">1</span> || rating &gt; <span class="ca">5</span>) {
   <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating must be between 1 and 5'</span> };
 }
 
 <span class="cm">// AFTER (deliberately broken — change 5 to 10):</span>
-<span class="ck">if</span> (ratingNum &lt; <span class="ca">1</span> || ratingNum &gt; <span class="red">10</span>) {  <span class="cm">// BUG: should be 5</span>
+<span class="ck">if</span> (rating &lt; <span class="ca">1</span> || rating &gt; <span class="red">10</span>) {  <span class="cm">// BUG: should be 5</span>
   <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating must be between 1 and 5'</span> };
 }</pre>
       </div>
@@ -790,7 +784,7 @@ Time:        2.1 s</div>
       21 |   });
 
 Test Suites: 1 failed, 1 total
-Tests:       2 failed, 10 passed, 12 total</div>
+Tests:       2 failed, 11 passed, 13 total</div>
 
       <div class="pb b">
         <div class="pb-label">&#127807; Beginner &mdash; Reading the failure message</div>
@@ -821,7 +815,7 @@ Tests:       2 failed, 10 passed, 12 total</div>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">server.js &mdash; restore the correct value</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm">// Fix: restore 5 as the upper bound</span>
-<span class="ck">if</span> (ratingNum &lt; <span class="ca">1</span> || ratingNum &gt; <span class="ca">5</span>) {
+<span class="ck">if</span> (rating &lt; <span class="ca">1</span> || rating &gt; <span class="ca">5</span>) {
   <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating must be between 1 and 5'</span> };
 }</pre>
       </div>
@@ -840,7 +834,7 @@ Tests:       2 failed, 10 passed, 12 total</div>
     ...
     &#10003; should reject one above upper boundary: 6 (1ms)
 
-Tests: 12 passed, 12 total  |  Time: 2.1s</div>
+Tests: 13 passed, 13 total  |  Time: 2.1s</div>
 
       <div class="callout green">
         <span>&#10004;</span>
@@ -910,11 +904,11 @@ Tests: 12 passed, 12 total  |  Time: 2.1s</div>
 
       <span class="cm"># Step 1: Download the code from GitHub</span>
       - <span class="cp">name:</span> <span class="cv">Checkout code</span>
-        <span class="cp">uses:</span> <span class="cv">actions/checkout@v3</span>
+        <span class="cp">uses:</span> <span class="cv">actions/checkout@v4</span>
 
       <span class="cm"># Step 2: Install Node.js on the runner VM</span>
       - <span class="cp">name:</span> <span class="cv">Setup Node.js 18</span>
-        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v3</span>
+        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v4</span>
         <span class="cp">with:</span>
           <span class="cp">node-version:</span> <span class="cv">'18'</span>
           <span class="cp">cache:</span> <span class="cv">'npm'</span>          <span class="cm"># cache node_modules between runs</span>
@@ -923,7 +917,7 @@ Tests: 12 passed, 12 total  |  Time: 2.1s</div>
       <span class="cm"># Step 3: Install project dependencies</span>
       - <span class="cp">name:</span> <span class="cv">Install dependencies</span>
         <span class="cp">working-directory:</span> <span class="cv">./services/menu-service</span>
-        <span class="cp">run:</span> <span class="cv">npm install</span>
+        <span class="cp">run:</span> <span class="cv">npm ci</span>          <span class="cm"># clean install from package-lock.json</span>
 
       <span class="cm"># Step 4: Run the test suite</span>
       - <span class="cp">name:</span> <span class="cv">Run tests</span>
@@ -951,7 +945,7 @@ Tests: 12 passed, 12 total  |  Time: 2.1s</div>
   <div class="step open" id="step-p4-2">
     <div class="step-hd" onclick="toggleStep('step-p4-2')">
       <span class="step-num">4.2</span>
-      <span class="step-label">Commit everything and push to GitHub</span>
+      <span class="step-label">Commit on a branch and push to GitHub</span>
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
@@ -960,41 +954,47 @@ Tests: 12 passed, 12 total  |  Time: 2.1s</div>
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="ca">cd ~/cloudeats-app</span>
 
+<span class="cm"># Same workflow as Lab 6.1: never commit straight to main</span>
+<span class="ca">git checkout -b feature/add-ci</span>
+
 <span class="cm"># Check what will be committed</span>
 <span class="ca">git status</span></pre>
       </div>
       <div class="out-label">What you should see</div>
-      <div class="exp-out">On branch main
+      <div class="exp-out">On branch feature/add-ci
+Changes not staged for commit:
+  modified:   services/menu-service/package.json
+  modified:   services/menu-service/package-lock.json   (may be "untracked" if new)
+  modified:   services/menu-service/src/server.js
 Untracked files:
-  services/menu-service/__tests__/
-  services/menu-service/package.json  (modified)
-  services/menu-service/src/server.js     (modified)
-  .github/</div>
+  .github/
+  services/menu-service/__tests__/</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Stage all the new files</span>
+        <pre><span class="cm"># Stage the files (package-lock.json is needed by CI)</span>
 <span class="ca">git add services/menu-service/__tests__/</span>
 <span class="ca">git add services/menu-service/package.json</span>
+<span class="ca">git add services/menu-service/package-lock.json</span>
 <span class="ca">git add services/menu-service/src/server.js</span>
 <span class="ca">git add .github/workflows/ci.yml</span>
 
 <span class="cm"># One clean commit</span>
 <span class="ca">git commit -m "test: Add Jest unit tests + GitHub Actions CI
 
-- 12 unit tests for validateRating() — all passing
+- 13 unit tests for validateRating() — all passing
 - Jest installed as devDependency
-- GitHub Actions workflow runs tests on every push
+- GitHub Actions workflow runs tests on every push and PR
 - NODE_ENV=test export pattern in server.js"</span>
 
-<span class="cm"># Push to main — this will trigger the CI workflow</span>
-<span class="ca">git push origin main</span></pre>
+<span class="cm"># Push the branch — this triggers the CI workflow</span>
+<span class="ca">git push -u origin feature/add-ci</span></pre>
       </div>
       <div class="out-label">What you should see</div>
-      <div class="exp-out">Enumerating objects: 11, done.
+      <div class="exp-out">Enumerating objects: 14, done.
 ...
 To https://github.com/YOUR-USERNAME/cloudeats-app.git
-   a3f82b1..9e51ff2  main -&gt; main</div>
+ * [new branch]      feature/add-ci -&gt; feature/add-ci</div>
     </div>
   </div>
 
@@ -1005,7 +1005,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
-      <p>Open <code>https://github.com/YOUR-USERNAME/cloudeats-app</code> in your browser immediately after pushing.</p>
+      <p>Open <code>https://github.com/YOUR-USERNAME/cloudeats-app</code> in your browser immediately after pushing. Then click <strong>Compare &amp; pull request</strong>, create the PR (<code>feature/add-ci</code> &rarr; <code>main</code>) and watch the <em>checks</em> section at the bottom of the PR page.</p>
 
       <div class="pb b">
         <div class="pb-label">&#127807; Beginner &mdash; Where to find the CI result</div>
@@ -1017,12 +1017,20 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
       </div>
 
       <div class="out-label">What the Actions tab shows</div>
-      <div class="exp-out">&#9989; Run Automated Tests                        main  9e51ff2  30s ago
+      <div class="exp-out">&#9989; Run Automated Tests                        feature/add-ci  c9d2e41  30s ago
    &#9989; Menu Service Tests
       &#10003; Checkout code
       &#10003; Setup Node.js 18
       &#10003; Install dependencies
-      &#10003; Run tests (12 passed, 0 failed)</div>
+      &#10003; Run tests (13 passed, 0 failed)</div>
+
+      <p>When the PR shows <strong>"All checks have passed"</strong>, click <strong>Merge pull request</strong>, then update your local <code>main</code>:</p>
+      <div class="code-block">
+        <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <pre><span class="ca">git checkout main</span>
+<span class="ca">git pull origin main</span>
+<span class="ca">git branch -d feature/add-ci</span></pre>
+      </div>
 
       <div class="why-box">
         <strong>What just happened?</strong> GitHub detected your push, spun up a fresh Ubuntu virtual machine in their data centre, ran every step in <code>ci.yml</code> from scratch, and stamped your commit with a green checkmark. Every future push &mdash; by you or any collaborator &mdash; will trigger this same automatic verification. You no longer have to remember to test before pushing.
@@ -1054,12 +1062,13 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Create a test branch</span>
+        <pre><span class="cm"># Start from an up-to-date main, then create a test branch</span>
+<span class="ca">git checkout main &amp;&amp; git pull origin main</span>
 <span class="ca">git checkout -b feature/test-ci-gate</span>
 
 <span class="cm"># Break the validation again (change 5 to 10)</span>
-<span class="ca">sed -i 's/ratingNum > 5/ratingNum > 10/' services/menu-service/src/server.js</span>
-<span class="cm"># macOS: sed -i '' 's/ratingNum > 5/ratingNum > 10/' ...</span>
+<span class="ca">sed -i 's/rating > 5/rating > 10/' services/menu-service/src/server.js</span>
+<span class="cm"># macOS: sed -i '' 's/rating > 5/rating > 10/' ...</span>
 
 <span class="ca">git add services/menu-service/src/server.js</span>
 <span class="ca">git commit -m "bug: accidentally changed rating upper bound to 10"</span>
@@ -1073,10 +1082,15 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
         <div><strong>This is the CI gate working.</strong> A PR with failing tests cannot merge into main. The broken code never reaches production. Fix the bug (restore <code>&gt; 5</code>), push again, CI goes green, merge is unblocked.</div>
       </div>
 
+      <div class="pb adv">
+        <div class="pb-label">&#128640; Advanced &mdash; make the gate mandatory (branch protection)</div>
+        Right now CI only <em>warns</em>; someone can still click Merge. On GitHub open <strong>Settings &rarr; Branches &rarr; Add branch ruleset</strong> (or "Add rule"), target <code>main</code>, tick <strong>Require status checks to pass before merging</strong>, and select <strong>Menu Service Tests</strong>. Repeat step 4.4 and notice the Merge button is now disabled until the check is green. (Branch protection on private repos may need a paid GitHub plan.)
+      </div>
+
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; restore and push the fix</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">sed -i 's/ratingNum > 10/ratingNum > 5/' services/menu-service/src/server.js</span>
-<span class="cm"># macOS: sed -i '' 's/ratingNum > 10/ratingNum > 5/' ...</span>
+        <pre><span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
+<span class="cm"># macOS: sed -i '' 's/rating > 10/rating > 5/' ...</span>
 <span class="ca">git add services/menu-service/src/server.js</span>
 <span class="ca">git commit -m "fix: restore correct rating upper bound to 5"</span>
 <span class="ca">git push</span>
@@ -1093,7 +1107,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
     </div>
   </div>
 
-  <div class="checkpoint">&#9989; <div><strong>Part 4 complete.</strong> GitHub Actions now runs 12 tests on every push. You have seen the gate block a broken PR and unblock it after the fix. This is professional CI in production.</div></div>
+  <div class="checkpoint">&#9989; <div><strong>Part 4 complete.</strong> GitHub Actions now runs 13 tests on every push and PR. You have seen the gate block a broken PR and unblock it after the fix. This is professional CI in production.</div></div>
 </section>
 
 <!-- ═══════════════════════════════════════════
@@ -1105,7 +1119,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
     <p style="font-weight:700;color:var(--accent);margin-bottom:0.35rem;font-size:0.88rem;">This lab ends here for all tracks — CI is complete</p>
     <p style="font-size:0.8rem;color:var(--muted);line-height:1.6;margin-bottom:0.5rem;">
       <strong style="color:var(--text);">What you built in Lab 6.2 (Continuous Integration):</strong>
-      a GitHub Actions workflow that runs your 12 unit tests automatically on every push and
+      a GitHub Actions workflow that runs your 13 unit tests automatically on every push and
       blocks any pull request that has a failing test. The code never reaches <code>main</code> unless it is green.
     </p>
     <p style="font-size:0.8rem;color:var(--muted);line-height:1.6;margin-bottom:0.5rem;">
@@ -1156,20 +1170,21 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
 ----------|---------|----------|---------|---------|-------------------
 File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 ----------|---------|----------|---------|---------|-------------------
-All files |   45.12 |    28.57 |   50.00 |   45.12 |
- src/server.js|   45.12 |    28.57 |   50.00 |   45.12 | 20-45, 60-120
-----------|---------|----------|---------|---------|-------------------</div>
+All files  |   57.14 |    85.71 |   16.66 |   57.14 |
+ server.js |   57.14 |    85.71 |   16.66 |   57.14 | 10,26-31,37-44,50-60,84-85
+-----------|---------|----------|---------|---------|-------------------
+(your numbers will be close to these; line numbers depend on your file)</div>
 
       <div class="pb b">
         <div class="pb-label">&#127807; Beginner &mdash; What do the columns mean?</div>
         <strong style="color:var(--amber)">% Stmts</strong> — percentage of individual statements (lines of code) that ran during tests.<br>
         <strong style="color:var(--amber)">% Branch</strong> — percentage of decision points (if/else branches) both sides of which were tested.<br>
         <strong style="color:var(--amber)">% Funcs</strong> — percentage of functions that were called at all.<br>
-        <strong style="color:var(--amber)">Uncovered Lines</strong> — the exact line numbers that no test ever reached. Lines 20-45 and 60-120 are the Express route handlers we have not tested yet.
+        <strong style="color:var(--amber)">Uncovered Lines</strong> — the exact line numbers that no test ever reached. The listed lines are the Express route handlers and the health check, which we have not tested yet.
       </div>
       <div class="pb b">
-        <div class="pb-label">&#127807; Beginner &mdash; Why is coverage only 45%?</div>
-        We only wrote tests for <code>validateRating()</code>. The rest of <code>server.js</code> has route handlers (<code>GET /api/menu</code>, <code>POST /api/ratings</code> etc.) that our unit tests never call. That is fine for now &mdash; unit tests cover the pure logic, and integration tests would cover the routes. 45% is a starting point, not the goal.
+        <div class="pb-label">&#127807; Beginner &mdash; Why is coverage only about 57%?</div>
+        We only wrote tests for <code>validateRating()</code>. The rest of <code>server.js</code> has route handlers (<code>GET /api/menu</code>, <code>POST /api/ratings</code> etc.) that our unit tests never call. That is fine for now &mdash; unit tests cover the pure logic, and integration tests would cover the routes. 57% is a starting point, not the goal.
       </div>
       <div class="pb a">
         <div class="pb-label">&#9889; Average &mdash; Industry coverage targets</div>
@@ -1183,13 +1198,13 @@ All files |   45.12 |    28.57 |   50.00 |   45.12 |
           <pre><span class="cp">"jest"</span>: {
   <span class="cp">"coverageThreshold"</span>: {
     <span class="cp">"global"</span>: {
-      <span class="cp">"functions"</span>: <span class="ca">80</span>,
-      <span class="cp">"lines"</span>: <span class="ca">70</span>
+      <span class="cp">"branches"</span>: <span class="ca">70</span>,
+      <span class="cp">"lines"</span>: <span class="ca">50</span>
     }
   }
 }</pre>
         </div>
-        Now <code>npm run test:coverage</code> exits with code 1 if coverage drops below the threshold, causing CI to fail. This mechanically enforces the team's coverage contract.
+        Now <code>npm run test:coverage</code> exits with code 1 if coverage drops below the threshold. To make <strong>CI</strong> enforce it, change the last step of <code>ci.yml</code> from <code>npm test</code> to <code>npm run test:coverage</code>. The numbers above sit just under today's result, so new code without tests is what trips them. Also add <code>coverage/</code> to <code>.gitignore</code> so the generated report is never committed.
       </div>
 
       <div class="code-block">
@@ -1228,12 +1243,12 @@ All files |   45.12 |    28.57 |   50.00 |   45.12 |
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="ca">npm test</span>
-<span class="cm"># Expected: 13 passed, 0 failed</span></pre>
+<span class="cm"># Expected: 14 passed, 0 failed</span></pre>
       </div>
 
       <div class="callout green">
         <span>&#10024;</span>
-        <div>You just wrote your first test from scratch using the AAA pattern (Arrange: input is <code>2</code>, Act: call <code>validateRating</code>, Assert: <code>valid</code> is <code>true</code>). Commit this new test with <code>git add &amp;&amp; git commit &amp;&amp; git push</code> and watch CI run 13 tests.</div>
+        <div>You just wrote your first test from scratch using the AAA pattern (Arrange: input is <code>2</code>, Act: call <code>validateRating</code>, Assert: <code>valid</code> is <code>true</code>). Commit this new test with <code>git add &amp;&amp; git commit &amp;&amp; git push</code> and watch CI run 14 tests.</div>
       </div>
     </div>
   </div>
@@ -1302,7 +1317,7 @@ All files |   45.12 |    28.57 |   50.00 |   45.12 |
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Break the validation again</span>
-<span class="ca">sed -i 's/ratingNum > 5/ratingNum > 10/' services/menu-service/src/server.js</span>
+<span class="ca">sed -i 's/rating > 5/rating > 10/' services/menu-service/src/server.js</span>
 
 <span class="cm"># Try to commit — the hook should block it</span>
 <span class="ca">git add services/menu-service/src/server.js</span>
@@ -1325,7 +1340,7 @@ husky - pre-commit script failed (exit code 1)</div>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; fix and commit properly</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Restore the correct value</span>
-<span class="ca">sed -i 's/ratingNum > 10/ratingNum > 5/' services/menu-service/src/server.js</span>
+<span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
 
 <span class="cm"># Commit — hook runs tests, all pass, commit succeeds</span>
 <span class="ca">git add services/menu-service/src/server.js</span>
@@ -1365,7 +1380,7 @@ husky - pre-commit script failed (exit code 1)</div>
       <tr><td>Install Jest</td><td><code>npm install --save-dev jest</code></td><td>Testing framework: runs tests, reports results, measures coverage</td></tr>
       <tr><td>Configure test scripts</td><td><code>"test": "jest"</code> in package.json</td><td>Lets you run <code>npm test</code> instead of the full Jest path</td></tr>
       <tr><td>Export for tests</td><td><code>if (NODE_ENV==='test') module.exports</code></td><td>Makes the function importable by Jest without breaking production</td></tr>
-      <tr><td>Write 12 unit tests</td><td><code>__tests__/unit/validation.test.js</code></td><td>Covers valid, invalid, edge, and boundary cases permanently</td></tr>
+      <tr><td>Write 13 unit tests</td><td><code>__tests__/unit/validation.test.js</code></td><td>Covers valid, invalid, edge, and boundary cases permanently</td></tr>
       <tr><td>Run tests</td><td><code>npm test</code></td><td>2 seconds vs 5 minutes of manual curl testing</td></tr>
       <tr><td>Read failures</td><td>Expected / Received output</td><td>Jest pinpoints the exact failing line and the value mismatch</td></tr>
       <tr><td>CI workflow</td><td><code>.github/workflows/ci.yml</code></td><td>Automatic test run on every push; blocks PRs with failures</td></tr>
