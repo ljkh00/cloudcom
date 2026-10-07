@@ -229,7 +229,7 @@ section{margin-bottom:2.25rem;}
     <p class="hero-sub">Push the CloudEats repo to GitHub, build a ratings feature on a branch, merge it back to main via a Pull Request, and survive your first merge conflict.</p>
     <div class="hero-meta">
       <div class="meta-chip">&#9200; <strong>60 min</strong></div>
-      <div class="meta-chip">&#128279; <strong>Prereq:</strong>&nbsp;Lab 5.1 complete &middot; GitHub account ready</div>
+      <div class="meta-chip">&#128279; <strong>Prereq:</strong>&nbsp;Lab 5.1 complete (Lab 5.2 optional) &middot; GitHub account ready</div>
       <div class="meta-chip">&#128336; <strong>Git</strong>&nbsp;+ GitHub</div>
       <div class="meta-chip">&#128300; <strong>Next:</strong>&nbsp;Lab 6.2 Automated Testing</div>
       <div class="meta-chip amber">&#128640; <strong>Advanced bonus:</strong>&nbsp;GitHub Pages deploy</div>
@@ -250,7 +250,7 @@ section{margin-bottom:2.25rem;}
     </div>
     <div class="pace-card adv">
       <div class="pc-label">&#128640; Advanced &mdash; Parts 0&ndash;6</div>
-      <div class="pc-scope">Collapse-all default. Branch protection rule challenge. Deploy CloudEats README to <strong>GitHub Pages</strong> as a portfolio piece in Part 6. Allow 60 min (faster pace).</div>
+      <div class="pc-scope">Collapse-all default. Deploy a CloudEats portfolio page to <strong>GitHub Pages</strong> as a portfolio piece in Part 6. Allow 60 min (faster pace).</div>
     </div>
   </div>
 </div>
@@ -332,7 +332,8 @@ section{margin-bottom:2.25rem;}
 <span class="ca">ls</span></pre>
       </div>
       <div class="out-label">What you should see</div>
-      <div class="exp-out">docker-compose.yml  services/  README.md  package.json</div>
+      <div class="exp-out">backend  docker-compose.yml  services  ...
+(other files/folders from earlier labs may also appear)</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
@@ -448,10 +449,10 @@ No commits yet
 
 Untracked files:
   (use "git add &lt;file&gt;..." to include in what will be committed)
+    backend/
     docker-compose.yml
     services/
-    README.md
-    package.json
+    ...
 
 nothing added to commit but untracked files present</div>
 
@@ -473,7 +474,7 @@ nothing added to commit but untracked files present</div>
       </div>
       <div class="out-label">What you should see</div>
       <div class="exp-out">[main (root-commit) a3f82b1] Initial commit: CloudEats microservices from Lab 5.1
- 14 files changed, 487 insertions(+)</div>
+ N files changed, M insertions(+)    (your numbers will differ)</div>
 
       <div class="trouble" onclick="toggleTrouble(this)">
         <div class="trouble-hd">&#9888; "error: could not commit — nothing to commit" <span class="trouble-arrow">&#9654;</span></div>
@@ -500,8 +501,8 @@ nothing added to commit but untracked files present</div>
         <div class="pb-label">&#127807; Beginner &mdash; How to create the repo on GitHub</div>
         1. Go to <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a><br>
         2. Repository name: <code>cloudeats-app</code><br>
-        3. Set to <strong>Public</strong> (required for GitHub Pages)<br>
-        4. <strong>Do NOT tick</strong> "Add a README" or "Add .gitignore" &mdash; we already have them<br>
+        3. Set to <strong>Public</strong> (only needed for the optional GitHub Pages part; choose Private if you will skip Part 6)<br>
+        4. <strong>Do NOT tick</strong> "Add a README" or "Add .gitignore" &mdash; the repo must start empty (you have your own .gitignore)<br>
         5. Click <strong>Create repository</strong><br>
         6. Copy the HTTPS URL shown (looks like <code>https://github.com/YOUR-USERNAME/cloudeats-app.git</code>)
       </div>
@@ -558,7 +559,7 @@ Branch 'main' set up to track remote branch 'main' from 'origin'.</div>
 
       <div class="pb b">
         <div class="pb-label">&#127807; Beginner &mdash; What should I see?</div>
-        You should see a file listing that mirrors your local folder: <code>docker-compose.yml</code>, <code>services/</code>, <code>README.md</code>, <code>package.json</code>, <code>.gitignore</code>. If you do NOT see <code>node_modules/</code> in the file listing, that means <code>.gitignore</code> worked correctly.
+        You should see a file listing that mirrors your local folder: <code>docker-compose.yml</code>, <code>backend/</code>, <code>services/</code> and <code>.gitignore</code>. If you do NOT see <code>node_modules/</code> in the file listing, that means <code>.gitignore</code> worked correctly.
       </div>
 
       <div class="code-block">
@@ -642,36 +643,36 @@ origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (push)</div>
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
-      <p>Open <code>services/menu-service/seed.js</code> (or the equivalent seed/fixture file in your project). Add the laksa item to the menu array.</p>
-
-      <div class="pb b">
-        <div class="pb-label">&#127807; Beginner &mdash; Open the file</div>
-        In your terminal: <code>nano services/menu-service/seed.js</code><br>
-        Or in VS Code: <code>code services/menu-service/seed.js</code><br>
-        Use the arrow keys to navigate to the end of the <code>menuItems</code> array (before the closing <code>]</code>).
-      </div>
+      <p>CloudEats menu data lives in <code>backend/init.sql</code> (created in Lab 3.1). Add a new menu item to the end of that file. This is a small, safe change: perfect for learning Git.</p>
 
       <div class="code-block">
-        <div class="code-hd"><span class="code-lang">services/menu-service/seed.js &mdash; add inside the menuItems array</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// Add a comma after the last existing item, then paste this:</span>
-{
-  <span class="cp">name</span>: <span class="cv">'Laksa'</span>,
-  <span class="cp">description</span>: <span class="cv">'Spicy coconut noodle soup with prawns and tofu puffs'</span>,
-  <span class="cp">price</span>: <span class="cv">9.50</span>,
-  <span class="cp">category</span>: <span class="cv">'Noodles'</span>,
-  <span class="cp">available</span>: <span class="ck">true</span>
-}</pre>
+        <div class="code-hd"><span class="code-lang">terminal &mdash; append the laksa item to init.sql</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <pre><span class="ca">cat &gt;&gt; backend/init.sql &lt;&lt; 'EOF'</span>
+
+<span class="cm">-- Laksa (added in Lab 6.1)</span>
+<span class="cv">INSERT INTO menu_items (name, category, price, description, badge)
+VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tofu puffs', NULL);</span>
+<span class="ca">EOF</span></pre>
       </div>
 
       <div class="pb b">
-        <div class="pb-label">&#127807; Beginner &mdash; Save in nano</div>
-        After pasting: press <kbd>Ctrl+O</kbd> then <kbd>Enter</kbd> to write the file, then <kbd>Ctrl+X</kbd> to exit nano.
+        <div class="pb-label">&#127807; Beginner &mdash; What does <code>&gt;&gt;</code> do?</div>
+        <code>&gt;&gt;</code> <em>appends</em> text to the end of a file (a single <code>&gt;</code> would overwrite it). You can also open the file with <code>nano backend/init.sql</code> and paste the SQL at the bottom: <kbd>Ctrl+O</kbd>, <kbd>Enter</kbd> to save, <kbd>Ctrl+X</kbd> to exit.
       </div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; verify the file was changed</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># See what changed since the last commit</span>
-<span class="ca">git diff services/menu-service/seed.js</span></pre>
+<span class="ca">git diff backend/init.sql</span></pre>
+      </div>
+      <div class="out-label">What you should see (abbreviated)</div>
+      <div class="exp-out">+-- Laksa (added in Lab 6.1)
++INSERT INTO menu_items (name, category, price, description, badge)
++VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tofu puffs', NULL);</div>
+
+      <div class="callout amber">
+        <span>&#9888;&#65039;</span>
+        <div><strong>This lab is about Git, not the database.</strong> MySQL only runs <code>init.sql</code> the first time its volume is created, so your running database does not change. That is fine: the point is that the change is tracked, reviewed and merged.</div>
       </div>
 
       <div class="pb a">
@@ -681,7 +682,7 @@ origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (push)</div>
     </div>
   </div><!-- /step 2.2 -->
 
-  <div class="checkpoint">&#9989; <div><strong>Part 2 complete.</strong> You are on <code>feature/add-laksa-to-menu</code> and have made a change to <code>seed.js</code>. <code>main</code> is untouched.</div></div>
+  <div class="checkpoint">&#9989; <div><strong>Part 2 complete.</strong> You are on <code>feature/add-laksa-to-menu</code> and have made a change to <code>backend/init.sql</code>. <code>main</code> is untouched.</div></div>
 </section>
 
 <!-- ═══════════════════════════════════════════
@@ -716,12 +717,12 @@ origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (push)</div>
       <div class="exp-out">On branch feature/add-laksa-to-menu
 Changes not staged for commit:
   (use "git add &lt;file&gt;..." to update what will be committed)
-    modified:   services/menu-service/seed.js</div>
+    modified:   backend/init.sql</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Stage specifically the file you changed</span>
-<span class="ca">git add services/menu-service/seed.js</span>
+<span class="ca">git add backend/init.sql</span>
 
 <span class="cm"># Confirm it is staged (green = ready to commit)</span>
 <span class="ca">git status</span></pre>
@@ -730,14 +731,14 @@ Changes not staged for commit:
       <div class="exp-out">On branch feature/add-laksa-to-menu
 Changes to be committed:
   (use "git restore --staged &lt;file&gt;..." to unstage)
-    modified:   services/menu-service/seed.js</div>
+    modified:   backend/init.sql</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Commit with a clear, imperative message</span>
 <span class="ca">git commit -m "feat(menu): Add Laksa to menu seed data
 
-- Added Laksa item to menuItems array
+- Added Laksa INSERT to backend/init.sql
 - Price: RM 9.50, Category: Noodles
 - Spicy coconut noodle soup with prawns and tofu puffs"</span>
 
@@ -771,23 +772,23 @@ a3f82b1 Initial commit: CloudEats microservices from Lab 5.1</div>
       <span class="step-arrow">&#9654;</span>
     </div>
     <div class="step-body">
-      <p>A good feature branch has multiple, logical commits. Add a <code>rating</code> field to the same menu item to practice making a second commit.</p>
+      <p>A good feature branch has multiple, logical commits. Give menu items a <code>rating</code> column and set one for the laksa. Open <code>backend/init.sql</code> and make two edits:</p>
 
       <div class="code-block">
-        <div class="code-hd"><span class="code-lang">services/menu-service/seed.js &mdash; update the laksa object</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre>{
-  <span class="cp">name</span>: <span class="cv">'Laksa'</span>,
-  <span class="cp">description</span>: <span class="cv">'Spicy coconut noodle soup with prawns and tofu puffs'</span>,
-  <span class="cp">price</span>: <span class="cv">9.50</span>,
-  <span class="cp">category</span>: <span class="cv">'Noodles'</span>,
-  <span class="cp">available</span>: <span class="ck">true</span>,
-  <span class="cp">rating</span>: <span class="cv">4.5</span>      <span class="cm">// add this line</span>
-}</pre>
+        <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 1: add a column to CREATE TABLE menu_items</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <pre>  <span class="cp">badge</span>       VARCHAR(50),
+  <span class="cv">rating      DECIMAL(2,1) DEFAULT NULL,</span>   <span class="cm">-- add this line</span>
+  <span class="cp">created_at</span>  TIMESTAMP DEFAULT CURRENT_TIMESTAMP</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 2: replace the laksa INSERT at the bottom</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <pre><span class="cv">INSERT INTO menu_items (name, category, price, description, badge, rating)
+VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tofu puffs', NULL, 4.5);</span></pre>
       </div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git add services/menu-service/seed.js</span>
+        <pre><span class="ca">git add backend/init.sql</span>
 <span class="ca">git commit -m "feat(menu): Add initial rating to Laksa item"</span>
 <span class="ca">git log --oneline -5</span></pre>
       </div>
@@ -964,7 +965,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 <span class="cm"># Branch A — person sets port to 3002</span>
 <span class="ca">git checkout -b conflict/branch-a</span>
 
-<span class="cm"># Edit the first line of server.js that sets the port</span>
+<span class="cm"># Edit the line of server.js that sets the port</span>
 <span class="cm"># On macOS/Linux: sed replaces in-place</span>
 <span class="ca">sed -i 's/const PORT = .*/const PORT = 3002;/' services/menu-service/src/server.js</span>
 
@@ -1079,12 +1080,17 @@ Unmerged paths:
         You need to: (1) decide which port is correct, (2) delete the three marker lines, (3) leave only the final correct code.
       </div>
 
-      <p>For this exercise, port <strong>3002</strong> is correct for the menu service. Edit the file so it reads exactly:</p>
+      <p>Neither side is right! A hard-coded port ignores the <code>PORT</code> setting that Docker Compose provides. The correct line is the <strong>original one</strong> from <code>main</code>. Edit the file so it reads exactly:</p>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; after resolving</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">const PORT = 3002;</span>
+        <pre><span class="ca">const PORT = process.env.PORT || 3002;</span>
 <span class="cm">// All three conflict marker lines deleted — file is clean</span></pre>
+      </div>
+
+      <div class="pb a">
+        <div class="pb-label">&#9889; Average &mdash; Resolving is a decision, not a pick-one</div>
+        Git only shows you both versions. You may keep one, keep both, or write something new. Here the safest result is neither of the two edits.
       </div>
 
       <div class="callout red">
@@ -1129,19 +1135,19 @@ All conflicts fixed but you are still merging.
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Complete the merge with a descriptive commit</span>
-<span class="ca">git commit -m "Merge conflict/branch-a: resolve PORT conflict, keep 3002 for menu service"</span>
+<span class="ca">git commit -m "Merge conflict/branch-a: resolve PORT conflict, keep env-based PORT"</span>
 
 <span class="cm"># View the final graph</span>
 <span class="ca">git log --oneline --graph -6</span></pre>
       </div>
       <div class="out-label">What you should see</div>
-      <div class="exp-out">*   9e51ff2 Merge conflict/branch-a: resolve PORT conflict, keep 3002 for menu service
+      <div class="exp-out">*   9e51ff2 Merge conflict/branch-a: resolve PORT conflict, keep env-based PORT
 |\
-| * 2b88cc4 chore(menu): Set port to 3002 for menu service
-* | f901aa5 chore(menu): Set port to 3003 for testing environment
+| * c4d19a7 chore(menu): Set port to 3002 for menu service
+* | 5be07c3 chore(menu): Set port to 3003 for testing environment
 |/
-*   7c14de8 Merge pull request #1 from feature/add-laksa-to-menu
-...</div>
+*   2b88cc4 Merge pull request #1 from feature/add-laksa-to-menu
+...(hashes will differ on your machine)</div>
 
       <div class="pb b">
         <div class="pb-label">&#127807; Beginner &mdash; You just did what senior devs do</div>
@@ -1155,8 +1161,10 @@ All conflicts fixed but you are still merging.
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; clean up both conflict branches</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="ca">git checkout main</span>
-<span class="ca">git branch -d conflict/branch-a</span>
-<span class="ca">git branch -d conflict/branch-b</span>
+<span class="cm"># These practice branches were never merged into main, so Git asks you to
+# confirm with -D (force delete). That is correct here: we want to throw them away.</span>
+<span class="ca">git branch -D conflict/branch-a</span>
+<span class="ca">git branch -D conflict/branch-b</span>
 <span class="ca">git branch</span>
 <span class="cm"># Expected: * main</span></pre>
       </div>
@@ -1224,14 +1232,14 @@ All conflicts fixed but you are still merging.
 <span class="cv">  &lt;span class="badge"&gt;GitHub Actions&lt;/span&gt;</span>
 <span class="cv">  &lt;h2&gt;Architecture&lt;/h2&gt;</span>
 <span class="cv">  &lt;ul&gt;</span>
-<span class="cv">    &lt;li&gt;&lt;strong&gt;User Service&lt;/strong&gt; &mdash; JWT authentication, port 3001&lt;/li&gt;</span>
-<span class="cv">    &lt;li&gt;&lt;strong&gt;Menu Service&lt;/strong&gt; &mdash; Menu CRUD + ratings, port 3002&lt;/li&gt;</span>
-<span class="cv">    &lt;li&gt;&lt;strong&gt;Order Service&lt;/strong&gt; &mdash; Cart + orders via Redis, port 3003&lt;/li&gt;</span>
+<span class="cv">    &lt;li&gt;&lt;strong&gt;User Service&lt;/strong&gt; &mdash; Register and login, port 3001&lt;/li&gt;</span>
+<span class="cv">    &lt;li&gt;&lt;strong&gt;Menu Service&lt;/strong&gt; &mdash; Menu browsing, port 3002&lt;/li&gt;</span>
+<span class="cv">    &lt;li&gt;&lt;strong&gt;Order Service&lt;/strong&gt; &mdash; Redis cart + MongoDB orders, port 3003&lt;/li&gt;</span>
 <span class="cv">  &lt;/ul&gt;</span>
 <span class="cv">  &lt;h2&gt;Quick Start&lt;/h2&gt;</span>
 <span class="cv">  &lt;pre&gt;&lt;code&gt;git clone https://github.com/YOUR-USERNAME/cloudeats-app</span>
 <span class="cv">cd cloudeats-app</span>
-<span class="cv">cp .env.example .env</span>
+<span class="cv"># create a .env file (see Week 7), then:</span>
 <span class="cv">docker compose up -d&lt;/code&gt;&lt;/pre&gt;</span>
 <span class="cv">  &lt;p&gt;Built during Cloud Computing Diploma &mdash; Week 6 Lab 6.1&lt;/p&gt;</span>
 <span class="cv">&lt;/body&gt;</span>
