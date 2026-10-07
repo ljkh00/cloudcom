@@ -349,7 +349,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
     </div>
     <div class="compare-col colB">
       <div class="compare-col-label">🏢☁️ Hybrid Cloud</div>
-      <p style="font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.5rem;"><strong style="color:var(--purple)">Definition:</strong> On-premises infrastructure connected to a public cloud (e.g. Proxmox + AWS).</p>
+      <p style="font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.5rem;"><strong style="color:var(--purple)">Definition:</strong> On-premises infrastructure connected to a public cloud (e.g. your own server or VM + AWS).</p>
       <ul style="font-size:.8rem;line-height:1.75;color:var(--muted);">
         <li>Regulatory compliance (data must stay in-country)</li>
         <li>Existing hardware investment is not wasted</li>
@@ -362,7 +362,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
 
   <div class="callout blue">
     <span class="callout-icon">💡</span>
-    <div><strong>CloudEats connection:</strong> The Proxmox environment you have been using <em>is</em> an on-premises infrastructure. If CloudEats deployed to AWS but kept the Proxmox server for development and disaster recovery, that would be a hybrid cloud setup. The migration plan in Lab 10.1 is the first step of moving from on-prem to cloud — or choosing a hybrid architecture deliberately.</div>
+    <div><strong>CloudEats connection:</strong> The Ubuntu VM you have been using <em>is</em> a small on-premises environment (your own machine, not a provider's data centre). If CloudEats deployed to AWS but kept the VM for development and disaster recovery, that would be a hybrid cloud setup. The migration plan in Lab 10.1 is the first step of moving from on-prem to cloud — or choosing a hybrid architecture deliberately.</div>
   </div>
 
   <div class="level-block beginner">
@@ -477,13 +477,13 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
     <div class="retro-item">
       <div class="retro-dot"></div>
       <div class="retro-week">Week 9</div>
-      <div class="retro-title">Winston logging · prom-client metrics · Performance tuning</div>
-      <div class="retro-desc">Observability: structured logs, live dashboards, caching, horizontal scaling. The visibility layer a production app needs.</div>
+      <div class="retro-title">Winston logging · gateway metrics + dashboard · Performance tuning</div>
+      <div class="retro-desc">Observability: structured logs that survive redeploys, admin-only metrics and a live dashboard, caching, horizontal scaling.</div>
     </div>
     <div class="retro-item">
       <div class="retro-dot" style="border-color:var(--purple);"></div>
       <div class="retro-week" style="color:var(--purple);">Week 10 · NOW</div>
-      <div class="retro-title" style="color:var(--purple);">Cloud migration plan · Proxmox → real cloud</div>
+      <div class="retro-title" style="color:var(--purple);">Cloud migration plan · your VM → a real cloud</div>
       <div class="retro-desc">Map every local component to its cloud equivalent. Plan the migration. Understand where the industry is heading.</div>
     </div>
   </div>
@@ -500,7 +500,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
 
   <table class="data-table">
     <thead>
-      <tr><th>Local (Proxmox)</th><th>→</th><th>Cloud equivalent</th><th>Why</th></tr>
+      <tr><th>Local (your VM)</th><th>→</th><th>Cloud equivalent</th><th>Why</th></tr>
     </thead>
     <tbody>
       <tr><td><code>Node.js container</code></td><td>→</td><td>Container hosting (ECS, Cloud Run, Container Apps)</td><td>Same image, managed host</td></tr>
@@ -508,17 +508,19 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
       <tr><td><code>MongoDB container</code></td><td>→</td><td>Managed document DB (DocumentDB, Cosmos DB, Atlas)</td><td>No index management, auto-scaling storage</td></tr>
       <tr><td><code>Redis container</code></td><td>→</td><td>Managed cache (ElastiCache, Azure Cache for Redis, Memorystore)</td><td>High-availability replicas, no manual restart</td></tr>
       <tr><td><code>Docker network</code></td><td>→</td><td>Virtual Private Cloud (VPC / VNet)</td><td>Private routing between services</td></tr>
-      <tr><td><code>.env file</code></td><td>→</td><td>Secret manager (Secrets Manager, Key Vault, Secret Manager)</td><td>Encrypted at rest, audited access, no plaintext on disk</td></tr>
-      <tr><td><code>GitHub Actions → Proxmox SSH</code></td><td>→</td><td>Cloud CI/CD (CodePipeline, Azure DevOps, Cloud Build)</td><td>Native integration with managed compute</td></tr>
-      <tr><td><code>Winston file logs</code></td><td>→</td><td>Log aggregation (CloudWatch, Azure Monitor, Cloud Logging)</td><td>Searchable, queryable, retained automatically</td></tr>
-      <tr><td><code>prom-client /metrics</code></td><td>→</td><td>Cloud monitoring (CloudWatch Metrics, Azure Monitor, Cloud Monitoring)</td><td>Alerts, dashboards, anomaly detection</td></tr>
-      <tr><td><code>Proxmox VM</code></td><td>→</td><td>Virtual machine or managed container platform (EC2, Azure VM, GCE)</td><td>Redundancy, auto-restart, managed hardware</td></tr>
+      <tr><td><code>.env file</code> (DB passwords, <code>JWT_SECRET</code>)</td><td>→</td><td>Secret manager (Secrets Manager, Key Vault, Secret Manager)</td><td>Encrypted at rest, audited access, no plaintext on disk</td></tr>
+      <tr><td>Roles in the JWT + <code>requireRole()</code></td><td>→</td><td>IAM roles and policies (who may call which cloud API) plus your own app roles</td><td>Same least-privilege idea, enforced by the provider for cloud resources</td></tr>
+      <tr><td><code>GitHub Actions + self-hosted runner</code></td><td>→</td><td>The same workflow with a cloud deploy step (or CodePipeline, Azure DevOps, Cloud Build)</td><td>The runner stops being your VM; the pipeline idea stays</td></tr>
+      <tr><td><code>docker-compose.yml</code> + Terraform taster (Lab 7.3)</td><td>→</td><td>Terraform for real resources (VPC, database, ECS service)</td><td>Same plan / apply / destroy loop, but the provider is AWS instead of Docker</td></tr>
+      <tr><td><code>Winston logs</code> (stdout + <code>user_logs</code> volume)</td><td>→</td><td>Log aggregation (CloudWatch Logs, Azure Monitor, Cloud Logging)</td><td>Stdout is collected for you; no log volume to manage</td></tr>
+      <tr><td>Gateway metrics (<code>/api/admin/metrics</code>)</td><td>→</td><td>Cloud monitoring (CloudWatch Metrics, Azure Monitor, Cloud Monitoring)</td><td>Alerts, dashboards, anomaly detection</td></tr>
+      <tr><td><code>Ubuntu VM</code> running <code>docker compose</code></td><td>→</td><td>Virtual machine or managed container platform (EC2, Azure VM, GCE)</td><td>Redundancy, auto-restart, managed hardware</td></tr>
     </tbody>
   </table>
 
   <div class="callout green">
     <span class="callout-icon">✅</span>
-    <div>The Proxmox environment was a deliberate stand-in for the cloud. Every concept you learned maps directly. You are not starting from zero when you open the AWS console for the first time — you are translating what you already know.</div>
+    <div>Your VirtualBox Ubuntu VM was a deliberate stand-in for the cloud. Every concept you learned maps directly. You are not starting from zero when you open the AWS console for the first time — you are translating what you already know.</div>
   </div>
 
 </div><!-- /tab-retro -->
@@ -644,10 +646,10 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
       <tr><td>Edge computing</td><td>Processing near the data source; reduces latency; essential for IoT, autonomous systems, offline-capable apps</td></tr>
       <tr><td>AI/ML as a service</td><td>Pre-trained models via REST API; no training required; vision, language, prediction; ethical responsibility applies</td></tr>
       <tr><td>Multi-cloud</td><td>Multiple public cloud providers; resilience + best-of-breed; adds operational complexity</td></tr>
-      <tr><td>Hybrid cloud</td><td>On-premises + public cloud; common in regulated industries; CloudEats Proxmox setup is the on-prem side</td></tr>
+      <tr><td>Hybrid cloud</td><td>On-premises + public cloud; common in regulated industries; your own VM setup is the on-prem side</td></tr>
       <tr><td>Serverless evolution</td><td>Faster cold starts; containers without managing servers (Fargate, Cloud Run)</td></tr>
       <tr><td>Cloud migration plan</td><td>Inventory → mapping → blockers → phases → success criteria</td></tr>
-      <tr><td>Architecture retrospective</td><td>Every local component has a cloud equivalent; Proxmox was a deliberate proxy for cloud infrastructure</td></tr>
+      <tr><td>Architecture retrospective</td><td>Every local component has a cloud equivalent; your own VM was a deliberate proxy for cloud infrastructure</td></tr>
     </tbody>
   </table>
 

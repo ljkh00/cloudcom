@@ -201,7 +201,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
     </div>
     <ul class="sb-nav">
       <li class="sb-section">Parts</li>
-      <li><a href="#part1">Part 1 · Proxmox Demo</a></li>
+      <li><a href="#part1">Part 1 · Your Stack Today</a></li>
       <li><a href="#part2">Part 2 · Mapping Worksheet</a></li>
       <li><a href="#part3">Part 3 · Blockers</a></li>
       <li><a href="#part4">Part 4 · Migration Plan</a></li>
@@ -217,7 +217,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
     <div class="callout purple" style="margin-bottom:1.5rem;">
       <span class="callout-icon">📞</span>
       <div>
-        <strong>Your scenario:</strong> Your manager has just called. The investors loved the CloudEats demo. They want it live on a real cloud provider by next quarter. You look at your <code>docker-compose.yml</code>. Everything runs on Proxmox — a single physical server in the classroom. Moving to the cloud is not just copying files. It is a deliberate, planned process. <strong>Your job today: build the plan.</strong>
+        <strong>Your scenario:</strong> Your manager has just called. The investors loved the CloudEats demo. They want it live on a real cloud provider by next quarter. You look at your <code>docker-compose.yml</code>. Everything runs with <code>docker compose</code> on one Ubuntu VM on one laptop. Moving to the cloud is not just copying files. It is a deliberate, planned process. <strong>Your job today: build the plan.</strong>
       </div>
     </div>
 
@@ -227,7 +227,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
     <div id="part1">
       <div class="part-head ph-purple">
         <span class="part-pill pp-purple">Part 1</span>
-        <span class="part-title">Instructor Demo — CloudEats on Proxmox</span>
+        <span class="part-title">Review — CloudEats on Your Own VM</span>
         <span class="part-time">⏱ 15 min</span>
       </div>
 
@@ -242,34 +242,34 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
       <div class="step open" id="step-p1-1">
         <div class="step-header" onclick="toggleStep('step-p1-1')">
           <div class="step-num">1</div>
-          <div class="step-title">Watch the demo and fill in the observation table</div>
+          <div class="step-title">Review how your stack runs today and fill in the observation table</div>
         </div>
         <div class="step-body">
-          <p>The instructor will deploy CloudEats on a fresh Proxmox VM. Watch carefully and fill in the table below. You are looking for moments where a manual step in Proxmox would be <strong>different — or removed entirely</strong> in a cloud deployment.</p>
+          <p>You deployed CloudEats on your own Ubuntu VM across Weeks 1–9. Look back over what you did (your terminal history, <code>docker-compose.yml</code>, <code>.github/workflows</code>) and fill in the table below. Your instructor may run a live demo on a fresh VM instead — the table works either way. You are looking for the manual steps that would be <strong>different — or removed entirely</strong> in a cloud deployment.</p>
 
           <div class="level-block beginner">
             <div class="level-block-label">🌱 Beginner — what to watch for</div>
-            When the instructor does something manually (e.g. "install Docker"), ask yourself: "Would I have to do this myself on AWS too, or does AWS handle it for me?" That difference is the whole point of managed cloud services.
+            When you did something by hand (e.g. "install Docker"), ask yourself: "Would I have to do this myself on AWS too, or does AWS handle it for me?" That difference is the whole point of managed cloud services.
           </div>
 
-          <p><strong>Demo sequence:</strong> Create VM → SSH in → install Docker → clone repo → copy .env → <code>docker compose up -d</code> → confirm services running → show logs.</p>
+          <p><strong>Your path:</strong> Create VM (Lab 1.1) → install Docker → clone repo → create <code>.env</code> (passwords + <code>JWT_SECRET</code>) → <code>docker compose up -d --build</code> → <code>docker compose ps</code> → <code>docker compose logs</code>. Since Week 7 the last steps run from the self-hosted runner on this VM.</p>
 
           <table class="worksheet-table">
-            <thead><tr><th>#</th><th>What the instructor did</th><th>Your observation (one sentence)</th><th>Question this raises for the cloud</th></tr></thead>
+            <thead><tr><th>#</th><th>What you did (or the pipeline did)</th><th>Your observation (one sentence)</th><th>Question this raises for the cloud</th></tr></thead>
             <tbody>
-              <tr><td>1</td><td>Chose VM size (CPU/RAM)</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">How does the cloud let you change VM size without rebuilding?</td></tr>
-              <tr><td>2</td><td>Installed Docker manually with apt</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">Does cloud container hosting require you to install Docker yourself?</td></tr>
-              <tr><td>3</td><td>Copied the .env file with passwords</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">How does the cloud handle secrets without copying files?</td></tr>
-              <tr><td>4</td><td>Ran docker compose up — waited for pull</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">How fast does a cloud-managed service start vs a fresh container pull?</td></tr>
-              <tr><td>5</td><td>Data volumes stored on this one VM</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">What happens to this data if the VM is deleted or the disk fails?</td></tr>
-              <tr><td>6</td><td>Entire app runs on one machine</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">How does the cloud prevent a single machine failure from taking down everything?</td></tr>
-              <tr><td>7</td><td>To update: SSH in and re-run compose</td><td class="fill-cell">Write what you saw here…</td><td class="fill-cell">How does the CI/CD pipeline deploy to cloud without manual SSH?</td></tr>
+              <tr><td>1</td><td>Chose VM size (CPU/RAM) in VirtualBox</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">How does the cloud let you change VM size without rebuilding?</td></tr>
+              <tr><td>2</td><td>Installed Docker manually with apt</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">Does cloud container hosting require you to install Docker yourself?</td></tr>
+              <tr><td>3</td><td>Created the .env file with passwords and <code>JWT_SECRET</code></td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">How does the cloud handle secrets without copying files?</td></tr>
+              <tr><td>4</td><td>Ran docker compose up — waited for pull and build</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">How fast does a cloud-managed service start vs a fresh container pull?</td></tr>
+              <tr><td>5</td><td>Data volumes (<code>mysql_data</code>, <code>mongo_data</code>, <code>redis_data</code>, <code>user_logs</code>) stored on this one VM</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">What happens to this data if the VM is deleted or the disk fails?</td></tr>
+              <tr><td>6</td><td>All seven containers run on one machine</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">How does the cloud prevent a single machine failure from taking down everything?</td></tr>
+              <tr><td>7</td><td>To update: the Week 7 runner on this same VM re-runs compose</td><td class="fill-cell">Write what you noticed here…</td><td class="fill-cell">What runs the pipeline when there is no VM of yours to host the runner?</td></tr>
             </tbody>
           </table>
 
           <div class="callout amber">
             <span class="callout-icon">⚠️</span>
-            <div><strong>The single point of failure problem:</strong> All seven CloudEats services run on <em>one physical machine</em>. If the Proxmox server loses power, the hard drive fails, or traffic triples during a lunch rush — there is no fallback. Cloud infrastructure solves this with multiple availability zones, managed databases with automatic failover, and auto-scaling. This is the core motivation for cloud migration.</div>
+            <div><strong>The single point of failure problem:</strong> All seven CloudEats containers run on <em>one machine</em>. If the laptop loses power or the VM disk fails, the hard drive fails, or traffic triples during a lunch rush — there is no fallback. Cloud infrastructure solves this with multiple availability zones, managed databases with automatic failover, and auto-scaling. This is the core motivation for cloud migration.</div>
           </div>
         </div>
       </div>
@@ -341,16 +341,18 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
               <tr><td><code>user-service</code> Node.js container</td><td>Container hosting service</td><td class="fill-cell">e.g. AWS ECS / Azure Container Apps / Cloud Run</td><td class="fill-cell">No host OS to manage; auto-restart on crash; pay only when running</td></tr>
               <tr><td><code>menu-service</code> Node.js container</td><td>Container hosting service</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
               <tr><td><code>order-service</code> Node.js container</td><td>Container hosting service</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
-              <tr><td><code>api-gateway</code> Node.js container</td><td>Managed API Gateway</td><td class="fill-cell">AWS API Gateway / Azure API Mgmt / Cloud Endpoints</td><td class="fill-cell">Built-in auth, rate limiting, logging, TLS — no code needed</td></tr>
+              <tr><td><code>api-gateway</code> Node.js container</td><td>Managed API Gateway</td><td class="fill-cell">AWS API Gateway / Azure API Mgmt / Cloud Endpoints</td><td class="fill-cell">Built-in auth, rate limiting, logging, TLS. Catch: your Week 8 JWT/<code>requireRole</code> logic and Week 9 metrics must be re-created as an authorizer and cloud metrics</td></tr>
               <tr><td><code>mysql</code> Docker container</td><td>Managed relational database</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
               <tr><td><code>redis</code> Docker container</td><td>Managed in-memory cache</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
               <tr><td><code>mongodb</code> Docker container</td><td>Managed document database</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
               <tr><td><code>cloudeats-network</code> (Docker)</td><td>Virtual Private Cloud / VNet</td><td class="fill-cell">AWS VPC / Azure VNet / GCP VPC</td><td class="fill-cell">Services communicate privately; traffic never leaves cloud network</td></tr>
               <tr><td><code>.env</code> file (on disk)</td><td>Cloud secret management</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
-              <tr><td><code>GitHub Actions → Proxmox SSH</code></td><td>Cloud CI/CD pipeline</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
-              <tr><td><code>Winston</code> log files (container disk)</td><td>Cloud log aggregation</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
-              <tr><td><code>prom-client</code> /metrics endpoint</td><td>Cloud monitoring &amp; alerting</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
-              <tr><td>Proxmox VM (single host)</td><td>Cloud VM or container platform</td><td class="fill-cell">AWS EC2 / Azure VM / GCP Compute Engine</td><td class="fill-cell">Redundancy across zones; auto-restart; no hardware maintenance</td></tr>
+              <tr><td>GitHub Actions + self-hosted runner on your VM (Week 7)</td><td>Cloud CI/CD pipeline</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
+              <tr><td><code>Winston</code> logs (stdout + <code>user_logs</code> volume, Lab 9.1)</td><td>Cloud log aggregation</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
+              <tr><td>Gateway metrics + dashboard (<code>/api/admin/metrics</code>, Lab 9.2)</td><td>Cloud monitoring &amp; alerting</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
+              <tr><td>Ubuntu VM running <code>docker compose</code> (single host)</td><td>Cloud VM or container platform</td><td class="fill-cell">AWS EC2 / Azure VM / GCP Compute Engine</td><td class="fill-cell">Redundancy across zones; auto-restart; no hardware maintenance</td></tr>
+              <tr><td>Roles in the JWT + <code>requireRole()</code> (Week 8)</td><td>Identity and access management</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
+              <tr><td>Terraform taster (Lab 7.3) + <code>docker-compose.yml</code></td><td>Infrastructure as Code for cloud resources</td><td class="fill-cell">Write your answer…</td><td class="fill-cell">Write your reasoning…</td></tr>
             </tbody>
           </table>
 
@@ -380,7 +382,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
 
           <div class="checkpoint">
             <div class="checkpoint-label">✅ Part 2 checkpoint</div>
-            You should have filled in all 13 rows of the mapping table. The "Why managed is better" column is the most important — it shows you understand the value, not just the name.
+            You should have filled in all 15 rows of the mapping table. The "Why managed is better" column is the most important — it shows you understand the value, not just the name.
           </div>
         </div>
       </div>
@@ -426,26 +428,32 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
               </tr>
               <tr>
                 <td><strong>Database data migration</strong></td>
-                <td>The MySQL, MongoDB, and Redis data lives inside Docker volumes on the Proxmox VM. This data must be exported and imported into the managed cloud databases — it will not move itself.</td>
+                <td>The MySQL, MongoDB, and Redis data lives inside Docker volumes (<code>mysql_data</code>, <code>mongo_data</code>, <code>redis_data</code>) on your VM. This data must be exported and imported into the managed cloud databases — it will not move itself.</td>
                 <td>Dump MySQL with mysqldump, MongoDB with mongodump. Import into managed services. Test thoroughly before cutting over.</td>
                 <td><span class="badge high">High</span></td>
               </tr>
               <tr>
-                <td><strong>Hardcoded service URLs</strong><br><em>(e.g. localhost:3001)</em></td>
-                <td>Services probably reference each other by localhost or a fixed IP. In the cloud, each service has its own URL or DNS name — these references will break.</td>
-                <td class="fill-cell">Write your fix here… (Hint: use environment variables for service URLs)</td>
+                <td><strong>Service addresses only exist inside Docker</strong><br><em>(e.g. http://user-service:3001)</em></td>
+                <td>Your gateway reaches services by Docker DNS names. Those names exist only inside the compose network. Good news: they already come from environment variables (<code>USER_SERVICE_URL</code> …), so there is no <code>localhost</code> hard-coding to hunt. In the cloud each service gets a different internal address (service discovery or an internal load balancer).</td>
+                <td class="fill-cell">Write your fix here… (Hint: keep the variables, change their values per environment)</td>
                 <td><span class="badge med">Medium</span></td>
               </tr>
               <tr>
-                <td><strong>No health check routes</strong></td>
-                <td>Cloud load balancers require a <code>/health</code> endpoint to confirm a service is ready to receive traffic. Without it, the load balancer cannot verify the service started successfully.</td>
-                <td class="fill-cell">Write your fix here… (Hint: a simple GET /health returning 200 is enough)</td>
+                <td><strong>Health checks only say "the process is up"</strong></td>
+                <td>Every service already has <code>/health</code> and compose uses health checks for the databases. A cloud load balancer uses the same idea, but a <code>/health</code> that always returns 200 will send traffic to a service whose database is unreachable.</td>
+                <td class="fill-cell">Write your fix here… (Hint: should <code>/health</code> also test the database connection?)</td>
                 <td><span class="badge med">Medium</span></td>
               </tr>
               <tr>
-                <td><strong>GitHub Actions SSH deploy script</strong></td>
-                <td>The current CI/CD pipeline SSHs into the Proxmox VM. After migration, it needs to deploy to the cloud platform instead — a different target with a different authentication method.</td>
-                <td class="fill-cell">Write your fix here… (Hint: replace the SSH step with the provider's CLI deploy command)</td>
+                <td><strong>The deploy job runs on your VM</strong></td>
+                <td>The Week 7 CD uses a self-hosted runner on your Ubuntu VM that runs <code>docker compose up -d --build</code> locally. After migration there is no such VM, and a cloud container platform is not updated with <code>docker compose</code>.</td>
+                <td class="fill-cell">Write your fix here… (Hint: build and push an image to a registry; the deploy step updates the cloud service instead)</td>
+                <td><span class="badge med">Medium</span></td>
+              </tr>
+              <tr>
+                <td><strong>Logs and metrics live on one VM</strong></td>
+                <td>Lab 9.1 writes logs to a <code>user_logs</code> volume and the gateway keeps its metric counters in memory; the dashboard reads one gateway. With several containers, each would have its own files and its own counters.</td>
+                <td class="fill-cell">Write your fix here… (Hint: stdout only — the <code>LOG_TO_FILE=false</code> challenge — and a cloud log/metrics service that collects from every container)</td>
                 <td><span class="badge med">Medium</span></td>
               </tr>
               <tr>
@@ -459,7 +467,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
 
           <div class="level-block advanced">
             <div class="level-block-label">🚀 Advanced — what else breaks?</div>
-            The Redis shopping cart stores session state in memory. In a horizontally-scaled deployment, a request could hit any container instance — they do not share memory. Session state must be externalised to the managed Redis service (which you already have). But the connection string must point to the cloud Redis, not localhost. This is a subtle bug that only appears under load — the classic stateful service problem.
+            The Redis shopping cart stores session state in memory. In a horizontally-scaled deployment, a request could hit any container instance — they do not share memory. Session state must be externalised to the managed Redis service (which you already have). But the connection string (<code>REDIS_URL</code>) must point to the cloud Redis, not <code>redis://redis:6379</code>. This is a subtle bug that only appears under load — the classic stateful service problem.
           </div>
 
           <div class="checkpoint">
@@ -496,7 +504,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
           <div class="plan-section">
             <div class="plan-section-label">1. Executive Summary</div>
             <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">Two to three sentences. What is being migrated, why, and what the business benefit is. Write this last — it is easier once you have completed the rest.</p>
-            <div class="plan-field">CloudEats is currently running on a single on-premises server (Proxmox). This plan describes the migration of all seven application services and their databases to [choose: AWS / Azure / GCP]. After migration, CloudEats will be more reliable, able to scale during peak hours, and no longer dependent on a single physical machine that is a single point of failure.</div>
+            <div class="plan-field">CloudEats is currently running on a single Ubuntu VM on one machine. This plan describes the migration of all seven containers (four application services and three data stores) to [choose: AWS / Azure / GCP]. After migration, CloudEats will be more reliable, able to scale during peak hours, and no longer dependent on a single physical machine that is a single point of failure.</div>
           </div>
 
           <div class="plan-section">
@@ -506,7 +514,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
 
           <div class="plan-section">
             <div class="plan-section-label">3. What We Are Migrating</div>
-            <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">List the seven services and their data. Reference your completed mapping table from Part 2.</p>
+            <p style="font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">List the seven containers (four services, three data stores). Reference your completed mapping table from Part 2.</p>
             <div class="plan-field">
               Services: user-service, menu-service, order-service, api-gateway<br>
               Databases: MySQL (users + menu data), MongoDB (order documents), Redis (shopping cart cache)<br>
@@ -521,11 +529,11 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
               <thead><tr><th>Phase</th><th>What happens</th><th>Estimated time</th><th>Done when…</th></tr></thead>
               <tbody>
                 <tr><td>Phase 1 — Preparation</td><td>Fix all High and Medium blockers from Part 3. Move secrets to cloud secret manager. Add health check routes. Update service URLs.</td><td>1 week</td><td class="fill-cell">Write your success condition…</td></tr>
-                <tr><td>Phase 2 — Databases first</td><td>Provision managed MySQL, MongoDB, Redis on cloud. Migrate data using export/import. Test reads and writes against cloud databases while Proxmox services still run.</td><td>2–3 days</td><td class="fill-cell">Write your success condition…</td></tr>
-                <tr><td>Phase 3 — Container services</td><td>Deploy all four Node.js services to cloud container hosting. Connect to cloud databases. Run smoke tests against cloud URLs in parallel with Proxmox.</td><td>3–5 days</td><td class="fill-cell">Write your success condition…</td></tr>
+                <tr><td>Phase 2 — Databases first</td><td>Provision managed MySQL, MongoDB, Redis on cloud. Migrate data using export/import. Test reads and writes against cloud databases while the VM services still run.</td><td>2–3 days</td><td class="fill-cell">Write your success condition…</td></tr>
+                <tr><td>Phase 3 — Container services</td><td>Deploy all four Node.js services to cloud container hosting. Connect to cloud databases. Run smoke tests against cloud URLs in parallel with the VM.</td><td>3–5 days</td><td class="fill-cell">Write your success condition…</td></tr>
                 <tr><td>Phase 4 — DNS and HTTPS</td><td>Point domain to cloud. Activate SSL certificate. Route a small percentage of live traffic to cloud (canary deployment).</td><td>1 day</td><td class="fill-cell">Write your success condition…</td></tr>
-                <tr><td>Phase 5 — Monitoring</td><td>Connect Winston logs and prom-client metrics to cloud monitoring dashboard. Set up alerts for error rate and response time.</td><td>1–2 days</td><td class="fill-cell">Write your success condition…</td></tr>
-                <tr><td>Phase 6 — Cutover</td><td>Switch 100% of live traffic to cloud. Decommission Proxmox environment after 7-day verification period.</td><td>1 day + 7 days monitoring</td><td class="fill-cell">Write your success condition…</td></tr>
+                <tr><td>Phase 5 — Monitoring</td><td>Send Winston stdout to the cloud log service and replace the gateway metrics dashboard with cloud metrics. Set up alerts for error rate and response time.</td><td>1–2 days</td><td class="fill-cell">Write your success condition…</td></tr>
+                <tr><td>Phase 6 — Cutover</td><td>Switch 100% of live traffic to cloud. Decommission the VM environment after 7-day verification period.</td><td>1 day + 7 days monitoring</td><td class="fill-cell">Write your success condition…</td></tr>
               </tbody>
             </table>
           </div>
@@ -536,8 +544,8 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
             <table class="worksheet-table">
               <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
               <tbody>
-                <tr><td>Data loss during database migration</td><td><span class="badge low">Low</span></td><td><span class="badge high">High</span></td><td>Test on a database copy first. Keep Proxmox running until cloud is verified for 7 days.</td></tr>
-                <tr><td>Downtime during cutover</td><td><span class="badge med">Medium</span></td><td><span class="badge high">High</span></td><td>Reduce DNS TTL 24 hours before cutover. Use parallel deployment: Proxmox and cloud both live until switch confirmed.</td></tr>
+                <tr><td>Data loss during database migration</td><td><span class="badge low">Low</span></td><td><span class="badge high">High</span></td><td>Test on a database copy first. Keep the VM stack running until cloud is verified for 7 days.</td></tr>
+                <tr><td>Downtime during cutover</td><td><span class="badge med">Medium</span></td><td><span class="badge high">High</span></td><td>Reduce DNS TTL 24 hours before cutover. Use parallel deployment: VM and cloud both live until switch confirmed.</td></tr>
                 <tr><td>Unexpected cost overrun</td><td><span class="badge med">Medium</span></td><td><span class="badge med">Medium</span></td><td>Set cloud budget alert at 120% of estimate. Start with smallest instance sizes. Scale up after verifying performance.</td></tr>
                 <tr><td class="fill-cell">Add your own risk here…</td><td class="fill-cell">Low / Medium / High</td><td class="fill-cell">Low / Medium / High</td><td class="fill-cell">Write your mitigation…</td></tr>
               </tbody>
@@ -553,7 +561,7 @@ code{font-family:'Fira Code',monospace;font-size:.84em;background:var(--code-bg)
               ☐ Logs visible and searchable in the cloud logging dashboard<br>
               ☐ Monitoring alerts configured for error rate &gt; 1% and response time &gt; 500ms<br>
               ☐ The CI/CD pipeline deploys successfully to the cloud environment on every push to main<br>
-              ☐ Proxmox VM is no longer needed and can be decommissioned<br>
+              ☐ The old VM (and its self-hosted runner) is no longer needed and can be decommissioned<br>
               ☐ [Add your own…]
             </div>
           </div>
@@ -591,9 +599,9 @@ Week 3  — MySQL database; Docker Compose; user registration
 Week 4  — SQL queries; NoSQL with MongoDB and Redis
 Week 5  — Monolith split into three microservices + API Gateway
 Week 6  — Git branching; automated tests; first CI pipeline
-Week 7  — Infrastructure as Code; automated deployment on push
+Week 7  — Infrastructure as Code; Terraform taster; push-to-deploy with a self-hosted runner
 Week 8  — JWT authentication; RBAC; secrets in environment variables
-Week 9  — Winston logging; Prometheus metrics; performance monitoring
+Week 9  — Winston logging; gateway metrics + dashboard; performance monitoring
 Week 10 — Cloud migration plan  ← YOU ARE HERE</div>
 
       <div class="callout green">
@@ -650,8 +658,8 @@ Week 10 — Cloud migration plan  ← YOU ARE HERE</div>
     <div style="margin-top:2rem;">
       <h3 style="font-size:.92rem;font-weight:700;margin-bottom:.85rem;">🔧 Troubleshooting</h3>
       <div class="trouble" id="tr1">
-        <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'), event)">⚠️ "I cannot see the Proxmox demo interface clearly"</div>
-        <div class="trouble-body">Note what you missed and ask the instructor to replay that step. The worksheet can be completed using the architecture diagrams and your knowledge of the stack from previous weeks — the observation table is the only part that strictly requires watching the demo.</div>
+        <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'), event)">⚠️ "I cannot remember how my VM was set up"</div>
+        <div class="trouble-body">Look at your <code>docker-compose.yml</code>, your <code>.env.example</code> and the workflow file in <code>.github/workflows</code>: they record most of the answers. The worksheet in Part 2 can be completed from the architecture diagrams alone — the observation table is the only part that depends on your own setup history.</div>
       </div>
       <div class="trouble" id="tr2">
         <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'), event)">⚠️ "I do not know which cloud provider to use for the worksheet"</div>
