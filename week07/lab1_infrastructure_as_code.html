@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lab 7.1 · Infrastructure as Code · CloudEats Academy</title>
-<meta name="description" content="Deploy the complete CloudEats seven-service stack with a single docker compose up command — health checks, .env secrets, named volumes, and service dependency ordering included.">
+<meta name="description" content="Describe the full CloudEats stack in one docker-compose.yml with health checks, .env secrets and named volumes, then deploy it with a single command.">
 <meta name="author" content="CloudEats Academy">
 <meta property="og:title" content="Lab 7.1 · Infrastructure as Code · CloudEats Academy">
-<meta property="og:description" content="Turn 20+ manual docker run commands into a single docker-compose.yml that any developer can run on any machine — the IaC pattern used in every real software team.">
+<meta property="og:description" content="Describe the full CloudEats stack in one docker-compose.yml with health checks, .env secrets and named volumes, then deploy it with a single command.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#07090f">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -154,727 +154,238 @@ section{margin-bottom:2.25rem;}
 </style>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="header-inner">
-    <div style="display:flex;align-items:center;gap:.65rem;">
-      <span class="lab-badge">Lab 7.1</span>
-      <span class="header-title">Infrastructure as Code</span>
-      <span class="ghp-badge">📘 CloudEats Academy</span>
-    </div>
-    <div class="pace-switcher">
-      <button class="pace-btn active" data-pace="beginner" onclick="setPace('beginner',this)">🌱 Beginner</button>
-      <button class="pace-btn" data-pace="average" onclick="setPace('average',this)">⚡ Average</button>
-      <button class="pace-btn" data-pace="advanced" onclick="setPace('advanced',this)">🚀 Advanced</button>
-    </div>
-  </div>
-</header>
-
-<div class="lab-hero">
-  <div class="hero-inner">
-    <div class="hero-crumb"><a href="index.html">← Week 7 Lecture</a> › Lab 7.1</div>
-    <h1>Infrastructure as Code</h1>
-    <p class="hero-sub">Turn 20+ manual <code>docker run</code> commands into a single <code>docker-compose.yml</code>. Deploy the complete CloudEats stack — seven services, three databases, one network — with one command.</p>
-    <div class="hero-meta">
-      <span class="meta-chip">⏱ <strong>60 min</strong></span>
-      <span class="meta-chip">👥 <strong>Pairs</strong></span>
-      <span class="meta-chip">💻 <strong>VirtualBox VM</strong></span>
-      <span class="meta-chip amber">📋 Prereq: Lab 6.2 complete</span>
-    </div>
-  </div>
-</div>
-
-<div class="pace-guide">
-  <div class="pace-cards">
-    <div class="pace-card b"><div class="pc-label">🌱 Beginner</div><div class="pc-scope">All steps expand. Every code block is complete and self-contained — copy, paste, run. "What you should see" boxes after every command.</div></div>
-    <div class="pace-card a"><div class="pc-label">⚡ Average</div><div class="pc-scope">Accordion default. Why-boxes explain each architectural decision. One checkpoint question per part.</div></div>
-    <div class="pace-card adv"><div class="pc-label">🚀 Advanced</div><div class="pc-scope">Steps collapsed by default. Challenge extension at the end. Trade-off questions throughout.</div></div>
-  </div>
-</div>
-
-<div class="page-body">
-  <nav class="sidebar">
-    <div class="sb-title">Lab 7.1</div>
-    <div class="progress-wrap">
-      <div class="prog-text">Progress: <span id="prog-count">0</span> / 12 steps</div>
-      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
-    </div>
-    <ul class="sb-nav">
-      <li class="sb-section">Setup</li>
-      <li><a href="#part-0">Part 0 — Prerequisites</a></li>
-      <li class="sb-section">IaC</li>
-      <li><a href="#part-1">Part 1 — The Problem</a></li>
-      <li><a href="#part-2">Part 2 — docker-compose.yml</a></li>
-      <li><a href="#part-3">Part 3 — Health Checks</a></li>
-      <li><a href="#part-4">Part 4 — .env Secrets</a></li>
-      <li><a href="#part-5">Part 5 — First Deploy</a></li>
-      <li class="sb-section">Advanced</li>
-      <li><a href="#part-6">Part 6 — Resource Limits</a></li>
-    </ul>
-  </nav>
-
-  <main class="lab-content">
-
-    <div class="ctrl-bar">
-      <span class="ctrl-bar-info"><strong>12 steps</strong> across 6 parts</span>
-      <div class="ctrl-btns">
-        <button class="ctrl-btn" onclick="expandAll()">↓ Expand All</button>
-        <button class="ctrl-btn" onclick="collapseAll()">↑ Collapse All</button>
-      </div>
-    </div>
-
-    <!-- PART 0 -->
-    <section id="part-0">
-      <div class="part-head ph-amber">
-        <span class="part-pill pp-amber">Part 0</span>
-        <span class="part-title">Prerequisites Check</span>
-        <span class="part-time">5 min</span>
-      </div>
-
-      <div class="step open" id="step-p0-1">
-        <div class="step-hd" onclick="toggleStep('step-p0-1')">
-          <span class="step-num">0</span>
-          <span class="step-label">Verify Docker Compose and project structure</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p>Before starting, confirm Docker Compose is available and the project folder from previous labs is in place.</p>
-          <div class="pb b"><div class="pb-label">🌱 Beginner</div>Type each command exactly as shown. The <code>$</code> symbol means "type this in the terminal" — do not include the <code>$</code> itself.</div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal — on your VM</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># Check you're in the right place</span>
-pwd
-cd ~/cloudeats-app
+<header class="site-header"><div class="header-inner"><div style="display:flex;align-items:center;gap:.65rem;"><span class="lab-badge">Lab 7.1</span><span class="header-title">Infrastructure as Code</span><span class="ghp-badge">📘 CloudEats Academy</span></div>
+<div class="pace-switcher"><button class="pace-btn active" data-pace="beginner" onclick="setPace('beginner',this)">🌱 Beginner</button><button class="pace-btn" data-pace="average" onclick="setPace('average',this)">⚡ Average</button><button class="pace-btn" data-pace="advanced" onclick="setPace('advanced',this)">🚀 Advanced</button></div></div></header>
+<div class="lab-hero"><div class="hero-inner"><div class="hero-crumb"><a href="index.html">← Week 7 Lecture</a> › Lab 7.1</div><h1>Infrastructure as Code</h1><p class="hero-sub">Replace a pile of <code>docker run</code> commands with one <code>docker-compose.yml</code>. Deploy the full CloudEats stack — gateway, three services, three data stores — with one command, on your Ubuntu VM.</p><div class="hero-meta"><span class="meta-chip">⏱ <strong>60 min</strong></span><span class="meta-chip">👥 <strong>Pairs</strong></span><span class="meta-chip">💻 <strong>Ubuntu VM</strong> (browser on Windows host)</span><span class="meta-chip amber">📋 Prereq: Lab 6.2 complete</span></div></div></div>
+<div class="pace-guide"><div class="pace-cards">
+<div class="pace-card b"><div class="pc-label">🌱 Beginner</div><div class="pc-scope">All steps expand. Every code block is complete — copy, paste, run. "Expected output" after every command.</div></div>
+<div class="pace-card a"><div class="pc-label">⚡ Average</div><div class="pc-scope">Accordion default. Why-boxes explain each decision. Answer the checkpoint at the end of each part.</div></div>
+<div class="pace-card adv"><div class="pc-label">🚀 Advanced</div><div class="pc-scope">Steps collapsed by default. Do the Advanced parts and answer the trade-off questions.</div></div>
+</div></div>
+<div class="page-body"><nav class="sidebar"><div class="sb-title">Lab 7.1</div><div class="progress-wrap"><div class="prog-text">Progress: <span id="prog-count">0</span> / 14 steps</div><div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div></div><ul class="sb-nav">
+<li><a href="#part-0">Part 0 — Prerequisites</a></li>
+<li><a href="#part-1">Part 1 — The Problem</a></li>
+<li><a href="#part-2">Part 2 — docker-compose.yml</a></li>
+<li><a href="#part-3">Part 3 — .env Secrets</a></li>
+<li><a href="#part-4">Part 4 — First Deploy</a></li>
+<li><a href="#part-5">Part 5 — Persistence</a></li>
+<li><a href="#part-6">Part 6 — Commit &amp;amp; PR</a></li>
+<li><a href="#part-7">Part 7 — Resource Limits</a></li>
+</ul></nav>
+<main class="lab-content">
+<div class="ctrl-bar"><span class="ctrl-bar-info"><strong>14 steps</strong> across 8 parts</span><div class="ctrl-btns"><button class="ctrl-btn" onclick="expandAll()">↓ Expand All</button><button class="ctrl-btn" onclick="collapseAll()">↑ Collapse All</button></div></div>
+<section id="part-0"><div class="part-head ph-amber"><span class="part-pill pp-amber">Part 0</span><span class="part-title">Prerequisites &amp; Clean Slate</span><span class="part-time">8 min</span></div>
+<div class="step open" id="step-p0-1"><div class="step-hd" onclick="toggleStep('step-p0-1')"><span class="step-num">0</span><span class="step-label">Check Docker, the project folder and your Git state</span><span class="step-arrow">▶</span></div><div class="step-body"><p>All commands in this lab run <strong>inside your Ubuntu VM</strong> (terminal), except the browser checks, which you can do from either the VM or your Windows host.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal — Ubuntu VM</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>cd ~/cloudeats-app
 ls
+docker compose version
+git status -sb
+git switch main &amp;&amp; git pull</pre></div><div class="out-label">Expected output</div><div class="exp-out">docker-compose.yml  backend  services  ...
+Docker Compose version v2.x.x
+## main...origin/main</div><p>You should see <code>services/</code> (with <code>api-gateway</code>, <code>user-service</code>, <code>menu-service</code>, <code>order-service</code>), <code>backend/init.sql</code> and a clean Git status.</p><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 "docker compose" not found <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p>Install the plugin: <code>sudo apt-get install docker-compose-plugin</code>. If <code>services/</code> or <code>init.sql</code> is missing, finish Labs 3.1 and 5.1 first.</p></div></div><div class="callout amber"><span>⚠️</span><div>Uncommitted changes? Run <code>git stash</code> or commit them on a branch before continuing.</div></div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>services/</code> and <code>backend/init.sql</code> exist and <code>git status</code> is clean.</div></div></div></div>
+<div class="step open" id="step-p0-2"><div class="step-hd" onclick="toggleStep('step-p0-2')"><span class="step-num">0b</span><span class="step-label">Start from a clean slate (and why you must wipe the old volumes)</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Your Week 3–5 stack left containers, a network and <strong>data volumes</strong> behind. This lab changes the database credentials, and MySQL only reads <code>MYSQL_PASSWORD</code> the <em>first</em> time it creates its data folder. If an old volume survives, MySQL keeps the old password and your services fail with <code>Access denied</code>.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>cd ~/cloudeats-app
+<span class="cm"># Stops everything from this project and DELETES its volumes (database data)</span>
+docker compose down -v --remove-orphans
 
-<span class="cm"># Confirm Docker Compose is installed</span>
-docker compose version</pre>
-          </div>
-          <div class="out-label">Expected output</div>
-          <div class="exp-out">Docker Compose version v2.24.x</div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 "docker compose" not found <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>Try the older syntax: <code>docker-compose version</code> (with a hyphen). If that also fails, Docker was not installed correctly. Run: <code>sudo apt-get install docker-compose-plugin</code>, then retry.</p>
-            </div>
-          </div>
-          <div class="callout green"><span>✅</span><div>You should see a version number and the cloudeats-app folder. If not, re-run Lab 3.1 setup steps first.</div></div>
-        </div>
-      </div>
+<span class="cm"># Anything left over from Week 3-5 experiments?</span>
+docker ps -a</pre></div><div class="callout red"><span>🛑</span><div><code>down -v</code> deletes your database data. That is fine here — the schema and sample data are recreated from <code>backend/init.sql</code>. Never run it on a system whose data you care about.</div></div><div class="why-box"><strong>Why:</strong> Containers are disposable; volumes are not. Wiping volumes is the only way to apply new first-run settings (passwords, init scripts). In production you would change the password inside MySQL instead.</div><div class="pb b"><div class="pb-label">🌱 Beginner</div>If <code>docker ps -a</code> still lists old containers you started by hand, remove just those: <code>docker rm -f &lt;name&gt;</code>. Do <strong>not</strong> run commands that remove every container on the VM.</div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>docker ps -a</code> shows no <code>cloudeats-*</code> containers.</div></div></div></div>
+</section>
+<section id="part-1"><div class="part-head ph-amber"><span class="part-pill pp-amber">Part 1</span><span class="part-title">The Deployment Problem</span><span class="part-time">5 min</span></div>
+<div class="step open" id="step-p1-1"><div class="step-hd" onclick="toggleStep('step-p1-1')"><span class="step-num">1</span><span class="step-label">See what manual deployment looks like (read only)</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Read — do <strong>not</strong> run. This is roughly what you did by hand across Weeks 3–5.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Illustration only — do not run</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker network create cloudeats-network
+docker run -d --name cloudeats-db --network cloudeats-network \
+  -e MYSQL_ROOT_PASSWORD=... -e MYSQL_DATABASE=cloudeats_db \
+  -e MYSQL_USER=... -e MYSQL_PASSWORD=... \
+  -v mysql_data:/var/lib/mysql mysql:8.0
+sleep 30   # guess how long MySQL needs?
+docker run -d --name cloudeats-redis --network cloudeats-network redis:7-alpine
+docker run -d --name cloudeats-mongo --network cloudeats-network ... mongo:7
+docker build -t user-service ./services/user-service
+docker run -d --name cloudeats-user-service --network cloudeats-network -e DB_HOST=db ... user-service
+<span class="cm"># ... repeat for menu, order and the gateway</span></pre></div><p>List three problems with this approach: <em>no history, not reproducible, easy to get one flag wrong, hard-coded <code>sleep</code>.</em></p><div class="pb a"><div class="pb-label">⚡ Average</div><strong>IaC principle:</strong> if rebuilding your infrastructure takes more than one command, describe it in a file. A file can go in Git, be reviewed, rolled back and shared.</div><div class="pb adv"><div class="pb-label">🚀 Advanced</div><code>sleep 30</code> is the classic imperative-script weakness: too short breaks, too long wastes time. Health checks with <code>condition: service_healthy</code> (Part 2) wait for the real signal instead.</div><div class="checkpoint">✅ <div><strong>Check:</strong> You can name three problems with the manual approach.</div></div></div></div>
+</section>
+<section id="part-2"><div class="part-head ph-amber"><span class="part-pill pp-amber">Part 2</span><span class="part-title">Describe the Stack in One File</span><span class="part-time">15 min</span></div>
+<div class="step open" id="step-p2-1"><div class="step-hd" onclick="toggleStep('step-p2-1')"><span class="step-num">2</span><span class="step-label">Create a feature branch</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Infrastructure files are code. Change them on a branch and merge through a pull request — the CI you built in Lab 6.2 will check the PR.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>git switch -c feature/compose-stack</pre></div></div></div>
+<div class="step open" id="step-p2-2"><div class="step-hd" onclick="toggleStep('step-p2-2')"><span class="step-num">3</span><span class="step-label">Write docker-compose.yml</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Replace the contents of <code>docker-compose.yml</code> with the file below (<code>nano docker-compose.yml</code>, select all, delete, paste). It uses the <strong>same service names and variable names as your Lab 5.1 code</strong>, so nothing under <code>services/</code> changes.</p><div class="pb b"><div class="pb-label">🌱 Beginner</div>Paste the <em>entire</em> block in one go. In nano: <strong>Ctrl+Shift+V</strong> to paste, <strong>Ctrl+O → Enter → Ctrl+X</strong> to save.</div><div class="code-block"><div class="code-hd"><span class="code-fname">docker-compose.yml</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>services:
+  <span class="cm"># ---------- Data stores ----------</span>
+  db:
+    image: mysql:8.0
+    container_name: cloudeats-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-cloudeats_db}
+      MYSQL_USER: ${MYSQL_USER:-cloudeats_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+    networks: [cloudeats-network]
 
-      <div class="step open" id="step-p0-2">
-        <div class="step-hd" onclick="toggleStep('step-p0-2')">
-          <span class="step-num">0b</span>
-          <span class="step-label">Remove the old backend service from Week 5</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p>Back in Week 5 you commented out your original <code>backend</code> service block rather than deleting it, as a safety net. That safety net is no longer needed — the new <code>docker-compose.yml</code> you're about to write in Part 2 replaces it completely. Clear it out now, before you have seven new containers to keep track of.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal — check for a leftover backend container</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker ps -a --filter "name=backend"</pre>
-          </div>
-          <div class="out-label">If a container shows up</div>
-          <div class="exp-out">CONTAINER ID   IMAGE   ...   NAMES
-a1b2c3d4e5f6   ...     ...   cloudeats-app-backend-1</div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal — stop and remove it</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker stop cloudeats-app-backend-1
-docker rm cloudeats-app-backend-1</pre>
-          </div>
-          <div class="why-box"><strong>Why this matters:</strong> commenting out a service block in <code>docker-compose.yml</code> stops Compose from managing it — it does <em>not</em> stop the container that's already running. A leftover <code>backend</code> container can hold port <code>3000</code> or sit on the <code>cloudeats-network</code> with a name Compose doesn't recognise, which shows up later as confusing "port already in use" or networking errors that have nothing to do with today's lab.</div>
-          <div class="pb b"><div class="pb-label">🌱 Beginner</div>If <code>docker ps -a --filter "name=backend"</code> shows nothing, you already cleaned this up — skip ahead to Part 1.</div>
-          <p>Now open your existing <code>docker-compose.yml</code> and delete the commented-out <code>backend</code> block entirely — you're about to write the replacement file from scratch in Part 2, so there's nothing left to preserve.</p>
-          <div class="checkpoint">✅ <div><strong>Check:</strong> <code>docker ps -a --filter "name=backend"</code> returns no results, and no commented <code>backend</code> block remains in <code>docker-compose.yml</code>.</div></div>
-        </div>
-      </div>
-    </section>
+  mongo:
+    image: mongo:7
+    container_name: cloudeats-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [cloudeats-network]
 
-    <!-- PART 1 -->
-    <section id="part-1">
-      <div class="part-head ph-amber">
-        <span class="part-pill pp-amber">Part 1</span>
-        <span class="part-title">The Deployment Problem — Why IaC?</span>
-        <span class="part-time">10 min</span>
-      </div>
+  redis:
+    image: redis:7-alpine
+    container_name: cloudeats-redis
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks: [cloudeats-network]
 
-      <div class="step open" id="step-p1-1">
-        <div class="step-hd" onclick="toggleStep('step-p1-1')">
-          <span class="step-num">1</span>
-          <span class="step-label">See what manual deployment actually looks like</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p>Before writing the solution, understand the problem. Read through this — do <em>not</em> run these commands, they are for illustration only.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Manual deployment — illustration only, do not run</span></div>
-            <pre><span class="cm"># 1. Create network</span>
-docker network create cloudeats-network
+  <span class="cm"># ---------- Microservices ----------</span>
+  user-service:
+    build: ./services/user-service
+    container_name: cloudeats-user-service
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER:-cloudeats_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE:-cloudeats_db}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    networks: [cloudeats-network]
 
-<span class="cm"># 2. Start MySQL — remember all 5 flags</span>
-docker run -d --name mysql-db --network cloudeats-network \
-  -e MYSQL_ROOT_PASSWORD=secret123 \
-  -e MYSQL_DATABASE=cloudeats \
-  -p 3306:3306 mysql:8.0
+  menu-service:
+    build: ./services/menu-service
+    container_name: cloudeats-menu-service
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER:-cloudeats_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE:-cloudeats_db}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    networks: [cloudeats-network]
 
-<span class="cm"># 3. Wait for MySQL to be ready (guess how long?)</span>
-sleep 30
+  order-service:
+    build: ./services/order-service
+    container_name: cloudeats-order-service
+    environment:
+      MONGO_URL: mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+    networks: [cloudeats-network]
 
-<span class="cm"># 4. Start Redis</span>
-docker run -d --name redis-cache --network cloudeats-network \
-  -p 6379:6379 redis:alpine
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: cloudeats-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      USER_SERVICE_URL: http://user-service:3001
+      MENU_SERVICE_URL: http://menu-service:3002
+      ORDER_SERVICE_URL: http://order-service:3003
+    depends_on:
+      - user-service
+      - menu-service
+      - order-service
+    restart: unless-stopped
+    networks: [cloudeats-network]
 
-<span class="cm"># 5. Start MongoDB</span>
-docker run -d --name mongodb --network cloudeats-network \
-  -e MONGO_INITDB_ROOT_USERNAME=admin \
-  -e MONGO_INITDB_ROOT_PASSWORD=secret123 \
-  -p 27017:27017 mongo:6.0
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:
 
-<span class="cm"># 6-19. Repeat for each of the 4 services...</span>
-<span class="cm"># TOTAL: 20+ commands, 10–15 minutes, high error rate</span></pre>
-          </div>
-          <div class="why-box">
-            <strong>Why does this matter?</strong> A new team member joining CloudEats needs to run all of this in the correct order with the correct values. If they forget one environment variable, a service silently connects to the wrong database. There is no record of who changed what or when. Each developer's environment is slightly different. IaC solves every one of these problems.
-          </div>
-          <div class="pb a"><div class="pb-label">⚡ Average</div><strong>The core IaC principle:</strong> if you need more than one command to reproduce your infrastructure, it should be in a file. If it's in a file, it should be in Git. If it's in Git, it can be reviewed, rolled back, and shared.</div>
-          <div class="pb adv"><div class="pb-label">🚀 Advanced</div>Notice the <code>sleep 30</code> — a hard-coded delay to wait for MySQL. This is the brittleness of imperative scripts: how do you know 30 seconds is enough? Too short = service fails to connect. Too long = wasted time. Docker Compose's <code>healthcheck</code> and <code>condition: service_healthy</code> solves this properly in Part 3.</div>
-          <div class="checkpoint">✅ <div><strong>Check:</strong> Can you list three specific problems with the manual approach above? (History, reproducibility, error-prone. If yes, continue.)</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PART 2 -->
-    <section id="part-2">
-      <div class="part-head ph-green">
-        <span class="part-pill pp-green">Part 2</span>
-        <span class="part-title">Create the Complete docker-compose.yml</span>
-        <span class="part-time">20 min</span>
-      </div>
-
-      <div class="step open" id="step-p2-1">
-        <div class="step-hd" onclick="toggleStep('step-p2-1')">
-          <span class="step-num">2</span>
-          <span class="step-label">Create the complete seven-service docker-compose.yml</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person A</strong> — navigate to the project folder and create the file. This is the complete infrastructure definition for CloudEats.</p>
-          <div class="callout blue"><span>ℹ️</span><div>The database service names below (<code>db</code>, <code>mongo</code>) match what you used back in Week 5 — your service code already looks for hosts named <code>db</code> and <code>mongo</code>, so nothing in your <code>services/</code> folder needs to change today.</div></div>
-          <div class="pb b"><div class="pb-label">🌱 Beginner</div>Copy the <em>entire</em> block below as one piece. Do not split it or paste it in parts. In nano: <strong>Ctrl+Shift+V</strong> to paste, <strong>Ctrl+O → Enter → Ctrl+X</strong> to save.</div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
-nano docker-compose.yml</pre>
-          </div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">docker-compose.yml — complete file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># CloudEats Application — Infrastructure as Code</span>
-<span class="cm"># Complete multi-service deployment with Docker Compose</span>
-
-<span class="ck">version</span>: <span class="cv">'3.8'</span>
-
-<span class="ck">services</span>:
-
-  <span class="cm"># ── DATABASES ──────────────────────────────────</span>
-
-  <span class="ck">db</span>:
-    <span class="ck">image</span>: <span class="cv">mysql:8.0</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-mysql</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">MYSQL_ROOT_PASSWORD</span>: <span class="cv">${MYSQL_ROOT_PASSWORD:-secret123}</span>
-      <span class="ck">MYSQL_DATABASE</span>:     <span class="cv">${MYSQL_DATABASE:-cloudeats}</span>
-      <span class="ck">MYSQL_USER</span>:         <span class="cv">${MYSQL_USER:-cloudeats_user}</span>
-      <span class="ck">MYSQL_PASSWORD</span>:     <span class="cv">${MYSQL_PASSWORD:-cloudeats_pass}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"3306:3306"</span>
-    <span class="ck">volumes</span>:
-      - <span class="cv">mysql-data:/var/lib/mysql</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-    <span class="ck">healthcheck</span>:
-      <span class="ck">test</span>: [<span class="cv">"CMD"</span>, <span class="cv">"mysqladmin"</span>, <span class="cv">"ping"</span>, <span class="cv">"-h"</span>, <span class="cv">"localhost"</span>]
-      <span class="ck">interval</span>: <span class="cv">10s</span>
-      <span class="ck">timeout</span>:  <span class="cv">5s</span>
-      <span class="ck">retries</span>:  <span class="cv">5</span>
-
-  <span class="ck">redis</span>:
-    <span class="ck">image</span>: <span class="cv">redis:7-alpine</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-redis</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"6379:6379"</span>
-    <span class="ck">volumes</span>:
-      - <span class="cv">redis-data:/data</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-    <span class="ck">healthcheck</span>:
-      <span class="ck">test</span>: [<span class="cv">"CMD"</span>, <span class="cv">"redis-cli"</span>, <span class="cv">"ping"</span>]
-      <span class="ck">interval</span>: <span class="cv">10s</span>
-      <span class="ck">timeout</span>:  <span class="cv">3s</span>
-      <span class="ck">retries</span>:  <span class="cv">5</span>
-
-  <span class="ck">mongo</span>:
-    <span class="ck">image</span>: <span class="cv">mongo:6.0</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-mongodb</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">MONGO_INITDB_ROOT_USERNAME</span>: <span class="cv">${MONGO_USER:-admin}</span>
-      <span class="ck">MONGO_INITDB_ROOT_PASSWORD</span>: <span class="cv">${MONGO_PASSWORD:-secret123}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"27017:27017"</span>
-    <span class="ck">volumes</span>:
-      - <span class="cv">mongo-data:/data/db</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-    <span class="ck">healthcheck</span>:
-      <span class="ck">test</span>: [<span class="cv">"CMD"</span>, <span class="cv">"mongosh"</span>, <span class="cv">"--eval"</span>, <span class="cv">"db.adminCommand('ping')"</span>]
-      <span class="ck">interval</span>: <span class="cv">10s</span>
-      <span class="ck">timeout</span>:  <span class="cv">5s</span>
-      <span class="ck">retries</span>:  <span class="cv">5</span>
-
-  <span class="cm"># ── MICROSERVICES ──────────────────────────────</span>
-
-  <span class="ck">user-service</span>:
-    <span class="ck">build</span>:
-      <span class="ck">context</span>: <span class="cv">./services/user-service</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-user-service</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">PORT</span>:           <span class="cv">3001</span>
-      <span class="ck">MYSQL_HOST</span>:     <span class="cv">db</span>
-      <span class="ck">MYSQL_USER</span>:     <span class="cv">${MYSQL_USER:-cloudeats_user}</span>
-      <span class="ck">MYSQL_PASSWORD</span>: <span class="cv">${MYSQL_PASSWORD:-cloudeats_pass}</span>
-      <span class="ck">MYSQL_DATABASE</span>: <span class="cv">${MYSQL_DATABASE:-cloudeats}</span>
-      <span class="ck">REDIS_HOST</span>:     <span class="cv">redis</span>
-      <span class="ck">REDIS_PORT</span>:     <span class="cv">6379</span>
-      <span class="ck">NODE_ENV</span>:       <span class="cv">${NODE_ENV:-production}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"3001:3001"</span>
-    <span class="ck">depends_on</span>:
-      <span class="ck">db</span>:
-        <span class="ck">condition</span>: <span class="cv">service_healthy</span>
-      <span class="ck">redis</span>:
-        <span class="ck">condition</span>: <span class="cv">service_healthy</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-
-  <span class="ck">menu-service</span>:
-    <span class="ck">build</span>:
-      <span class="ck">context</span>: <span class="cv">./services/menu-service</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-menu-service</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">PORT</span>:           <span class="cv">3002</span>
-      <span class="ck">MYSQL_HOST</span>:     <span class="cv">db</span>
-      <span class="ck">MYSQL_USER</span>:     <span class="cv">${MYSQL_USER:-cloudeats_user}</span>
-      <span class="ck">MYSQL_PASSWORD</span>: <span class="cv">${MYSQL_PASSWORD:-cloudeats_pass}</span>
-      <span class="ck">MYSQL_DATABASE</span>: <span class="cv">${MYSQL_DATABASE:-cloudeats}</span>
-      <span class="ck">NODE_ENV</span>:       <span class="cv">${NODE_ENV:-production}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"3002:3002"</span>
-    <span class="ck">depends_on</span>:
-      <span class="ck">db</span>:
-        <span class="ck">condition</span>: <span class="cv">service_healthy</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-
-  <span class="ck">order-service</span>:
-    <span class="ck">build</span>:
-      <span class="ck">context</span>: <span class="cv">./services/order-service</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-order-service</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">PORT</span>:           <span class="cv">3003</span>
-      <span class="ck">REDIS_HOST</span>:     <span class="cv">redis</span>
-      <span class="ck">REDIS_PORT</span>:     <span class="cv">6379</span>
-      <span class="ck">MONGO_HOST</span>:     <span class="cv">mongo</span>
-      <span class="ck">MONGO_PORT</span>:     <span class="cv">27017</span>
-      <span class="ck">MONGO_USER</span>:     <span class="cv">${MONGO_USER:-admin}</span>
-      <span class="ck">MONGO_PASSWORD</span>: <span class="cv">${MONGO_PASSWORD:-secret123}</span>
-      <span class="ck">MONGO_DB</span>:       <span class="cv">${MONGO_DB:-orders}</span>
-      <span class="ck">NODE_ENV</span>:       <span class="cv">${NODE_ENV:-production}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"3003:3003"</span>
-    <span class="ck">depends_on</span>:
-      <span class="ck">redis</span>:
-        <span class="ck">condition</span>: <span class="cv">service_healthy</span>
-      <span class="ck">mongo</span>:
-        <span class="ck">condition</span>: <span class="cv">service_healthy</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-
-  <span class="ck">api-gateway</span>:
-    <span class="ck">build</span>:
-      <span class="ck">context</span>: <span class="cv">./services/api-gateway</span>
-    <span class="ck">container_name</span>: <span class="cv">cloudeats-api-gateway</span>
-    <span class="ck">restart</span>: <span class="cv">unless-stopped</span>
-    <span class="ck">environment</span>:
-      <span class="ck">PORT</span>:              <span class="cv">8000</span>
-      <span class="ck">USER_SERVICE_URL</span>:  <span class="cv">http://user-service:3001</span>
-      <span class="ck">MENU_SERVICE_URL</span>:  <span class="cv">http://menu-service:3002</span>
-      <span class="ck">ORDER_SERVICE_URL</span>: <span class="cv">http://order-service:3003</span>
-      <span class="ck">NODE_ENV</span>:          <span class="cv">${NODE_ENV:-production}</span>
-    <span class="ck">ports</span>:
-      - <span class="cv">"8000:8000"</span>
-    <span class="ck">depends_on</span>:
-      - <span class="cv">user-service</span>
-      - <span class="cv">menu-service</span>
-      - <span class="cv">order-service</span>
-    <span class="ck">networks</span>:
-      - <span class="cv">cloudeats-network</span>
-
-<span class="cm"># ── NETWORKS ─────────────────────────────────</span>
-<span class="ck">networks</span>:
-  <span class="ck">cloudeats-network</span>:
-    <span class="ck">driver</span>: <span class="cv">bridge</span>
-    <span class="ck">name</span>:   <span class="cv">cloudeats-network</span>
-
-<span class="cm"># ── VOLUMES (Data Persistence) ───────────────</span>
-<span class="ck">volumes</span>:
-  <span class="ck">mysql-data</span>:
-    <span class="ck">name</span>: <span class="cv">cloudeats-mysql-data</span>
-  <span class="ck">redis-data</span>:
-    <span class="ck">name</span>: <span class="cv">cloudeats-redis-data</span>
-  <span class="ck">mongo-data</span>:
-    <span class="ck">name</span>: <span class="cv">cloudeats-mongo-data</span></pre>
-          </div>
-          <div class="callout amber"><span>⚠️</span><div>YAML is indentation-sensitive. Use spaces — never tabs. Each level of nesting is 2 spaces. If you get a parse error, check that lines are aligned correctly.</div></div>
-          <div class="why-box">
-            <strong>Why <code>${VARIABLE:-default}</code> syntax?</strong> The <code>:-default</code> part means "use the .env value if it exists, otherwise fall back to the default". This lets the file work even without a .env file — useful for a quick local spin-up. In production, always use the .env (or a cloud secret manager) instead of the default.
-          </div>
-        </div>
-      </div>
-
-      <div class="step open" id="step-p2-2">
-        <div class="step-hd" onclick="toggleStep('step-p2-2')">
-          <span class="step-num">3</span>
-          <span class="step-label">Validate the YAML syntax before running</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person B</strong> — validate the file. This catches YAML errors before you try to start seven containers.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker compose config --quiet</pre>
-          </div>
-          <div class="out-label">Expected output</div>
-          <div class="exp-out">
-(no output = valid YAML ✅)
-          </div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 yaml: line N: could not find expected ':' <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>A YAML syntax error at line N. Open the file with <code>nano docker-compose.yml</code> and go to that line number. Common causes: a tab character instead of spaces, a missing colon after a key, or inconsistent indentation. Check that all nested items are indented 2 more spaces than their parent.</p>
-            </div>
-          </div>
-          <div class="pb a"><div class="pb-label">⚡ Average</div><code>docker compose config</code> without <code>--quiet</code> prints the fully-resolved file, substituting all <code>${VAR}</code> references. Compare it against your .env values to verify substitution is working correctly before deploying.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PART 3 -->
-    <section id="part-3">
-      <div class="part-head ph-blue">
-        <span class="part-pill pp-blue">Part 3</span>
-        <span class="part-title">Understanding Health Checks and Startup Order</span>
-        <span class="part-time">10 min</span>
-      </div>
-
-      <div class="step open" id="step-p3-1">
-        <div class="step-hd" onclick="toggleStep('step-p3-1')">
-          <span class="step-num">4</span>
-          <span class="step-label">Understand the three database health check commands</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p>Each database uses a different tool to check readiness. These are already in the docker-compose.yml from Step 2 — this step explains why each one is different.</p>
-          <table class="summary-table">
-            <thead><tr><th>Database</th><th>Health check command</th><th>What it tests</th></tr></thead>
-            <tbody>
-              <tr><td><strong>MySQL</strong></td><td><code>mysqladmin ping -h localhost</code></td><td>MySQL daemon is accepting connections</td></tr>
-              <tr><td><strong>Redis</strong></td><td><code>redis-cli ping</code></td><td>Redis responds with <code>PONG</code></td></tr>
-              <tr><td><strong>MongoDB</strong></td><td><code>mongosh --eval "db.adminCommand('ping')"</code></td><td>MongoDB admin ping returns <code>{ ok: 1 }</code></td></tr>
-            </tbody>
-          </table>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 Health check fails: "mysqladmin not found" <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>The MySQL 8.0 official image includes <code>mysqladmin</code> — it should be available. If you see this error, the image may not have fully pulled. Try <code>docker compose pull mysql</code> and then <code>docker compose up -d</code> again. If using a custom MySQL image, switch to the official <code>mysql:8.0</code> tag.</p>
-            </div>
-          </div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 Services never reach "healthy" — circular dependency <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>Circular dependency: if Service A depends on Service B and B depends on A, Docker Compose will hang indefinitely. The rule: databases never depend on services. Services depend on databases. The API gateway depends on services, not databases. If you see containers stuck in "starting" for more than 2 minutes, run <code>docker compose ps</code> and look for two containers each waiting for the other.</p>
-            </div>
-          </div>
-          <div class="why-box">
-            <strong>Why <code>condition: service_healthy</code>?</strong> <code>depends_on</code> without a condition only waits for the container to <em>start</em> — not for the database to be <em>ready for connections</em>. MySQL takes 15–30 seconds to initialise after starting. Without the health condition, user-service tries to connect immediately, gets "connection refused", and crashes. With the health condition, it waits patiently until MySQL confirms it is ready.
-          </div>
-          <div class="pb adv"><div class="pb-label">🚀 Advanced</div>The health check <code>interval: 10s</code> and <code>retries: 5</code> mean Docker will try every 10 seconds for up to 50 seconds before marking the container as unhealthy. For a slow machine, increase <code>retries</code> to 10. For production where fast startup matters, use <code>start_period: 30s</code> (available in Compose v3.4+) to give the container grace time before health checks start counting failures.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PART 4 -->
-    <section id="part-4">
-      <div class="part-head ph-amber">
-        <span class="part-pill pp-amber">Part 4</span>
-        <span class="part-title">Manage Secrets with a .env File</span>
-        <span class="part-time">10 min</span>
-      </div>
-
-      <div class="step open" id="step-p4-1">
-        <div class="step-hd" onclick="toggleStep('step-p4-1')">
-          <span class="step-num">5</span>
-          <span class="step-label">Create the .env file with real passwords</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person B</strong> — create the .env file. This file provides the actual passwords that docker-compose.yml reads. It must never be committed to Git.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
-nano .env</pre>
-          </div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">.env — secrets file (never commit this)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># CloudEats — local environment configuration</span>
-<span class="cm"># This file is listed in .gitignore — never commit to Git</span>
-
-<span class="cm"># Environment mode</span>
-NODE_ENV=<span class="cv">development</span>
-
-<span class="cm"># MySQL</span>
-MYSQL_ROOT_PASSWORD=<span class="cv">RootPass123!</span>
-MYSQL_DATABASE=<span class="cv">cloudeats</span>
-MYSQL_USER=<span class="cv">cloudeats_user</span>
-MYSQL_PASSWORD=<span class="cv">CloudEatsPass456!</span>
-
-<span class="cm"># MongoDB</span>
-MONGO_USER=<span class="cv">admin</span>
-MONGO_PASSWORD=<span class="cv">MongoPass789!</span>
-MONGO_DB=<span class="cv">orders</span></pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="step open" id="step-p4-2">
-        <div class="step-hd" onclick="toggleStep('step-p4-2')">
-          <span class="step-num">6</span>
-          <span class="step-label">Add .env to .gitignore — keep secrets out of Git</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person A</strong> — add the .env file to .gitignore. This ensures git will never track it, even by accident.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># Add .env to .gitignore</span>
-echo ".env" >> .gitignore
-echo ".env.*" >> .gitignore
-
-<span class="cm"># Verify it's listed</span>
-cat .gitignore
-
-<span class="cm"># Verify git is NOT tracking .env</span>
-git status</pre>
-          </div>
-          <div class="out-label">Expected output — .env should NOT appear in git status</div>
-          <div class="exp-out">On branch main
-nothing to commit, working tree clean
-(or: .gitignore appears as modified — that's fine)</div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 .env appears in "git status" as untracked <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>The .gitignore entry hasn't taken effect yet or was added after .env was already staged. Run: <code>git rm --cached .env</code> to remove it from Git's index (the file itself stays on disk), then <code>git status</code> again — it should disappear.</p>
-            </div>
-          </div>
-          <div class="callout red"><span>🔒</span><div><strong>Security rule:</strong> Never commit passwords, API keys, or private keys to Git — even in a private repository. Repositories get leaked, made public accidentally, or shared. The .env pattern is the minimum standard. In production, use a cloud secret manager (Week 8).</div></div>
-          <div class="checkpoint">✅ <div><strong>Check (Part 4):</strong> .env file exists, is not tracked by git, and docker-compose.yml references variables using <code>${VAR}</code> syntax. If all three are true, continue.</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PART 5 -->
-    <section id="part-5">
-      <div class="part-head ph-green">
-        <span class="part-pill pp-green">Part 5</span>
-        <span class="part-title">First Deployment — One Command, Seven Services</span>
-        <span class="part-time">15 min</span>
-      </div>
-
-      <div class="step open" id="step-p5-1">
-        <div class="step-hd" onclick="toggleStep('step-p5-1')">
-          <span class="step-num">7</span>
-          <span class="step-label">Stop any running containers and deploy the stack</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person A</strong> — clear any containers from previous labs, then deploy everything with a single command.</p>
-          <div class="pb b"><div class="pb-label">🌱 Beginner</div>The first deployment downloads images and builds your service images — it takes 3–5 minutes the first time. After that, subsequent deployments only take 30–60 seconds because images are cached locally.</div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
-
-<span class="cm"># Stop any containers from previous labs</span>
-docker stop $(docker ps -aq) 2>/dev/null; docker rm $(docker ps -aq) 2>/dev/null
-
-<span class="cm"># THE ONE COMMAND — deploy entire CloudEats stack</span>
+networks:
+  cloudeats-network:</pre></div><div class="callout amber"><span>⚠️</span><div>YAML uses <strong>spaces</strong>, never tabs. Wrong indentation is the #1 cause of parse errors.</div></div><p>Only the gateway publishes a port (<code>8000</code>). The databases and three services are reachable only inside <code>cloudeats-network</code>, which is what you want from a deployed system. To poke a database from the VM, use <code>docker exec</code>.</p><div class="why-box"><strong>Why:</strong> <code>depends_on: condition: service_healthy</code> makes a service wait until its dependency <em>passes its health check</em>, not just until the container starts. <code>${VAR:?msg}</code> aborts with a clear message if a required secret is missing; <code>${VAR:-default}</code> supplies a default.</div><div class="pb a"><div class="pb-label">⚡ Average</div>Check the mapping: the Lab 5.1 services read <code>DB_HOST / DB_USER / DB_PASSWORD / DB_NAME</code> (user, menu) and <code>MONGO_URL / REDIS_URL</code> (order). Compose maps your <code>.env</code> names (<code>MYSQL_*</code>) onto those. Open <code>services/order-service/src/server.js</code> and confirm.</div><div class="pb adv"><div class="pb-label">🚀 Advanced</div>The <code>$$</code> in the MySQL health check escapes <code>$</code> so the shell <em>inside the container</em> expands <code>MYSQL_ROOT_PASSWORD</code> instead of Compose substituting it. Why is that safer for the health check? (The password is not written into the resolved Compose config as a literal command-line argument.)</div><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 yaml: line N: could not find expected ':' <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p>Indentation or a tab character. Run <code>cat -A docker-compose.yml | grep -n "\^I"</code> to find tabs. Re-paste the block cleanly if unsure.</p></div></div></div></div>
+<div class="step open" id="step-p2-3"><div class="step-hd" onclick="toggleStep('step-p2-3')"><span class="step-num">4</span><span class="step-label">Make sure init.sql is where the file expects it</span><span class="step-arrow">▶</span></div><div class="step-body"><p>MySQL runs <code>/docker-entrypoint-initdb.d/*.sql</code> on first start. Compose mounts <code>./backend/init.sql</code> there, which creates the tables and sample menu.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>ls -l backend/init.sql
+grep -c "CREATE TABLE" backend/init.sql</pre></div><div class="out-label">Expected output</div><div class="exp-out">-rw-r--r-- 1 you you ... backend/init.sql
+4</div><div class="callout blue"><span>ℹ️</span><div>The count may differ slightly. Anything above 0 is fine; <em>file not found</em> is not.</div></div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>backend/init.sql</code> exists. (The <code>:ro</code> in the mount makes it read-only inside the container.)</div></div></div></div>
+</section>
+<section id="part-3"><div class="part-head ph-green"><span class="part-pill pp-green">Part 3</span><span class="part-title">.env Secrets</span><span class="part-time">7 min</span></div>
+<div class="step open" id="step-p3-1"><div class="step-hd" onclick="toggleStep('step-p3-1')"><span class="step-num">5</span><span class="step-label">Create .env and .env.example</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Passwords do not belong in <code>docker-compose.yml</code>. Compose automatically reads a file called <code>.env</code> in the same folder. Create two files: the real one (never committed) and a template (committed).</p><div class="code-block"><div class="code-hd"><span class="code-fname">.env  (stays on your VM only)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre><span class="cm"># Local secrets — NEVER commit this file</span>
+MYSQL_ROOT_PASSWORD=RootPass123
+MYSQL_DATABASE=cloudeats_db
+MYSQL_USER=cloudeats_user
+MYSQL_PASSWORD=CloudEatsPass456
+MONGO_USER=admin
+MONGO_PASSWORD=MongoPass789</pre></div><div class="code-block"><div class="code-hd"><span class="code-fname">.env.example  (committed — placeholders only)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre><span class="cm"># Copy to .env and fill in real values</span>
+MYSQL_ROOT_PASSWORD=change-me
+MYSQL_DATABASE=cloudeats_db
+MYSQL_USER=cloudeats_user
+MYSQL_PASSWORD=change-me
+MONGO_USER=admin
+MONGO_PASSWORD=change-me</pre></div><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre><span class="cm"># Make sure .env is ignored, but .env.example is not</span>
+grep -qxF ".env" .gitignore || echo ".env" &gt;&gt; .gitignore
+git check-ignore -v .env
+git check-ignore -v .env.example || echo ".env.example is NOT ignored (good)"</pre></div><div class="out-label">Expected output</div><div class="exp-out">.gitignore:1:.env	.env
+.env.example is NOT ignored (good)</div><div class="callout red"><span>🛑</span><div>Do <strong>not</strong> add <code>.env.*</code> to <code>.gitignore</code> — it would also hide <code>.env.example</code>, the file teammates need.</div></div><div class="why-box"><strong>Why:</strong> Same Compose file, different secrets per machine (your VM, a teammate's VM, a cloud server). That separation is the point of a <code>.env</code> file. The simple passwords here are for the lab only.</div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>git status</code> lists <code>.env.example</code> as new but not <code>.env</code>.</div></div></div></div>
+<div class="step open" id="step-p3-2"><div class="step-hd" onclick="toggleStep('step-p3-2')"><span class="step-num">6</span><span class="step-label">Validate before you deploy</span><span class="step-arrow">▶</span></div><div class="step-body"><p><code>config -q</code> parses the file and substitutes variables without starting anything. No output means success.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose config -q &amp;&amp; echo "compose file OK"
+<span class="cm"># Optional: view the fully resolved file</span>
+docker compose config | head -40</pre></div><div class="out-label">Expected output</div><div class="exp-out">compose file OK</div><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 "required variable MYSQL_PASSWORD is missing a value" <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p>Your <code>.env</code> is missing, misnamed, or in a different folder. It must be next to <code>docker-compose.yml</code>.</p></div></div><div class="pb adv"><div class="pb-label">🚀 Advanced</div>Temporarily rename <code>.env</code> and re-run the command. Confirm the <code>:?</code> message appears, then restore it. Which variables have defaults and which are mandatory? Why?</div></div></div>
+</section>
+<section id="part-4"><div class="part-head ph-green"><span class="part-pill pp-green">Part 4</span><span class="part-title">First Deploy</span><span class="part-time">12 min</span></div>
+<div class="step open" id="step-p4-1"><div class="step-hd" onclick="toggleStep('step-p4-1')"><span class="step-num">7</span><span class="step-label">Deploy with one command</span><span class="step-arrow">▶</span></div><div class="step-body"><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose up -d --build
+docker compose ps</pre></div><p>The first build takes a few minutes (downloading images, <code>npm install</code>). Watch the order: data stores first, then services once <code>db</code>, <code>mongo</code> and <code>redis</code> report <strong>healthy</strong>, then the gateway.</p><div class="out-label">Expected output</div><div class="exp-out">NAME                      STATUS
+cloudeats-db              Up (healthy)
+cloudeats-mongo           Up (healthy)
+cloudeats-redis           Up (healthy)
+cloudeats-user-service    Up
+cloudeats-menu-service    Up
+cloudeats-order-service   Up
+cloudeats-api-gateway     Up   0.0.0.0:8000-&gt;8000/tcp</div><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 user-service or menu-service exits with "Access denied for user" <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p>An old MySQL volume survived with the old password. Run <code>docker compose down -v</code> and <code>up -d --build</code> again (see Step 0b).</p></div></div><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 menu-service returns empty or "table doesn't exist" <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p>MySQL started without <code>init.sql</code> (the volume already existed). Same fix: <code>down -v</code>, then <code>up -d --build</code>.</p></div></div><div class="trouble"><div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 order-service restarts repeatedly <span class="trouble-arrow">▶</span></div><div class="trouble-body"><p><code>docker compose logs order-service</code>. "Authentication failed" means the Mongo credentials in <code>MONGO_URL</code> don't match <code>.env</code>; wipe volumes and redeploy.</p></div></div><div class="checkpoint">✅ <div><strong>Check:</strong> All seven containers are Up and the three data stores are <strong>healthy</strong>.</div></div></div></div>
+<div class="step open" id="step-p4-2"><div class="step-hd" onclick="toggleStep('step-p4-2')"><span class="step-num">8</span><span class="step-label">Verify through the gateway</span><span class="step-arrow">▶</span></div><div class="step-body"><p>The health endpoint is <code>/health</code> (not <code>/api/menu/health</code> — the menu service would treat <code>health</code> as an item id and return 404).</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal — Ubuntu VM</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>curl -s http://localhost:8000/health
+echo
+curl -s http://localhost:8000/api/menu | head -c 300</pre></div><div class="out-label">Expected output</div><div class="exp-out">{"status":"ok","service":"api-gateway","port":8000,"routes":{...}}
+[{"id":1,"name":"Nasi Lemak",...}]</div><div class="callout blue"><span>🪟</span><div><strong>From your Windows host:</strong> open <code>http://&lt;VM-IP&gt;:8000/health</code> (get the IP with <code>ip -4 addr</code> on the VM). If the VM uses <strong>NAT</strong>, add a VirtualBox port-forward rule (host 8000 → guest 8000) and browse to <code>http://localhost:8000</code> on Windows. Bridged or host-only adapters work with the VM IP.</div></div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>/health</code> returns <code>status: ok</code> and <code>/api/menu</code> returns JSON items.</div></div></div></div>
+</section>
+<section id="part-5"><div class="part-head ph-green"><span class="part-pill pp-green">Part 5</span><span class="part-title">Restart &amp; Persistence</span><span class="part-time">8 min</span></div>
+<div class="step open" id="step-p5-1"><div class="step-hd" onclick="toggleStep('step-p5-1')"><span class="step-num">9</span><span class="step-label">Prove the dependency ordering</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Tear the stack down and bring it up again, watching the startup order.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose down
 docker compose up -d
-
-<span class="cm"># -d = detached (run in background)</span></pre>
-          </div>
-          <div class="out-label">Expected output — Docker creates everything in order</div>
-          <div class="exp-out">
-[+] Running 10/10
- ✔ Network cloudeats-network       Created
- ✔ Volume cloudeats-mysql-data     Created
- ✔ Volume cloudeats-redis-data     Created
- ✔ Volume cloudeats-mongo-data     Created
- ✔ Container cloudeats-mysql       Started
- ✔ Container cloudeats-redis       Started
- ✔ Container cloudeats-mongodb     Started
- ✔ Container cloudeats-user-service    Started
- ✔ Container cloudeats-menu-service    Started
- ✔ Container cloudeats-order-service   Started
- ✔ Container cloudeats-api-gateway     Started</div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 Port already allocated: bind for 0.0.0.0:3306 failed <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>Something else is using port 3306. Find it: <code>sudo lsof -i :3306</code>. If it's a system MySQL: <code>sudo systemctl stop mysql</code>. Or change the host port in docker-compose.yml to 3307: <code>- "3307:3306"</code>.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step open" id="step-p5-2">
-        <div class="step-hd" onclick="toggleStep('step-p5-2')">
-          <span class="step-num">8</span>
-          <span class="step-label">Verify all seven services are healthy</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p><strong>Person B</strong> — check that all containers are running and the three databases have passed their health checks.</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># View status of all containers</span>
-docker compose ps
-
-<span class="cm"># Test the API Gateway endpoint</span>
-curl http://localhost:8000/api/menu/health</pre>
-          </div>
-          <div class="out-label">Expected: all containers "Up", databases show "(healthy)"</div>
-          <div class="exp-out">
-NAME                        STATUS
-cloudeats-mysql             Up (healthy)
-cloudeats-redis             Up (healthy)
-cloudeats-mongodb           Up (healthy)
-cloudeats-user-service      Up
-cloudeats-menu-service      Up
-cloudeats-order-service     Up
-cloudeats-api-gateway       Up</div>
-          <div class="trouble">
-            <div class="trouble-hd" onclick="toggleTrouble(this.closest('.trouble'))">🔴 Database shows "(health: starting)" for more than 2 minutes <span class="trouble-arrow">▶</span></div>
-            <div class="trouble-body">
-              <p>The health check is running but hasn't passed yet. Check logs: <code>docker compose logs mysql</code>. If you see "initializing database" the container is still setting up — wait another 30 seconds. If you see an error, the health check command may be wrong. For MySQL ensure the image is <code>mysql:8.0</code>, not a custom image without <code>mysqladmin</code>.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step open" id="step-p5-3">
-        <div class="step-hd" onclick="toggleStep('step-p5-3')">
-          <span class="step-num">9</span>
-          <span class="step-label">Prove data persistence — the volume survives container deletion</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <p>This demonstration is important: volumes persist data even after containers are deleted and recreated. This is the difference between <code>docker compose down</code> (safe) and <code>docker compose down -v</code> (deletes data).</p>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm"># Write something to Redis</span>
-docker compose exec redis redis-cli SET test_key "IaC_works"
-docker compose exec redis redis-cli GET test_key
-
-<span class="cm"># Stop and REMOVE the Redis container (not the volume)</span>
-docker compose stop redis
-docker compose rm -f redis
-
-<span class="cm"># Restart Redis — it recreates from the image</span>
-docker compose up -d redis
-
-<span class="cm"># Check the data survived</span>
-docker compose exec redis redis-cli GET test_key</pre>
-          </div>
-          <div class="out-label">Expected — data survived container deletion</div>
-          <div class="exp-out">"IaC_works"</div>
-          <div class="callout green"><span>✅</span><div><strong>Why this matters:</strong> A container is disposable — it holds application code and configuration. A volume holds data. Treat containers as cattle, not pets: you can destroy and recreate them freely without losing your database.</div></div>
-          <div class="checkpoint">✅ <div><strong>Lab 7.1 complete:</strong> Seven services running and healthy. API Gateway responding. Data persists across container restarts. Commit the docker-compose.yml to Git — this file is now your infrastructure definition.</div></div>
-          <div class="code-block">
-            <div class="code-hd"><span class="code-fname">Terminal — commit the IaC file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
-git add docker-compose.yml .gitignore
-git commit -m "infra: Add complete docker-compose.yml IaC definition
-
-Seven services, three volumes, one network.
-Health checks on all databases with service_healthy conditions.
-Secrets via .env (gitignored).
-
-Closes Lab 7.1"
-git push origin main</pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PART 6: ADVANCED -->
-    <section id="part-6">
-      <div class="part-head ph-purple">
-        <span class="part-pill pp-purple">Part 6</span>
-        <span class="part-title">🚀 Advanced Challenge — Add Resource Limits</span>
-        <span class="part-time">Optional</span>
-      </div>
-
-      <div class="step" id="step-p6-1">
-        <div class="step-hd" onclick="toggleStep('step-p6-1')">
-          <span class="step-num" style="border-color:rgba(180,110,245,.4);background:rgba(180,110,245,.08);color:var(--purple);">★</span>
-          <span class="step-label">Add CPU and memory limits to prevent runaway services</span>
-          <span class="step-arrow">▶</span>
-        </div>
-        <div class="step-body">
-          <div class="adv-only">
-            <div class="adv-only-label">🚀 Advanced only</div>
-            <p>In production, a single service going into a CPU loop can starve other containers. Docker Compose supports resource limits via the <code>deploy</code> key.</p>
-            <div class="code-block">
-              <div class="code-hd"><span class="code-fname">docker-compose.yml — add to each service block</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-              <pre><span class="ck">user-service</span>:
-  <span class="ck">build</span>:
-    <span class="ck">context</span>: <span class="cv">./services/user-service</span>
-  <span class="ck">deploy</span>:
-    <span class="ck">resources</span>:
-      <span class="ck">limits</span>:
-        <span class="ck">cpus</span>:   <span class="cv">'0.5'</span>      <span class="cm"># max 50% of one CPU core</span>
-        <span class="ck">memory</span>: <span class="cv">256M</span>      <span class="cm"># max 256 MB RAM</span>
-      <span class="ck">reservations</span>:
-        <span class="ck">cpus</span>:   <span class="cv">'0.1'</span>      <span class="cm"># guaranteed minimum</span>
-        <span class="ck">memory</span>: <span class="cv">64M</span></pre>
-            </div>
-            <p>Add this to each microservice. After redeploying, verify with <code>docker stats</code>.</p>
-            <p><strong>Trade-off question:</strong> What happens if a service legitimately needs more than its memory limit during a traffic spike? What is the trade-off between setting limits too tight vs too loose?</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div style="border-top:1px solid var(--border);padding-top:1.5rem;margin-top:2rem;display:flex;justify-content:space-between;font-size:.8rem;">
-      <a href="week07_CICD_and_Infrastructure_as_Code.html" style="color:var(--muted);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--border);border-radius:5px;">← Week 7 Lecture</a>
-      <a href="week07_lab2_deployment_automation.html" style="color:var(--amber);text-decoration:none;padding:.3rem .7rem;border:1px solid rgba(255,183,64,.3);border-radius:5px;background:rgba(255,183,64,.04);">Lab 7.2 — Deployment Automation →</a>
-    </div>
-
-  </main>
-</div>
-
+watch -n 1 docker compose ps   # Ctrl+C to quit</pre></div><p><code>down</code> (without <code>-v</code>) removes containers and the network but <strong>keeps the volumes</strong>. Note how much faster the second start is: no rebuild, and MySQL skips <code>init.sql</code> because its data already exists.</p><div class="checkpoint">✅ <div><strong>Check:</strong> Services stayed in "starting" until <code>db</code> showed <strong>healthy</strong>.</div></div></div></div>
+<div class="step open" id="step-p5-2"><div class="step-hd" onclick="toggleStep('step-p5-2')"><span class="step-num">10</span><span class="step-label">Prove data survives a restart</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Redis does not write to disk on every change, so force a snapshot first, then destroy and recreate the container.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker exec cloudeats-redis redis-cli SET lab "7.1"
+docker exec cloudeats-redis redis-cli SAVE
+docker compose down
+docker compose up -d
+sleep 10
+docker exec cloudeats-redis redis-cli GET lab</pre></div><div class="out-label">Expected output</div><div class="exp-out">OK
+OK
+"7.1"</div><div class="why-box"><strong>Why:</strong> Containers are disposable; the named volume <code>redis_data</code> holds <code>/data</code> outside the container. That is how a database survives redeploys.</div><div class="pb adv"><div class="pb-label">🚀 Advanced</div>What does <code>docker compose down -v</code> do to this key? Predict first, then check. Which volume would you back up before running it on a real server?</div></div></div>
+</section>
+<section id="part-6"><div class="part-head ph-green"><span class="part-pill pp-green">Part 6</span><span class="part-title">Commit via Pull Request</span><span class="part-time">5 min</span></div>
+<div class="step open" id="step-p6-1"><div class="step-hd" onclick="toggleStep('step-p6-1')"><span class="step-num">11</span><span class="step-label">Commit and open a pull request</span><span class="step-arrow">▶</span></div><div class="step-body"><p>Commit the compose file and template. <code>.env</code> must not appear in the list.</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>git add docker-compose.yml .env.example .gitignore
+git status -sb
+git commit -m "Describe full CloudEats stack in docker-compose.yml"
+git push -u origin feature/compose-stack</pre></div><p>On GitHub: open the pull request, wait for your CI check from Lab 6.2 to go green, then <strong>Merge</strong>. Back on the VM:</p><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>git switch main &amp;&amp; git pull</pre></div><div class="callout amber"><span>⚠️</span><div>If <code>git status</code> shows <code>.env</code> as a new file, stop: it is not ignored. Fix <code>.gitignore</code> before committing, or the passwords go public.</div></div><div class="checkpoint">✅ <div><strong>Check:</strong> PR merged, CI green, and <code>.env</code> is not in the repository on GitHub.</div></div></div></div>
+</section>
+<section id="part-7"><div class="part-head ph-purple"><span class="part-pill pp-purple">Part 7</span><span class="part-title">Advanced — Resource Limits</span><span class="part-time">7 min</span></div>
+<div class="step open" id="step-p7-1"><div class="step-hd" onclick="toggleStep('step-p7-1')"><span class="step-num">12</span><span class="step-label">Advanced: resource limits and a log-rotation guard</span><span class="step-arrow">▶</span></div><div class="step-body"><p>One runaway container can starve the VM. Add limits to <code>order-service</code>, then confirm they apply.</p><div class="code-block"><div class="code-hd"><span class="code-fname">docker-compose.yml — inside order-service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>  order-service:
+    <span class="cm"># ... existing keys ...</span>
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }</pre></div><div class="code-block"><div class="code-hd"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose up -d
+docker stats --no-stream cloudeats-order-service</pre></div><div class="pb adv"><div class="pb-label">🚀 Advanced</div>Compose-level <code>mem_limit</code> works on plain Docker; <code>deploy.resources</code> is the Swarm/Kubernetes-style equivalent. Why would a production team set limits <em>and</em> alerts (Week 9)?</div><div class="checkpoint">✅ <div><strong>Check:</strong> <code>docker stats</code> shows a memory limit of 256MiB for the order service.</div></div></div></div>
+</section>
+<div style="border-top:1px solid var(--border);padding-top:1.5rem;margin-top:2rem;display:flex;justify-content:space-between;font-size:.8rem;"><a href="index.html" style="color:var(--muted);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--border);border-radius:5px;">← Week 7 Lecture</a><a href="lab2_deployment_automation.html" style="color:var(--amber);text-decoration:none;padding:.3rem .7rem;border:1px solid rgba(255,183,64,.3);border-radius:5px;background:rgba(255,183,64,.04);">Lab 7.2 — Deployment Automation →</a></div>
+</main></div>
 <script>
 function toggleStep(id) {
   document.getElementById(id).classList.toggle('open');
@@ -914,5 +425,4 @@ function updateProgress() {
 }
 document.addEventListener('DOMContentLoaded', () => { expandAll(); });
 </script>
-</body>
-</html>
+</body></html>
