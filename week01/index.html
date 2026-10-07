@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Week 1 · Foundations of Cloud Computing · CloudEats Academy</title>
-<meta name="description" content="Week 1 lecture content: What is cloud computing, IaaS vs PaaS vs SaaS service models, major cloud providers, interactive activities. Beginner to advanced pacing. CloudEats diploma course.">
+<meta name="description" content="Week 1 lecture content: What is cloud computing, IaaS vs PaaS vs SaaS service models, major cloud providers, interactive activities. Beginner to advanced pacing. CloudEats cloud computing course.">
 <meta name="author" content="CloudEats Academy">
 <meta property="og:title" content="Week 1 · Foundations of Cloud Computing · CloudEats Academy">
 <meta property="og:description" content="Interactive cloud computing fundamentals — service models, provider comparison, cost simulator, architecture roadmap. Three pace levels: Beginner, Average, Advanced.">
@@ -1535,7 +1535,7 @@
         { n:4,  e:'📦', t:'Cloud-Native Application', c:'NoSQL, polyglot persistence, Redis cache',  d:'Add MongoDB for order storage and Redis for the shopping cart. Different data problems use different databases — this is polyglot persistence, core to cloud-native design.', added:['MongoDB (order storage)','Redis (shopping cart cache)','NoSQL query patterns'],                               comps:['c-mongo','c-redis'] },
         { n:5,  e:'🔀', t:'Microservices',            c:'Service decomposition, API Gateway, REST',   d:'Split the monolith into three independent services. Add an API Gateway as the single entry point. Each service owns its own database — the database-per-service rule.',       added:['API Gateway :8000','User Service :3001','Menu Service :3002','Order Service :3003'],                          comps:['c-gateway','c-svc-u','c-svc-m','c-svc-o'] },
         { n:6,  e:'📂', t:'DevOps & Version Control', c:'Git workflow, CI pipeline, automated tests', d:'Set up a professional Git branching workflow. Build a CI pipeline with GitHub Actions that runs automated tests on every push. Code quality becomes systematic.',             added:['Git branching strategy','GitHub Actions CI pipeline','Automated unit & integration tests'],                  comps:['c-git','c-ci'] },
-        { n:7,  e:'🚀', t:'CI/CD & Infrastructure as Code', c:'Deployment automation, IaC, zero-downtime', d:'Extend CI to full CI/CD: every green build deploys automatically to the Proxmox server via SSH. Docker Compose becomes Infrastructure as Code — declarative deployments.', added:['SSH automated deployment','Full CD pipeline','Docker Compose as IaC'],                                     comps:['c-cd','c-iac'] },
+        { n:7,  e:'🚀', t:'CI/CD & Infrastructure as Code', c:'Deployment automation, IaC, Terraform taster', d:'Extend CI to full CI/CD: every green build deploys automatically to your Ubuntu VM through a self-hosted runner. Docker Compose becomes Infrastructure as Code, and Terraform gets a first taste.', added:['Self-hosted runner deployment','Full CD pipeline','Docker Compose as IaC','Terraform taster'],                                     comps:['c-cd','c-iac'] },
         { n:8,  e:'🔐', t:'Security & Access Control','c':'JWT, RBAC, shared responsibility model',   d:'Add JWT tokens to the API Gateway. Implement role-based access control (admin vs customer). Store secrets in environment variables — never in code. Security becomes a layer.', added:['JWT authentication middleware','RBAC (role-based access)','Secrets in .env files'],                         comps:['c-jwt','c-rbac'] },
         { n:9,  e:'📊', t:'Monitoring & Optimisation', c:'Observability, structured logging, metrics', d:'Add Winston for structured JSON logging and prom-client for Prometheus metrics. Every service emits observable signals — you can detect problems before users do.',             added:['Winston structured logging','Prometheus metrics endpoint','Performance optimisation'],                       comps:['c-log','c-metrics'] },
         { n:10, e:'☁️', t:'Cloud Migration & Wrap',   c:'Local → cloud mapping, managed services',    d:'Map every component to its cloud equivalent. Your VM → EC2, MySQL → RDS, MongoDB → DocumentDB, CI/CD → GitHub Actions + cloud deploy. CloudEats is now cloud-ready.',         added:['Cloud migration plan','Managed service mapping','Full cloud deployment path'],                              comps:['c-cloud'] },
@@ -2569,10 +2569,10 @@
           tip:'nginx location /api/ → ALB listener rule: path /api/* → target group' },
 
         { cat:'CI/CD',       catCls:'bd-cicd',
-          loc:'GitHub Actions',           locS:'Deploying to Proxmox via SSH',
+          loc:'GitHub Actions',           locS:'Deploying to your VM (self-hosted runner)',
           concept:'CI/CD Pipeline',
           cld:'GitHub Actions + AWS',     cldS:'Same tool — different target',
-          b: 'Your GitHub Actions pipeline tests and deploys your app via SSH. The exact same pipeline works for AWS — just swap the SSH target from your Proxmox VM to an EC2 instance or ECS.',
+          b: 'Your GitHub Actions pipeline tests your app, then a self-hosted runner on your Ubuntu VM redeploys it. The same pipeline works for AWS — just point the deploy job at an EC2 instance or ECS.',
           a: 'GitHub Actions to AWS: use aws-actions/configure-aws-credentials + amazon-ecs-deploy-task-definition. Your workflow.yml changes by about 10 lines. The conceptual model is identical.',
           x: 'This mapping is nearly 1:1 — GitHub Actions is already the industry standard for CI/CD. Deployment targets: EC2 via SSH (what you do now) → ECS rolling update → Lambda → CloudFormation stack. AWS CodePipeline is AWS-native but significantly more complex.',
           tip:'ssh developer@proxmox-vm → aws ecs update-service --force-new-deployment' },
@@ -3043,7 +3043,7 @@
 
     const messages = {
       beginner: { cls: 'beginner', text: '<strong>Beginner mode:</strong> Focus on key concepts and real-world analogies. No prior IT knowledge assumed. Take it one idea at a time.' },
-      average:  { cls: 'average',  text: '<strong>Average mode:</strong> Standard diploma level. Understand the concepts, terminology, and how systems connect. Relates theory to practice.' },
+      average:  { cls: 'average',  text: '<strong>Average mode:</strong> Standard level. Understand the concepts, terminology, and how systems connect. Relates theory to practice.' },
       advanced: { cls: 'advanced', text: '<strong>Advanced mode:</strong> Deeper technical detail, trade-offs, and industry context. Suitable if you have prior networking or programming experience.' }
     };
     const m = messages[pace];
@@ -3086,5 +3086,6 @@
     document.querySelectorAll('.activity-card').forEach(c => c.classList.remove('open'));
   }
 </script>
+<nav class="page-nav" style="max-width:1100px;margin:2rem auto 1.5rem;padding:1rem 1.5rem;border-top:1px solid var(--border,#2a3d5a);display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;font-size:.8rem;"><a href="../index.html" style="color:var(--muted,#6b7fa0);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--border,#2a3d5a);border-radius:5px;">← Home</a><a href="lab1_dev_environment.html" style="color:var(--muted,#6b7fa0);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--border,#2a3d5a);border-radius:5px;">Lab 1.1 — Dev Environment</a><a href="../week02/index.html" style="color:var(--muted,#6b7fa0);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--border,#2a3d5a);border-radius:5px;">Week 2 Lecture →</a></nav>
 </body>
 </html>
