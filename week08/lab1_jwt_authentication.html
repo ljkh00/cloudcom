@@ -649,12 +649,15 @@ app.use(&#x27;/api/orders&#x27;,              authenticateToken, proxy(SERVICES.
       <div class="step open" id="step-p4-2">
         <div class="step-header" onclick="toggleStep('step-p4-2')">
           <div class="step-num">11</div>
-          <div class="step-title">Close the back door — unpublish the service ports</div>
+          <div class="step-title">Close the back door — check no service port is published</div>
         </div>
         <div class="step-body">
-          <p>Since Lab 5.1 each service publishes a host port (3001, 3002, 3003) so you could test it directly. Anyone who calls <code>localhost:3003</code> skips the gateway, skips the token check, and can send a fake <code>x-user-id</code>. Remove the host port mappings from <strong>user-service, menu-service and order-service</strong>. Keep <code>ports:</code> on <strong>api-gateway</strong>.</p>
+          <p>If a service publishes a host port, anyone who calls it directly (for example <code>localhost:3003</code>) skips the gateway, skips the token check, and can send a fake <code>x-user-id</code>. The compose file you wrote in Lab 7.1 should publish <strong>only</strong> the gateway. Check it, and remove any <code>ports:</code> from <strong>user-service, menu-service and order-service</strong> if you find them (for example, a leftover from Lab 5.1).</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose ps --format 'table {{.Name}}\t{{.Ports}}'</pre></div><div class="expected-output"><div class="eo-label">✅ Expected — only the gateway shows <code>0.0.0.0:8000-&gt;8000</code>; the others show just <code>3001/tcp</code> etc.</div><div class="eo-body">NAME                      PORTS
+cloudeats-api-gateway     0.0.0.0:8000-&gt;8000/tcp
+cloudeats-user-service    3001/tcp
+...</div></div>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">docker-compose.yml — delete (or comment out) in the three services</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <div class="code-header"><span class="file-chip">docker-compose.yml — only if you found published ports on these services</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
             <pre>    # ports:
     #   - &quot;3001:3001&quot;      ← remove for user-service  (3002 menu, 3003 order likewise)</pre>
           </div>
@@ -664,7 +667,7 @@ app.use(&#x27;/api/orders&#x27;,              authenticateToken, proxy(SERVICES.
           </div>
           <div class="level-block advanced">
             <div class="level-block-label">🚀 Advanced — what else is exposed?</div>
-            Check <code>docker compose ps</code> for other published ports. Redis (6379) and MongoDB (27017) usually should not be reachable from outside either. Which ones can you safely close, and which do you still need for your own tools?
+            Check <code>docker compose ps</code> for other published ports (your Lab 7.1 file publishes none for MySQL, MongoDB or Redis). Why is it safe that these databases are reachable only on the Docker network, and what would you lose for your own database tools?
           </div>
         </div>
       </div>
