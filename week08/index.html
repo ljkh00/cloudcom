@@ -281,7 +281,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
 
   <div class="callout blue">
     <span class="callout-icon">🖥️</span>
-    <div><strong>In our Proxmox environment:</strong> Proxmox is the physical server and hypervisor — it is "the cloud". You are responsible for everything inside your VM: the Ubuntu OS, Docker, your Node.js application, database credentials, and access control rules. There is no managed service to do it for you.</div>
+    <div><strong>In our lab environment:</strong> your Windows PC and VirtualBox play the role of the cloud provider (hardware and hypervisor). The Ubuntu VM is your "cloud server". You are responsible for everything inside your VM: the Ubuntu OS, Docker, your Node.js application, database credentials, and access control rules. There is no managed service to do it for you.</div>
   </div>
 
   <div class="level-block beginner">
@@ -401,7 +401,7 @@ db.query(
 
   <div class="callout green">
     <span class="callout-icon">🐳</span>
-    <div><strong>Proxmox/Docker equivalent:</strong> In our stack, MySQL and MongoDB have <em>no</em> <code>-p</code> port mapping in docker-compose.yml — they cannot be reached from outside the Docker network. Only the API Gateway is exposed on port 8000. This mirrors the real-world pattern: load balancer in the public subnet, databases in private subnets with no internet route.</div>
+    <div><strong>Lab equivalent:</strong> In the Lab 7.1 compose file, MySQL and MongoDB have <em>no</em> <code>ports:</code> mapping — they cannot be reached from outside the Docker network. Only the API Gateway is exposed on port 8000. This mirrors the real-world pattern: load balancer in the public subnet, databases in private subnets with no internet route.</div>
   </div>
 
   <div class="level-block advanced">
@@ -569,11 +569,11 @@ db.query(
     </div>
     <div class="flow-step">
       <div class="flow-num">5</div>
-      <div class="flow-text"><strong>Middleware verifies:</strong> <code>authenticateToken</code> middleware calls <code>jwt.verify(token, JWT_SECRET)</code>. If valid, it attaches <code>req.user = decoded</code> and passes on to the route handler.</div>
+      <div class="flow-text"><strong>Middleware verifies:</strong> <code>authenticateToken</code> middleware calls <code>jwt.verify(token, JWT_SECRET)</code>. If valid, it attaches <code>req.user = decoded</code> and passes on. In CloudEats this runs in the <strong>API gateway</strong> (Lab 8.1), which also sets the <code>x-user-id</code> header for the services.</div>
     </div>
     <div class="flow-step">
       <div class="flow-num">6</div>
-      <div class="flow-text"><strong>Response:</strong> Route handler uses <code>req.user.userId</code> to serve only that user's data. Returns <span class="badge green">200</span> if valid, <span class="badge red">401</span> if missing/invalid, <span class="badge amber">403</span> if wrong role.</div>
+      <div class="flow-text"><strong>Response:</strong> The gateway compares <code>req.user.userId</code> with the <code>:userId</code> in the URL (<code>requireSelf</code>) so a user only gets their own data; services read the trusted <code>x-user-id</code> header. Returns <span class="badge green">200</span> if valid, <span class="badge red">401</span> if missing/invalid, <span class="badge amber">403</span> if wrong role.</div>
     </div>
   </div>
 
@@ -588,7 +588,7 @@ db.query(
     return res.status(401).json({ error: 'No token provided' });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }, (err, decoded) => {
     if (err) {
       return res.status(401).json({ error: 'Invalid or expired token' });
     }
@@ -634,7 +634,7 @@ db.query(
     </div>
   </div>
 
-  <p style="margin-top:.85rem;">RBAC is implemented in two steps: the <strong>role is stored in the JWT payload</strong> (so the server knows who you are), and a <strong><code>requireRole()</code> middleware checks it</strong> before allowing access to protected routes:</p>
+  <p style="margin-top:.85rem;">RBAC is implemented in two steps: the <strong>role is stored in the JWT payload</strong> (so the server knows who you are), and a <strong><code>requireRole()</code> middleware checks it</strong> before allowing access to protected routes. In CloudEats both run at the <strong>gateway</strong>, and the admin routes live in the user-service. Remember the role is a <em>snapshot</em> taken at login: a changed role only takes effect after the user logs in again or the token expires (Lab 8.2, Part 5).</p>
 
   <div class="code-block">
     <div class="code-header"><span class="code-lang">JavaScript — requireRole middleware</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
@@ -720,20 +720,20 @@ app.post('/api/menu',
 
   <div class="callout blue">
     <span class="callout-icon">ℹ️</span>
-    <div><strong>Prerequisite state:</strong> Your CloudEats stack is running via <code>docker compose up -d</code>. You have a GitHub repository with your code from Week 7. The users table exists in MySQL with email and password_hash columns.</div>
+    <div><strong>Prerequisite state:</strong> Your CloudEats stack from Lab 7.1 is running on your Ubuntu VM (<code>docker compose up -d</code>). You have a GitHub repository with your code. The users table exists in MySQL (Week 3) with email, password_hash and full_name columns.</div>
   </div>
 
   <div class="pace-guide-grid">
     <div class="pace-guide-card pgc-b">
       <div class="pgc-label">🌱 Beginner — target</div>
       <strong>Lab 8.1:</strong> Complete Parts 1–3. .env created, JWT returned on login, <code>authenticateToken</code> middleware protecting at least one route.<br><br>
-      <strong>Lab 8.2:</strong> Complete Parts 1–2. Role column added, role included in JWT payload.<br><br>
+      <strong>Lab 8.2:</strong> Complete Parts 1–4. Role column added, role in the JWT, <code>requireRole</code> at the gateway.<br><br>
       Key question you can answer: "What does a 401 response mean?"
     </div>
     <div class="pace-guide-card pgc-a">
       <div class="pgc-label">⚡ Average — target</div>
       <strong>Lab 8.1:</strong> Full lab. All protected routes return 401 without a token and 200 with a valid one. Can explain why JWT_SECRET must be in .env.<br><br>
-      <strong>Lab 8.2:</strong> Full lab. Customer token returns 403 on admin routes. Admin token returns 200.<br><br>
+      <strong>Lab 8.2:</strong> Full lab. No token → 401, customer token → 403, admin token → 200, and the stale-role demo explained.<br><br>
       Key question: "What is the difference between 401 and 403?"
     </div>
     <div class="pace-guide-card pgc-adv">
@@ -756,7 +756,7 @@ app.post('/api/menu',
       <div class="card-icon">👥</div>
       <div class="card-title">Lab 8.2 — Role-Based Access Control</div>
       <div class="card-body" style="margin-bottom:1rem;">
-        Add <code>role</code> column to users table, include role in JWT payload, build <code>requireRole()</code> middleware, create admin-only routes, create admin user directly in MySQL.
+        Add a <code>role</code> column through a <code>roles.sql</code> file, put the role in the JWT, build <code>requireRole()</code> at the gateway, add admin-only routes in the user-service, and test cheating attempts and stale roles.
       </div>
       <strong>Key checkpoint:</strong> Customer token → <span class="badge amber">403</span> on admin routes. Admin token → <span class="badge green">200</span>.
     </div>
@@ -790,8 +790,8 @@ app.post('/api/menu',
   </table>
 
   <div class="lab-link-row">
-    <a href="week08_lab1_jwt_authentication.html" class="lab-link primary">🔐 Open Lab 8.1 — JWT Authentication →</a>
-    <a href="week08_lab2_rbac_access_control.html" class="lab-link secondary">👥 Open Lab 8.2 — RBAC Access Control →</a>
+    <a href="lab1_jwt_authentication.html" class="lab-link primary">🔐 Open Lab 8.1 — JWT Authentication →</a>
+    <a href="lab2_rbac_access_control.html" class="lab-link secondary">👥 Open Lab 8.2 — RBAC Access Control →</a>
   </div>
 
 </div><!-- /tab-labs -->
@@ -862,15 +862,15 @@ app.post('/api/menu',
   <div class="card-grid cols2">
     <div class="concept-card">
       <div class="card-title">← Week 3: Databases</div>
-      <div class="card-body">The <code>users</code> table created in Lab 3.2 (with <code>password_hash</code>) gets a <code>role</code> column in Lab 8.2. bcrypt from Week 3 is still in use.</div>
+      <div class="card-body">The <code>users</code> table created in Lab 3.2 (with <code>password_hash</code>) gets a <code>role</code> column in Lab 8.2 (via <code>backend/roles.sql</code>). bcrypt from Week 3 is still in use.</div>
     </div>
     <div class="concept-card">
       <div class="card-title">← Week 5: Microservices</div>
-      <div class="card-body">The API Gateway introduced in Lab 5.2 is the ideal place to centralise JWT verification — services behind it can trust <code>req.user</code> without each verifying the token themselves.</div>
+      <div class="card-body">The API Gateway introduced in Lab 5.2 is the ideal place to centralise JWT verification — services behind it can trust the <code>x-user-id</code> and <code>x-user-role</code> headers the gateway sets, without each verifying the token themselves — as long as the services are not reachable from outside.</div>
     </div>
     <div class="concept-card">
       <div class="card-title">← Week 7: CI/CD</div>
-      <div class="card-body">SSH keys from Lab 7.2 use the same public/private key concept as JWT asymmetric signing (RS256). The <code>.env</code> pattern extends naturally to cloud secret managers in production.</div>
+      <div class="card-body">The secrets handling from Labs 7.1–7.2 (<code>.env</code>, GitHub Secrets) is the same idea as <code>JWT_SECRET</code>; and the public/private key concept behind SSH is the same one used by asymmetric JWT signing (RS256). The <code>.env</code> pattern extends naturally to cloud secret managers in production.</div>
     </div>
     <div class="concept-card">
       <div class="card-title">→ Week 9: Monitoring</div>

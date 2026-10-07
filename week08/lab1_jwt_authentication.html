@@ -184,12 +184,12 @@ strong{color:var(--text);}
   <div class="hero-inner">
     <div class="hero-crumb"><a href="index.html">← Week 8 Notes</a> › Lab 8.1</div>
     <h1>🔐 Lab 8.1 — JWT Authentication</h1>
-    <p class="hero-sub">Move secrets to .env, make login return a signed JWT token, and protect your API routes so only logged-in users can access them.</p>
+    <p class="hero-sub">Keep the JWT secret in .env, make login return a signed token, and verify it at the API gateway so users can only reach their own data.</p>
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60 min</strong></div>
       <div class="meta-chip">🧑‍🤝‍🧑 <strong>Pairs</strong></div>
       <div class="meta-chip">📦 <strong>Prereq:</strong>&nbsp;Lab 7.2 complete, stack running</div>
-      <div class="meta-chip">🛠 <strong>Tools:</strong>&nbsp;jsonwebtoken · dotenv · curl</div>
+      <div class="meta-chip">🛠 <strong>Tools:</strong>&nbsp;jsonwebtoken · .env · curl</div>
     </div>
   </div>
 </section>
@@ -199,15 +199,15 @@ strong{color:var(--text);}
   <div class="pace-cards">
     <div class="pace-card b">
       <div class="pc-label">🌱 Beginner — aim for</div>
-      <div class="pc-scope">Parts 1–3: .env created, JWT returned on login, middleware protecting at least one route. Can explain what 401 means.</div>
+      <div class="pc-scope">Parts 1–3: JWT_SECRET in .env, login returns a token, gateway protects at least one route. Can explain 401 vs 403.</div>
     </div>
     <div class="pace-card a">
       <div class="pc-label">⚡ Average — aim for</div>
-      <div class="pc-scope">Full lab (Parts 1–5). All protected routes return 401 without token and 200 with valid token. Can explain why JWT_SECRET must stay in .env.</div>
+      <div class="pc-scope">Full lab (Parts 1–5). Protected routes return 401 without a token, 200 for your own data and 403 for someone else's. Can explain why services must not publish ports.</div>
     </div>
     <div class="pace-card adv">
       <div class="pc-label">🚀 Advanced — aim for</div>
-      <div class="pc-scope">Full lab + challenge extension. Token expiry tested with 1-minute token. Can explain stateless vs stateful authentication trade-offs.</div>
+      <div class="pc-scope">Full lab + the Advanced boxes. Token expiry tested, header-spoofing attempt explained. Can explain why the gateway (not each service) verifies the token, and stateless vs stateful trade-offs.</div>
     </div>
   </div>
 </div>
@@ -216,7 +216,7 @@ strong{color:var(--text);}
 <div style="max-width:1200px;margin:0 auto;padding:1rem 1.5rem 0;">
   <div class="callout blue">
     <span class="callout-icon">📋</span>
-    <div><strong>Before you start:</strong> You should have completed Lab 7.2 (automated deployment). Your CloudEats Docker stack should be running — confirm with <code>docker compose ps</code> and check all services show <code>Up</code>. The <code>users</code> table in MySQL must exist from Lab 3.2 with at least one registered user.</div>
+    <div><strong>Before you start:</strong> You should have completed Lab 7.2. Your CloudEats stack (user, menu and order services plus <code>api-gateway</code>) must be running — confirm with <code>docker compose ps</code>. You need the root <code>.env</code> from Lab 7.1 and at least one registered user. All commands run from <code>~/cloudeats-app</code> unless stated.</div>
   </div>
 </div>
 
@@ -227,19 +227,19 @@ strong{color:var(--text);}
   <aside class="sidebar">
     <div class="sb-title">Lab Progress</div>
     <div class="progress-wrap">
-      <div class="prog-text">Completed: <span id="prog-count">0</span> / 15 steps</div>
+      <div class="prog-text">Completed: <span id="prog-count">0</span> / 17 steps</div>
       <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
     <ul class="sb-nav">
       <li class="sb-section">Part 1</li>
       <li><a href="#p1">The Security Problem</a></li>
       <li class="sb-section">Part 2</li>
-      <li><a href="#p2">Install &amp; .env</a></li>
+      <li><a href="#p2">Create the Secret</a></li>
       <li><a href="#p2b">JWT on Login</a></li>
       <li class="sb-section">Part 3</li>
-      <li><a href="#p3">Middleware</a></li>
+      <li><a href="#p3">Verify at Gateway</a></li>
       <li class="sb-section">Part 4</li>
-      <li><a href="#p4">Protect Routes</a></li>
+      <li><a href="#p4">Close the Back Door</a></li>
       <li class="sb-section">Part 5</li>
       <li><a href="#p5">Test &amp; Verify</a></li>
       <li class="sb-section">Links</li>
@@ -250,7 +250,7 @@ strong{color:var(--text);}
   <!-- Main content -->
   <main class="lab-content">
 
-    <!-- ══ PART 1 ══ -->
+    <!-- ══ Part 1 ══ -->
     <section id="p1">
       <div class="part-head ph-red">
         <span class="part-pill pp-red">Part 1</span>
@@ -259,7 +259,7 @@ strong{color:var(--text);}
       </div>
 
       <div class="ctrl-bar">
-        <span><strong style="color:var(--text)">15 steps</strong> across 5 parts</span>
+        <span><strong style="color:var(--text)">17 steps</strong> across 5 parts</span>
         <div class="ctrl-btns">
           <button class="ctrl-btn" onclick="expandAll()">↓ Expand All</button>
           <button class="ctrl-btn" onclick="collapseAll()">↑ Collapse All</button>
@@ -269,66 +269,66 @@ strong{color:var(--text);}
       <div class="step open" id="step-p1-1">
         <div class="step-header" onclick="toggleStep('step-p1-1')">
           <div class="step-num">1</div>
-          <div class="step-title">Understand what is currently unprotected</div>
+          <div class="step-title">See what is currently unprotected</div>
         </div>
         <div class="step-body">
-          <p>Right now, <strong>anyone on the network can call any CloudEats API endpoint without proving who they are</strong>. There is no login check. Try this in your terminal:</p>
-
+          <p>Right now <strong>anyone who can reach port 8000 can read any user's data</strong>. The gateway from Lab 5.2 forwards everything, and the services trust whatever arrives. Try it (you need at least one user and one order from earlier labs):</p>
           <div class="level-block beginner">
             <div class="level-block-label">🌱 Beginner — what is <code>curl</code>?</div>
-            <code>curl</code> is a command-line tool that sends HTTP requests. We use it to test APIs without a browser. It comes pre-installed on Linux (your VM).
+            <code>curl</code> is a command-line tool that sends HTTP requests. We use it to test APIs without a browser. It is pre-installed on your Linux VM.
           </div>
-
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl http://localhost:8000/api/orders/1</pre>
+            <pre>curl http://localhost:8000/api/users/1
+curl http://localhost:8000/api/orders/user/1</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ You will see — any order data returned with no login</div>
-            <div class="eo-body">{"id":1,"userId":1,"items":[...],"total":12.50}   ← returned without any login!</div>
+            <div class="eo-label">✅ You will see — private data returned with no login</div>
+            <div class="eo-body">{&quot;id&quot;:1,&quot;email&quot;:&quot;...&quot;,&quot;full_name&quot;:&quot;...&quot;,&quot;phone&quot;:null,&quot;created_at&quot;:&quot;...&quot;}
+[{&quot;_id&quot;:&quot;...&quot;,&quot;userId&quot;:1,&quot;items&quot;:[...],&quot;total&quot;:17,...}]</div>
           </div>
-
-          <p style="margin-top:.65rem;">This is the problem we are fixing today. By the end of this lab, that same request will return:</p>
+          <p>By the end of this lab the same requests will return:</p>
           <div class="expected-output" style="border-color:rgba(255,94,122,.3);">
             <div class="eo-label" style="color:var(--red);">🔒 After this lab — protected</div>
-            <div class="eo-body" style="color:#f0a0b0;">{"error":"No token provided"}   ← HTTP 401</div>
+            <div class="eo-body" style="color:#f0a0b0;">{"error":"No token provided. Please log in."}   ← HTTP 401</div>
           </div>
-
-          <div class="why-box">
-            <strong>Why does this matter?</strong> Right now any script, bot, or malicious user can place orders as any user ID, read anyone's order history, and access every API endpoint. This is a critical security hole in any real application.
-          </div>
+          <div class="why-box"><strong>Where does the fix go?</strong> Since Week 5 your app is split into services. Login lives in the <strong>user-service</strong> (it issues the token). Checking the token belongs at the <strong>gateway</strong> (one place, every request). The order-service never needs to know how JWT works — it just trusts the gateway. This is the trust-boundary pattern from Lab 5.2 Part 4.</div>
         </div>
       </div>
 
     </section>
 
-    <!-- ══ PART 2 ══ -->
+    <!-- ══ Part 2 ══ -->
     <section id="p2">
       <div class="part-head ph-blue">
         <span class="part-pill pp-blue">Part 2</span>
-        <span class="part-title">Install Packages &amp; Create .env</span>
+        <span class="part-title">Create and Distribute the Secret</span>
         <span class="part-time">⏱ 12 min</span>
       </div>
 
       <div class="step open" id="step-p2-1">
         <div class="step-header" onclick="toggleStep('step-p2-1')">
           <div class="step-num">2</div>
-          <div class="step-title">Navigate to user-service and check your location</div>
+          <div class="step-title">Check that your .env exists and is gitignored</div>
         </div>
         <div class="step-body">
-          <div class="level-block beginner">
-            <div class="level-block-label">🌱 Beginner — always confirm where you are</div>
-            Before running any command, check you are in the right folder. The wrong folder is the most common cause of "file not found" errors.
-          </div>
+          <p>The JWT secret signs every token. Anyone who learns it can forge a token for any user, so it must never be in your code or in Git. In Lab 7.1 you created a <code>.env</code> file in the project root and gitignored it. We reuse it.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>pwd
-cd ~/cloudeats-app/services/user-service
-pwd</pre>
+            <pre>cd ~/cloudeats-app
+cat .env
+git check-ignore -v .env</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected output</div>
-            <div class="eo-body">/home/student/cloudeats-app/services/user-service</div>
+            <div class="eo-label">✅ Expected — your MySQL variables, and .env is ignored</div>
+            <div class="eo-body">MYSQL_ROOT_PASSWORD=...
+MYSQL_DATABASE=...
+...
+.gitignore:3:.env	.env</div>
+          </div>
+          <div class="trouble">
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: <code>git check-ignore</code> prints nothing</div>
+            <div class="trouble-body">Then <code>.env</code> is <strong>not</strong> ignored. Run <code>echo ".env" &gt;&gt; .gitignore</code> and check again before you add any secret. If <code>.env</code> does not exist, go back to Lab 7.1 Part 4.</div>
           </div>
         </div>
       </div>
@@ -336,22 +336,23 @@ pwd</pre>
       <div class="step open" id="step-p2-2">
         <div class="step-header" onclick="toggleStep('step-p2-2')">
           <div class="step-num">3</div>
-          <div class="step-title">Install jsonwebtoken and dotenv</div>
+          <div class="step-title">Generate a random JWT secret</div>
         </div>
         <div class="step-body">
-          <p><code>jsonwebtoken</code> creates and verifies JWT tokens. <code>dotenv</code> loads variables from a <code>.env</code> file into <code>process.env</code> so your code can use them without hardcoding values.</p>
+          <p>Generate a random 256-bit secret and append it to <code>.env</code>. Do not type your own phrase — predictable secrets can be guessed.</p>
           <div class="code-block">
-            <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>npm install jsonwebtoken dotenv</pre>
+            <div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>printf &#x27;\nJWT_SECRET=%s\nJWT_EXPIRES_IN=24h\n&#x27; &quot;$(openssl rand -hex 32)&quot; &gt;&gt; .env
+grep JWT .env</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected output</div>
-            <div class="eo-body">added 2 packages, and audited ... packages in Xs
-found 0 vulnerabilities</div>
+            <div class="eo-label">✅ Expected — 64 random hex characters (yours will differ)</div>
+            <div class="eo-body">JWT_SECRET=9f2c4a...e81b
+JWT_EXPIRES_IN=24h</div>
           </div>
-          <div class="trouble">
-            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: "npm: command not found"</div>
-            <div class="trouble-body">You are not inside the user-service folder. Run <code>cd ~/cloudeats-app/services/user-service</code> and try again. The <code>package.json</code> file must be in the current directory.</div>
+          <div class="level-block beginner">
+            <div class="level-block-label">🌱 Beginner — what is a secret key for?</div>
+            Think of it as the stamp a school uses on certificates. Anyone can read the certificate, but only the school has the stamp, so nobody can fake one. If the stamp leaks, every certificate is suspect.
           </div>
         </div>
       </div>
@@ -359,428 +360,516 @@ found 0 vulnerabilities</div>
       <div class="step open" id="step-p2-3">
         <div class="step-header" onclick="toggleStep('step-p2-3')">
           <div class="step-num">4</div>
-          <div class="step-title">Create the .env file with your secrets</div>
+          <div class="step-title">Pass JWT_SECRET to the two services</div>
         </div>
         <div class="step-body">
-          <p>A <code>.env</code> file (pronounced "dot env") stores configuration values and secrets. It is <strong>never committed to Git</strong>. The file lives on the server only.</p>
-          <div class="level-block beginner">
-            <div class="level-block-label">🌱 Beginner — what is a .env file?</div>
-            Think of it as a private notepad that your application reads at startup. You put secrets in here (like passwords and API keys) instead of writing them directly in your code.
+          <p>Compose reads <code>.env</code> and passes values to containers. Two services need the secret: <strong>user-service</strong> (signs tokens) and <strong>api-gateway</strong> (verifies them). Add the highlighted lines to the <code>environment:</code> block of each. Keep everything else as it is.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">docker-compose.yml — add to user-service → environment:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}</pre>
           </div>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">docker-compose.yml — add to api-gateway → environment:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}</pre>
+          </div>
+          <p>Check the file is still valid:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>nano .env</pre>
-          </div>
-          <p>Copy the entire block below into the file, then press <strong>Ctrl+O</strong> (save), <strong>Enter</strong>, <strong>Ctrl+X</strong> (exit):</p>
-          <div class="code-block">
-            <div class="code-header"><span class="file-chip">.env</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre># CloudEats User Service — secrets
-# DO NOT COMMIT THIS FILE TO GIT
-
-PORT=3001
-NODE_ENV=development
-
-DB_HOST=mysql
-DB_USER=cloudeats_user
-DB_PASSWORD=cloudeats_pass
-DB_NAME=cloudeats
-
-JWT_SECRET=cloudeats-super-secret-key-change-in-production
-JWT_EXPIRES_IN=24h</pre>
-          </div>
-          <div class="callout amber">
-            <span class="callout-icon">⚠️</span>
-            <div><strong>Important:</strong> In a real project, <code>JWT_SECRET</code> should be a long random string (32+ characters). Never use a predictable phrase. For this lab a simple value is fine for learning, but remember to change it before any public deployment.</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step open" id="step-p2-4">
-        <div class="step-header" onclick="toggleStep('step-p2-4')">
-          <div class="step-num">5</div>
-          <div class="step-title">Add .env to .gitignore</div>
-        </div>
-        <div class="step-body">
-          <p>If <code>.env</code> is committed to GitHub, anyone who reads your repository can steal your <code>JWT_SECRET</code> and forge tokens for any user. Prevent this by listing <code>.env</code> in <code>.gitignore</code>:</p>
-          <div class="code-block">
-            <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>echo ".env" >> .gitignore
-cat .gitignore</pre>
+            <pre>docker compose config --quiet &amp;&amp; echo &quot;compose file OK&quot;</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ .gitignore should contain .env</div>
-            <div class="eo-body">node_modules/
-.env</div>
+            <div class="eo-label">✅ Expected</div>
+            <div class="eo-body">compose file OK</div>
+          </div>
+          <div class="level-block average">
+            <div class="level-block-label">⚡ Average — what does <code>${JWT_SECRET:?message}</code> do?</div>
+            Unlike <code>:-default</code> (Lab 7.1), the <code>:?</code> form <strong>stops Compose with an error</strong> if the variable is missing. For a secret we want that: a silent default would mean everyone uses the same known key.
+          </div>
+          <div class="trouble">
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: "Set JWT_SECRET in .env"</div>
+            <div class="trouble-body">Compose cannot see the variable. Make sure you ran step 3 from <code>~/cloudeats-app</code> (the folder that contains <code>docker-compose.yml</code>), and that the line starts with <code>JWT_SECRET=</code> with no spaces around <code>=</code>.</div>
           </div>
         </div>
       </div>
 
     </section>
 
-    <!-- ══ PART 2B — JWT on Login ══ -->
+    <!-- ══ Part 2B ══ -->
     <section id="p2b">
       <div class="part-head ph-blue">
         <span class="part-pill pp-blue">Part 2B</span>
-        <span class="part-title">Make Login Return a JWT Token</span>
+        <span class="part-title">Issue the Token (user-service)</span>
         <span class="part-time">⏱ 15 min</span>
       </div>
 
       <div class="step open" id="step-p2b-1">
         <div class="step-header" onclick="toggleStep('step-p2b-1')">
-          <div class="step-num">6</div>
-          <div class="step-title">Add JWT imports to server.js</div>
+          <div class="step-num">5</div>
+          <div class="step-title">Install jsonwebtoken in the user-service</div>
         </div>
         <div class="step-body">
-          <p>Open <code>server.js</code> in the user-service. Find the existing <code>require</code> statements at the very top of the file and add the three new lines shown below:</p>
+          <p>Only the user-service needs this package, because only it creates tokens. (The gateway gets its own copy in Part 3.)</p>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — top of file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>const express = require('express');
-const mysql   = require('mysql2');
-const bcrypt  = require('bcrypt');
-const cors    = require('cors');
-
-// ── ADD THESE THREE LINES ──
-const jwt = require('jsonwebtoken');
-require('dotenv').config();  // must be before any process.env use
-// ──────────────────────────
-
-const app  = express();
-const PORT = process.env.PORT || 3001;</pre>
+            <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>cd ~/cloudeats-app/services/user-service
+npm install jsonwebtoken</pre>
           </div>
-          <div class="level-block beginner">
-            <div class="level-block-label">🌱 Beginner — where exactly does this go?</div>
-            Open <code>server.js</code> with <code>nano server.js</code>. The very first lines of the file start with <code>const express = require(...);</code>. Add the new lines after the last existing <code>require()</code> call but before <code>const app = express();</code>.
+          <div class="expected-output">
+            <div class="eo-label">✅ Expected</div>
+            <div class="eo-body">added N packages, and audited ... packages in Xs
+found 0 vulnerabilities</div>
           </div>
-          <div class="callout red">
-            <span class="callout-icon">⚠️</span>
-            <div><strong><code>require('dotenv').config()</code> must come before any <code>process.env</code> access.</strong> If you load it later, variables will be undefined when the database connection is created.</div>
+          <div class="callout green">
+            <span class="callout-icon">💡</span>
+            <div>No <code>dotenv</code> needed. Docker Compose already injects the values from <code>.env</code> into <code>process.env</code> inside the container.</div>
+          </div>
+          <div class="trouble">
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: "npm: command not found" or no package.json</div>
+            <div class="trouble-body">You are in the wrong folder. Run <code>pwd</code>; it must end in <code>services/user-service</code>. Your <code>Dockerfile</code> runs <code>npm install</code> during the build, so <code>package.json</code> must list <code>jsonwebtoken</code> for the container to have it.</div>
           </div>
         </div>
       </div>
 
       <div class="step open" id="step-p2b-2">
         <div class="step-header" onclick="toggleStep('step-p2b-2')">
-          <div class="step-num">7</div>
-          <div class="step-title">Update database connection to use .env variables</div>
+          <div class="step-num">6</div>
+          <div class="step-title">Make login return a signed JWT</div>
         </div>
         <div class="step-body">
-          <p>Find your existing <code>mysql.createConnection</code> block and replace the hardcoded values with <code>process.env</code> references:</p>
+          <p>Open <code>services/user-service/src/server.js</code>. There are two edits.</p>
+          <p><strong>Edit A</strong> — at the top, below the existing <code>require</code> lines, import the library and refuse to start without a secret:</p>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — database connection</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>const db = mysql.createConnection({
-  host:     process.env.DB_HOST,
-  user:     process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME
-});</pre>
-          </div>
-          <div class="why-box">
-            <strong>Why?</strong> Hardcoded database passwords in source code are one of the most common causes of data breaches. If the code is on GitHub (even a private repo), the credentials are exposed. Environment variables keep secrets out of version control.
-          </div>
-        </div>
-      </div>
+            <div class="code-header"><span class="file-chip">src/server.js — top of file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>const express = require(&#x27;express&#x27;);
+const mysql   = require(&#x27;mysql2/promise&#x27;);
+const bcrypt  = require(&#x27;bcrypt&#x27;);
+const cors    = require(&#x27;cors&#x27;);
+const jwt     = require(&#x27;jsonwebtoken&#x27;);        // ← NEW
 
-      <div class="step open" id="step-p2b-3">
-        <div class="step-header" onclick="toggleStep('step-p2b-3')">
-          <div class="step-num">8</div>
-          <div class="step-title">Update the login endpoint to sign and return a JWT</div>
-        </div>
-        <div class="step-body">
-          <p>Find your existing <code>POST /api/auth/login</code> endpoint. Inside the callback, after you verify the bcrypt password, replace the response with this updated block that creates and returns a JWT:</p>
+// ← NEW: fail fast instead of signing tokens with an undefined secret
+if (!process.env.JWT_SECRET) {
+  console.error(&#x27;[user-service] JWT_SECRET is not set — exiting&#x27;);
+  process.exit(1);
+}</pre>
+          </div>
+          <p><strong>Edit B</strong> — in <code>POST /api/auth/login</code>, find the comment <code>// Week 8 will return a JWT here instead</code>. Replace that comment and the <code>res.json({...})</code> below it with:</p>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — login endpoint (password verified block)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>// --- ADD THIS AFTER bcrypt.compare() succeeds ---
+            <div class="code-header"><span class="file-chip">src/server.js — login route, after bcrypt.compare() succeeds</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>    // Payload = who this user is. Never put password data in a token.
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, name: user.full_name },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || &#x27;24h&#x27; }
+    );
 
-// Create JWT token — payload contains user identity
-const token = jwt.sign(
-  {
-    userId: user.id,
-    email:  user.email,
-    name:   user.name
-  },
-  process.env.JWT_SECRET,            // secret key from .env
-  { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
-);
-
-// Respond with token — do NOT include the password!
-return res.json({
-  message: 'Login successful',
-  token:   token,
-  user: {
-    id:    user.id,
-    email: user.email,
-    name:  user.name
-  }
-});</pre>
+    res.json({
+      message:  &#x27;Login successful&#x27;,
+      token,                       // ← NEW
+      userId:   user.id,
+      fullName: user.full_name,
+      email:    user.email
+    });</pre>
           </div>
-
           <div class="level-block beginner">
             <div class="level-block-label">🌱 Beginner — what is jwt.sign() doing?</div>
-            <p><code>jwt.sign(payload, secret, options)</code> creates a token:</p>
-            <ul>
-              <li><strong>payload</strong> = the data to put inside the token (userId, email)</li>
-              <li><strong>secret</strong> = the private key used to create the signature</li>
-              <li><strong>options</strong> = settings, like when it expires</li>
-            </ul>
-            The token is a long string starting with <code>eyJ</code>. The client stores this and sends it with every future request.
+            <code>jwt.sign(payload, secret, options)</code> builds the token: the <strong>payload</strong> is the data inside (who the user is), the <strong>secret</strong> creates the signature, and <strong>options</strong> set when it expires. The result is a long string starting with <code>eyJ</code>. The client sends it back with every later request.
           </div>
-
+          <div class="level-block advanced">
+            <div class="level-block-label">🚀 Advanced — the payload is readable</div>
+            A JWT is signed, <strong>not encrypted</strong>. Anyone holding the token can decode the payload (try jwt.io in step 17). That is why we store only an id, email and name, and never a password or hash.
+          </div>
           <div class="trouble">
-            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Where exactly do I paste this?</div>
-            <div class="trouble-body">Look for the line <code>const isValidPassword = await bcrypt.compare(...);</code>. Just below the <code>if (!isValidPassword)</code> return block (that sends 401 for wrong password), paste this new block. It runs only when the password is correct.</div>
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Container exits right after start</div>
+            <div class="trouble-body">Run <code>docker compose logs user-service</code>. "JWT_SECRET is not set" means step 4 was missed or the service was not recreated. "Cannot find module 'jsonwebtoken'" means step 5 was skipped; fix <code>package.json</code> and rebuild with <code>--no-cache</code>.</div>
           </div>
         </div>
       </div>
 
     </section>
 
-    <!-- ══ PART 3 ══ -->
+    <!-- ══ Part 3 ══ -->
     <section id="p3">
       <div class="part-head ph-green">
         <span class="part-pill pp-green">Part 3</span>
-        <span class="part-title">Build the authenticateToken Middleware</span>
-        <span class="part-time">⏱ 10 min</span>
+        <span class="part-title">Verify Tokens at the Gateway</span>
+        <span class="part-time">⏱ 15 min</span>
       </div>
 
       <div class="step open" id="step-p3-1">
         <div class="step-header" onclick="toggleStep('step-p3-1')">
-          <div class="step-num">9</div>
-          <div class="step-title">Write the middleware function</div>
+          <div class="step-num">7</div>
+          <div class="step-title">Install jsonwebtoken in the gateway</div>
         </div>
         <div class="step-body">
-          <p>A <strong>middleware</strong> (a function that runs before a route handler) checks the token on every protected request. Add this function in <code>server.js</code> <strong>before any route definitions</strong> but after your imports and database setup:</p>
+          <p>The gateway is where tokens get checked, so it needs the library too.</p>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — add before route definitions</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>// ── JWT AUTHENTICATION MIDDLEWARE ──
-function authenticateToken(req, res, next) {
-  // Get the Authorization header: "Bearer eyJ..."
-  const authHeader = req.headers['authorization'];
-  const token      = authHeader && authHeader.split(' ')[1];
+            <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>cd ~/cloudeats-app/services/api-gateway
+npm install jsonwebtoken</pre>
+          </div>
+          <p>Then add the import and the same fail-fast check at the top of <code>src/server.js</code>:</p>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">src/server.js — api-gateway, top of file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>const jwt = require(&#x27;jsonwebtoken&#x27;);           // ← NEW
 
-  // No token at all → 401 Unauthorized
-  if (!token) {
-    return res.status(401).json({ error: 'No token provided. Please log in.' });
-  }
-
-  // Verify the token using our secret
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      // Token is invalid OR has expired
-      return res.status(401).json({ error: 'Invalid or expired token. Please log in again.' });
-    }
-    // Token is valid — attach decoded user info to the request
-    req.user = decoded;  // { userId, email, name, iat, exp }
-    next();              // pass control to the actual route handler
-  });
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error(&#x27;[api-gateway] JWT_SECRET is not set — exiting&#x27;);
+  process.exit(1);
 }</pre>
           </div>
+        </div>
+      </div>
 
+      <div class="step open" id="step-p3-2">
+        <div class="step-header" onclick="toggleStep('step-p3-2')">
+          <div class="step-num">8</div>
+          <div class="step-title">Write authenticateToken and requireSelf</div>
+        </div>
+        <div class="step-body">
+          <p>Add these two functions to the <strong>gateway</strong> <code>server.js</code>, above the route table. <code>authenticateToken</code> proves <em>who</em> you are. <code>requireSelf</code> checks you are only asking for <em>your own</em> data.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">api-gateway/src/server.js — add before the routes</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>// ── 1. Who are you? Verify the JWT ──
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers[&#x27;authorization&#x27;];
+  const token      = authHeader &amp;&amp; authHeader.split(&#x27; &#x27;)[1];
+
+  if (!token) {
+    return res.status(401).json({ error: &#x27;No token provided. Please log in.&#x27; });
+  }
+
+  jwt.verify(token, JWT_SECRET, { algorithms: [&#x27;HS256&#x27;] }, (err, decoded) =&gt; {
+    if (err) {
+      return res.status(401).json({ error: &#x27;Invalid or expired token. Please log in again.&#x27; });
+    }
+    req.user = decoded;   // { userId, email, name, iat, exp }
+
+    // Tell the services who is calling. This OVERWRITES any x-user-id the
+    // client tried to send, so it cannot be forged.
+    req.headers[&#x27;x-user-id&#x27;]    = String(decoded.userId);
+    req.headers[&#x27;x-user-email&#x27;] = String(decoded.email);
+    next();
+  });
+}
+
+// ── 2. Is this YOUR data? Compare token user with the :userId in the URL ──
+function requireSelf(req, res, next) {
+  if (String(req.user.userId) !== req.params.userId) {
+    return res.status(403).json({
+      error: &#x27;Access denied. You can only access your own data.&#x27;
+    });
+  }
+  next();
+}</pre>
+          </div>
           <div class="level-block beginner">
-            <div class="level-block-label">🌱 Beginner — what does "middleware" mean?</div>
-            Middleware is like a security guard standing at the door of each protected room. Before you can enter (reach the route handler), you must show your ID (the JWT). If you have no ID or it's fake, the guard turns you away. If it's valid, the guard waves you through.
+            <div class="level-block-label">🌱 Beginner — 401 or 403?</div>
+            <strong>401</strong> = "I don't know who you are" (no token or a bad one). <strong>403</strong> = "I know who you are, but you may not do this." Different problem, different fix.
           </div>
-
           <div class="level-block average">
-            <div class="level-block-label">⚡ Average — the next() function</div>
-            <code>next()</code> is what passes control to the next function in Express's chain. Calling <code>next()</code> at the end of middleware lets the request continue. If you call <code>res.json()</code> instead, the chain stops — the route handler never runs. This is how we block unauthorised requests.
+            <div class="level-block-label">⚡ Average — what is <code>next()</code>?</div>
+            <code>next()</code> passes the request to the next function in the chain (the proxy). If a middleware answers with <code>res.status(...).json(...)</code> instead, the chain stops and the service never sees the request.
           </div>
-
           <div class="level-block advanced">
-            <div class="level-block-label">🚀 Advanced — why split(' ')[1]?</div>
-            The Authorization header value looks like <code>Bearer eyJ...</code>. We split on the space to get just the token string (index 1). The word "Bearer" is a token type from the OAuth 2.0 standard (RFC 6750) — it signals this is a bearer token, meaning whoever holds it is allowed in.
+            <div class="level-block-label">🚀 Advanced — why <code>algorithms: ['HS256']</code>?</div>
+            Without it, the library accepts whatever algorithm the token claims. Pinning the algorithm closes a class of "algorithm confusion" attacks. Always pin it.
+          </div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-p3-3">
+        <div class="step-header" onclick="toggleStep('step-p3-3')">
+          <div class="step-num">9</div>
+          <div class="step-title">Protect the routes in the gateway</div>
+        </div>
+        <div class="step-body">
+          <p>Replace the route table from Lab 5.2 with this one. Order matters: Express uses the first match, so the specific <code>/api/orders/user/:userId</code> rule comes before the general <code>/api/orders</code> rule.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">api-gateway/src/server.js — route table</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>// Public
+app.use(&#x27;/api/auth&#x27;, proxy(SERVICES.user));    // register + login
+app.use(&#x27;/api/menu&#x27;, proxy(SERVICES.menu));    // anyone may browse
+
+// Protected: valid token AND must be your own id
+app.use(&#x27;/api/users/:userId&#x27;,       authenticateToken, requireSelf, proxy(SERVICES.user));
+app.use(&#x27;/api/cart/:userId&#x27;,        authenticateToken, requireSelf, proxy(SERVICES.order));
+app.use(&#x27;/api/orders/user/:userId&#x27;, authenticateToken, requireSelf, proxy(SERVICES.order));
+
+// Protected: valid token (the order-service reads the user from x-user-id)
+app.use(&#x27;/api/orders&#x27;,              authenticateToken, proxy(SERVICES.order));</pre>
+          </div>
+          <div class="level-block beginner">
+            <div class="level-block-label">🌱 Beginner — leave public routes alone</div>
+            Do <strong>not</strong> protect <code>/api/menu</code> (anyone may browse) or <code>/api/auth</code> (users must be able to log in to <em>get</em> a token).
+          </div>
+          <div class="callout amber">
+            <span class="callout-icon">⚠️</span>
+            <div><code>/api/users</code> without an id (for example a "list all users" call) is no longer routed and returns the gateway's 404. Listing users is an admin job, added in Lab 8.2.</div>
           </div>
         </div>
       </div>
 
     </section>
 
-    <!-- ══ PART 4 ══ -->
+    <!-- ══ Part 4 ══ -->
     <section id="p4">
       <div class="part-head ph-purple">
         <span class="part-pill pp-purple">Part 4</span>
-        <span class="part-title">Apply Middleware to Protected Routes</span>
-        <span class="part-time">⏱ 10 min</span>
+        <span class="part-title">Close the Back Door</span>
+        <span class="part-time">⏱ 12 min</span>
       </div>
 
       <div class="step open" id="step-p4-1">
         <div class="step-header" onclick="toggleStep('step-p4-1')">
           <div class="step-num">10</div>
-          <div class="step-title">Protect order and cart routes</div>
+          <div class="step-title">Make the order-service trust the gateway, not the request body</div>
         </div>
         <div class="step-body">
-          <p>Find your existing order and cart route definitions and add <code>authenticateToken</code> as a second argument before the handler function:</p>
+          <p><code>POST /api/orders</code> carries no user id in the URL, and the client must not be allowed to choose one in the body (otherwise user 1 could place orders as user 2). The order-service now takes the identity from the header the gateway set. In <code>services/order-service/src/server.js</code>, in <code>POST /api/orders</code>, replace the first lines:</p>
           <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — protecting routes</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>// ── BEFORE (unprotected) ──
-app.get('/api/orders/:userId',  (req, res) => { /* ... */ });
-app.post('/api/orders',         (req, res) => { /* ... */ });
-app.get('/api/cart/:userId',    (req, res) => { /* ... */ });
+            <div class="code-header"><span class="file-chip">order-service/src/server.js — POST /api/orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>  // BEFORE
+  // const userId = Number(req.body.userId);
+  // if (!userId) {
+  //   return res.status(400).json({ error: &#x27;userId is required&#x27; });
+  // }
 
-// ── AFTER (protected by JWT middleware) ──
-app.get('/api/orders/:userId',  authenticateToken, (req, res) => { /* ... */ });
-app.post('/api/orders',         authenticateToken, (req, res) => { /* ... */ });
-app.get('/api/cart/:userId',    authenticateToken, (req, res) => { /* ... */ });</pre>
+  // AFTER — identity comes from the gateway (verified JWT), never from the body
+  const userId = Number(req.headers[&#x27;x-user-id&#x27;]);
+  if (!userId) {
+    return res.status(400).json({ error: &#x27;Missing x-user-id — call this service through the gateway&#x27; });
+  }</pre>
           </div>
-          <p style="margin-top:.6rem;">Also add an ownership check inside the GET /api/orders/:userId handler so users can only see their own orders:</p>
-          <div class="code-block">
-            <div class="code-header"><span class="file-chip">server.js — ownership check inside handler</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>app.get('/api/orders/:userId', authenticateToken, (req, res) => {
-  const userId = parseInt(req.params.userId);
-
-  // ← ADD THIS: user can only read their own orders
-  if (req.user.userId !== userId) {
-    return res.status(403).json({
-      error: 'Access denied. You can only view your own orders.'
-    });
-  }
-
-  // ... existing code to query and return orders ...
-});</pre>
-          </div>
-
-          <div class="level-block beginner">
-            <div class="level-block-label">🌱 Beginner — leave public routes alone</div>
-            Do <strong>NOT</strong> add <code>authenticateToken</code> to routes that should be public: <code>GET /api/menu</code> (anyone should see the menu), <code>POST /api/auth/login</code> (users need to log in to get a token), and <code>POST /api/auth/register</code>. Only protect routes that involve private user data.
-          </div>
+          <div class="why-box"><strong>This is "trust boundary shifting".</strong> The order-service does no JWT work. It trusts <code>x-user-id</code> because only the gateway can reach it. That only holds if nobody can bypass the gateway, which is the next step.</div>
         </div>
       </div>
 
       <div class="step open" id="step-p4-2">
         <div class="step-header" onclick="toggleStep('step-p4-2')">
           <div class="step-num">11</div>
-          <div class="step-title">Rebuild and restart the container</div>
+          <div class="step-title">Close the back door — check no service port is published</div>
         </div>
         <div class="step-body">
-          <p>The code changes need to be baked into the Docker container:</p>
+          <p>If a service publishes a host port, anyone who calls it directly (for example <code>localhost:3003</code>) skips the gateway, skips the token check, and can send a fake <code>x-user-id</code>. The compose file you wrote in Lab 7.1 should publish <strong>only</strong> the gateway. Check it, and remove any <code>ports:</code> from <strong>user-service, menu-service and order-service</strong> if you find them (for example, a leftover from Lab 5.1).</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose ps --format 'table {{.Name}}\t{{.Ports}}'</pre></div><div class="expected-output"><div class="eo-label">✅ Expected — only the gateway shows <code>0.0.0.0:8000-&gt;8000</code>; the others show just <code>3001/tcp</code> etc.</div><div class="eo-body">NAME                      PORTS
+cloudeats-api-gateway     0.0.0.0:8000-&gt;8000/tcp
+cloudeats-user-service    3001/tcp
+...</div></div>
+          <div class="code-block">
+            <div class="code-header"><span class="file-chip">docker-compose.yml — only if you found published ports on these services</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre>    # ports:
+    #   - &quot;3001:3001&quot;      ← remove for user-service  (3002 menu, 3003 order likewise)</pre>
+          </div>
+          <div class="callout blue">
+            <span class="callout-icon">💡</span>
+            <div>The services still talk to each other on the Docker network (<code>http://user-service:3001</code>); only the <em>published host port</em> goes away. From now on, test through <code>localhost:8000</code>. To debug a service directly, use <code>docker compose exec user-service sh</code>.</div>
+          </div>
+          <div class="level-block advanced">
+            <div class="level-block-label">🚀 Advanced — what else is exposed?</div>
+            Check <code>docker compose ps</code> for other published ports (your Lab 7.1 file publishes none for MySQL, MongoDB or Redis). Why is it safe that these databases are reachable only on the Docker network, and what would you lose for your own database tools?
+          </div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-p4-3">
+        <div class="step-header" onclick="toggleStep('step-p4-3')">
+          <div class="step-num">12</div>
+          <div class="step-title">Rebuild and restart the three changed services</div>
+        </div>
+        <div class="step-body">
+          <p>Rebuild only what changed, then check the ports:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
-docker compose build user-service
-docker compose up -d user-service</pre>
+            <pre>docker compose up -d --build user-service order-service api-gateway
+docker compose ps</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected — service restarts cleanly</div>
-            <div class="eo-body">[+] Building ... (no errors)
-[+] Running 1/1
- ✔ Container cloudeats-user-service  Started</div>
+            <div class="eo-label">✅ Expected — only the gateway publishes a port</div>
+            <div class="eo-body">NAME                      STATUS    PORTS
+cloudeats-api-gateway     Up        0.0.0.0:8000-&gt;8000/tcp
+cloudeats-user-service    Up        3001/tcp
+cloudeats-menu-service    Up        3002/tcp
+cloudeats-order-service   Up        3003/tcp
+...</div>
           </div>
           <div class="trouble">
-            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Build errors about cannot find module 'jsonwebtoken'</div>
-            <div class="trouble-body">The npm install was done on the host, but the Docker container needs it too. The Dockerfile's <code>RUN npm install</code> step must run during the build. If you see this error, make sure <code>package.json</code> lists jsonwebtoken and dotenv, then rebuild: <code>docker compose build --no-cache user-service</code>.</div>
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: api-gateway exits immediately</div>
+            <div class="trouble-body"><code>docker compose logs api-gateway</code>. "JWT_SECRET is not set": step 4 was not saved for the gateway block. "Cannot find module 'jsonwebtoken'": step 7 was skipped; run <code>npm install jsonwebtoken</code> in <code>services/api-gateway</code> and rebuild with <code>--no-cache</code>.</div>
           </div>
         </div>
       </div>
 
     </section>
 
-    <!-- ══ PART 5 ══ -->
+    <!-- ══ Part 5 ══ -->
     <section id="p5">
       <div class="part-head ph-red">
         <span class="part-pill pp-red">Part 5</span>
         <span class="part-title">Test and Verify — The Key Checkpoint</span>
-        <span class="part-time">⏱ 13 min</span>
+        <span class="part-time">⏱ 15 min</span>
       </div>
 
       <div class="step open" id="step-p5-1">
         <div class="step-header" onclick="toggleStep('step-p5-1')">
-          <div class="step-num">12</div>
-          <div class="step-title">Test: no token → 401</div>
+          <div class="step-num">13</div>
+          <div class="step-title">Test: no token → 401 (menu stays public)</div>
         </div>
         <div class="step-body">
-          <p>Try a protected route with no token. It must now return 401:</p>
+          <p>Protected routes with no token must return 401. The public menu must still work:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl -i http://localhost:8000/api/orders/1</pre>
+            <pre>curl -i http://localhost:8000/api/users/1
+curl -i http://localhost:8000/api/orders/user/1
+curl -s -o /dev/null -w &quot;menu: %{http_code}\n&quot; http://localhost:8000/api/menu</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected — 401 Unauthorized</div>
+            <div class="eo-label">✅ Expected</div>
             <div class="eo-body">HTTP/1.1 401 Unauthorized
-{"error":"No token provided. Please log in."}</div>
+{&quot;error&quot;:&quot;No token provided. Please log in.&quot;}
+... (same for orders)
+menu: 200</div>
           </div>
           <div class="callout green">
             <span class="callout-icon">🎯</span>
-            <div>If you see 401, your middleware is working. The route is now protected.</div>
+            <div>401 means the gateway middleware is working. The request never reached the service.</div>
           </div>
         </div>
       </div>
 
       <div class="step open" id="step-p5-2">
         <div class="step-header" onclick="toggleStep('step-p5-2')">
-          <div class="step-num">13</div>
-          <div class="step-title">Log in and capture the JWT token</div>
+          <div class="step-num">14</div>
+          <div class="step-title">Log in and capture the token</div>
         </div>
         <div class="step-body">
-          <p>Log in with an existing account to receive a JWT (use an email + password you registered in Lab 3.2):</p>
+          <p>Create a test account (skip if it already exists) and log in. The commands save the token and your user id into shell variables:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl -s -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"your@email.com","password":"yourpassword"}'</pre>
+            <pre>curl -s -X POST http://localhost:8000/api/auth/register \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;full_name&quot;:&quot;JWT Tester&quot;,&quot;email&quot;:&quot;jwt@cloudeats.com&quot;,&quot;password&quot;:&quot;Test1234&quot;}&#x27;
+
+LOGIN=$(curl -s -X POST http://localhost:8000/api/auth/login \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;email&quot;:&quot;jwt@cloudeats.com&quot;,&quot;password&quot;:&quot;Test1234&quot;}&#x27;)
+echo &quot;$LOGIN&quot;
+
+TOKEN=$(echo &quot;$LOGIN&quot; | sed -n &#x27;s/.*&quot;token&quot;:&quot;\([^&quot;]*\)&quot;.*/\1/p&#x27;)
+MYID=$(echo &quot;$LOGIN&quot; | sed -n &#x27;s/.*&quot;userId&quot;:\([0-9]*\).*/\1/p&#x27;)
+echo &quot;id=$MYID  token=${TOKEN:0:20}...&quot;</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected — login returns token</div>
-            <div class="eo-body">{"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoidXNlckBleGFtcGxlLmNvbSJ9.XXX","user":{"id":1,"email":"..."}}</div>
+            <div class="eo-label">✅ Expected</div>
+            <div class="eo-body">{&quot;message&quot;:&quot;Login successful&quot;,&quot;token&quot;:&quot;eyJhbGciOi...&quot;,&quot;userId&quot;:4,&quot;fullName&quot;:&quot;JWT Tester&quot;,&quot;email&quot;:&quot;jwt@cloudeats.com&quot;}
+id=4  token=eyJhbGciOiJIUzI1NiIs...</div>
           </div>
-          <p style="margin-top:.6rem;">Copy the token string (the <code>eyJ...</code> part only). Save it as a shell variable for convenience:</p>
-          <div class="code-block">
-            <div class="code-header"><span class="code-lang">Terminal — save token to variable</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEuLi4XXX"
-# Replace the above with your actual token from the login response</pre>
+          <div class="callout amber">
+            <span class="callout-icon">⚠️</span>
+            <div>Shell variables vanish when you close the terminal. If you open a new one, log in again to refresh <code>TOKEN</code> and <code>MYID</code>.</div>
           </div>
           <div class="trouble">
-            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Login returns "Invalid email or password"</div>
-            <div class="trouble-body">Check that you are using credentials that exist in the MySQL users table. If you are not sure, connect to MySQL and list users: <code>docker exec -it cloudeats-mysql mysql -ucloudeats_user -pcloudeats_pass cloudeats -e "SELECT id, email FROM users;"</code></div>
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Login returns "Invalid credentials"</div>
+            <div class="trouble-body">Wrong email/password. Register first (the first command), or use an account from Lab 3.2. "Email already registered" on the register call is fine; just log in.</div>
+          </div>
+          <div class="trouble">
+            <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: <code>token</code> is missing from the login response</div>
+            <div class="trouble-body">The user-service is still running the old code. Check Edit B in step 6, then <code>docker compose up -d --build user-service</code>.</div>
           </div>
         </div>
       </div>
 
       <div class="step open" id="step-p5-3">
         <div class="step-header" onclick="toggleStep('step-p5-3')">
-          <div class="step-num">14</div>
-          <div class="step-title">Test: valid token → 200</div>
+          <div class="step-num">15</div>
+          <div class="step-title">Test: valid token → 200, other user → 403</div>
         </div>
         <div class="step-body">
-          <p>Now repeat the protected request, this time including the JWT in the Authorization header:</p>
+          <p>Send the token in the <code>Authorization</code> header, with the word <code>Bearer</code> and a space before it:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl -i http://localhost:8000/api/orders/1 \
-  -H "Authorization: Bearer $TOKEN"</pre>
+            <pre># Your own data → 200
+curl -i http://localhost:8000/api/users/$MYID -H &quot;Authorization: Bearer $TOKEN&quot;
+curl -s http://localhost:8000/api/orders/user/$MYID -H &quot;Authorization: Bearer $TOKEN&quot;
+
+# Someone else&#x27;s data → 403
+curl -i http://localhost:8000/api/users/$((MYID+1)) -H &quot;Authorization: Bearer $TOKEN&quot;
+
+# Place an order as yourself (no userId in the body)
+curl -s -X POST http://localhost:8000/api/cart/$MYID/items \
+  -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;Nasi Lemak&quot;,&quot;qty&quot;:2,&quot;price&quot;:8.5}&#x27;
+curl -s -X POST http://localhost:8000/api/orders \
+  -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{}&#x27;</pre>
           </div>
           <div class="expected-output">
-            <div class="eo-label">✅ Expected — 200 OK with data</div>
-            <div class="eo-body">HTTP/1.1 200 OK
-{"id":1,"userId":1,"items":[...],"total":12.50}</div>
+            <div class="eo-label">✅ Expected</div>
+            <div class="eo-body">200  {&quot;id&quot;:4,&quot;email&quot;:&quot;jwt@cloudeats.com&quot;,&quot;full_name&quot;:&quot;JWT Tester&quot;,...}
+[]                                   (no orders yet)
+403  {&quot;error&quot;:&quot;Access denied. You can only access your own data.&quot;}
+{&quot;items&quot;:[{&quot;name&quot;:&quot;Nasi Lemak&quot;,&quot;qty&quot;:2,&quot;price&quot;:8.5}],&quot;total&quot;:17}
+{&quot;message&quot;:&quot;Order placed&quot;,&quot;orderId&quot;:&quot;...&quot;,&quot;total&quot;:17}</div>
           </div>
           <div class="callout amber">
             <span class="callout-icon">⚠️</span>
-            <div><strong>Common mistake:</strong> <code>Authorization: eyJ...</code> (missing <code>Bearer </code> prefix). The format must be exactly: <code>Bearer </code> followed by a space then the token. If you see "invalid token" double-check you included <code>Bearer </code>.</div>
+            <div><strong>Common mistake:</strong> <code>Authorization: eyJ...</code> without <code>Bearer </code>. The header must be <code>Bearer</code>, a space, then the token.</div>
+          </div>
+          <div class="level-block advanced">
+            <div class="level-block-label">🚀 Advanced — try to cheat</div>
+            Add <code>-H "x-user-id: 1"</code> to a request, or send <code>{"userId":1}</code> in the order body. Whose order is created? Why does it not work?
           </div>
         </div>
       </div>
 
       <div class="step open" id="step-p5-4">
         <div class="step-header" onclick="toggleStep('step-p5-4')">
-          <div class="step-num">15</div>
-          <div class="step-title">Decode your token at jwt.io (optional visual check)</div>
+          <div class="step-num">16</div>
+          <div class="step-title">Test: tampered token → 401, direct service port → refused</div>
         </div>
         <div class="step-body">
-          <p>Visit <a href="https://jwt.io" target="_blank" rel="noopener">jwt.io</a> in a browser, paste your token into the debugger, and you will see the three parts decoded. You can confirm your userId, email, and expiry are stored correctly in the payload.</p>
-          <div class="level-block advanced">
-            <div class="level-block-label">🚀 Advanced — test token expiry</div>
-            Temporarily change <code>JWT_EXPIRES_IN=1m</code> in your .env file, rebuild the container, log in again, wait 65 seconds, then try the authenticated request. You should receive 401 "Invalid or expired token". Reset back to 24h when done.
+          <p>Two attacks that must fail: a tampered token, and bypassing the gateway:</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+            <pre># Tampered token (one extra character) → 401
+curl -i http://localhost:8000/api/users/$MYID -H &quot;Authorization: Bearer ${TOKEN}x&quot;
+
+# Skip the gateway → connection refused
+curl -m 3 http://localhost:3003/api/orders/user/$MYID</pre>
+          </div>
+          <div class="expected-output">
+            <div class="eo-label">✅ Expected</div>
+            <div class="eo-body">HTTP/1.1 401 Unauthorized
+{&quot;error&quot;:&quot;Invalid or expired token. Please log in again.&quot;}
+
+curl: (7) Failed to connect to localhost port 3003 ... Connection refused</div>
           </div>
         </div>
       </div>
 
-      <!-- Key checkpoint -->
+      <div class="step open" id="step-p5-5">
+        <div class="step-header" onclick="toggleStep('step-p5-5')">
+          <div class="step-num">17</div>
+          <div class="step-title">Decode your token at jwt.io (optional) and test expiry</div>
+        </div>
+        <div class="step-body">
+          <p>Open <a href="https://jwt.io" target="_blank" rel="noopener">jwt.io</a> and paste your token. You will see the header, the payload (<code>userId</code>, <code>email</code>, <code>name</code>, <code>iat</code>, <code>exp</code>) and the signature. The payload is readable by anyone, which is why it carries no secrets.</p>
+          <div class="level-block advanced">
+            <div class="level-block-label">🚀 Advanced — test token expiry</div>
+            In <code>.env</code> set <code>JWT_EXPIRES_IN=1m</code>, run <code>docker compose up -d user-service</code> (recreates it with the new value), log in again, wait 65 seconds, and repeat step 15. You should get 401 "Invalid or expired token". Set it back to <code>24h</code> afterwards.
+          </div>
+        </div>
+      </div>
+
       <div class="checkpoint">
-        <div class="checkpoint-label">🎯 Lab 8.1 Key Checkpoint — all three must pass</div>
+        <div class="checkpoint-label">🎯 Lab 8.1 Key Checkpoint — all must pass</div>
         <ul>
-          <li>✅ <code>curl http://localhost:8000/api/orders/1</code> (no token) → <span class="badge red">401</span></li>
-          <li>✅ <code>curl</code> with <code>Authorization: Bearer [valid token]</code> → <span class="badge green">200</span></li>
-          <li>✅ <code>curl</code> with <code>Authorization: Bearer [tampered/expired token]</code> → <span class="badge red">401</span></li>
+          <li>✅ <code>curl http://localhost:8000/api/users/1</code> (no token) → <span class="badge red">401</span></li>
+          <li>✅ Your own id with <code>Authorization: Bearer [valid token]</code> → <span class="badge green">200</span></li>
+          <li>✅ Another user's id with a valid token → <span class="badge red">403</span></li>
+          <li>✅ Tampered or expired token → <span class="badge red">401</span></li>
+          <li>✅ <code>curl localhost:3003</code> directly → <span class="badge red">connection refused</span></li>
         </ul>
-        <p style="margin-top:.6rem;font-size:.81rem;">When all three pass, your authentication layer is working correctly. Move on to Lab 8.2 to add role-based access control.</p>
+        <p style="margin-top:.6rem;font-size:.81rem;">When all five pass, your authentication layer works. Lab 8.2 adds roles (customer, owner, admin) on top of it.</p>
       </div>
 
     </section>
@@ -794,11 +883,13 @@ docker compose up -d user-service</pre>
       <table class="summary-table">
         <thead><tr><th>Security practice</th><th>What we did</th><th>Why it matters</th></tr></thead>
         <tbody>
-          <tr><td>Secret management</td><td>Moved DB password and JWT_SECRET to .env</td><td>Secrets are not in Git; can be changed without code changes</td></tr>
-          <tr><td>JWT token issuance</td><td><code>jwt.sign()</code> on successful login</td><td>Client gets a self-contained proof of identity</td></tr>
-          <tr><td>Route protection</td><td><code>authenticateToken</code> middleware on private routes</td><td>Unauthenticated requests are rejected before reaching the handler</td></tr>
-          <tr><td>Ownership check</td><td><code>req.user.userId !== userId</code> guard</td><td>User A cannot read User B's orders even with a valid token</td></tr>
-          <tr><td>Token expiry</td><td><code>expiresIn: '24h'</code></td><td>Stolen tokens stop working automatically after 24 hours</td></tr>
+          <tr><td>Secret management</td><td>Random <code>JWT_SECRET</code> in <code>.env</code>, injected by Compose, service refuses to start without it</td><td>Secrets are not in Git or code; can be rotated without code changes</td></tr>
+          <tr><td>JWT token issuance</td><td><code>jwt.sign()</code> in the user-service on successful login</td><td>Client gets a signed, expiring proof of identity</td></tr>
+          <tr><td>Central verification</td><td><code>authenticateToken</code> in the API gateway</td><td>One place checks every request; services need no JWT code</td></tr>
+          <tr><td>Ownership check</td><td><code>requireSelf</code> compares token user with <code>:userId</code></td><td>User A cannot read User B's data even with a valid token (403)</td></tr>
+          <tr><td>Trusted identity header</td><td>Gateway overwrites <code>x-user-id</code>; order-service uses it, not the body</td><td>Clients cannot place orders as someone else</td></tr>
+          <tr><td>Closed back door</td><td>Service host ports removed</td><td>The only way in is through the gateway</td></tr>
+          <tr><td>Token expiry</td><td><code>expiresIn: '24h'</code></td><td>Stolen tokens stop working automatically</td></tr>
         </tbody>
       </table>
 
@@ -813,7 +904,7 @@ docker compose up -d user-service</pre>
 
 <script>
 let completedSteps = 0;
-const TOTAL = 15;
+const TOTAL = 17;
 
 function toggleStep(id, event) {
   if (event && !event.target.closest('.step-header')) return;
