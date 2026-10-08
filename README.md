@@ -9,7 +9,7 @@
 
 ## 📖 What this course is
 
-This is a Diploma-level introduction to cloud computing. It assumes no prior cloud experience — just a willingness to follow steps, break things, and learn from what happens.
+This is an introduction to cloud computing. It assumes no prior cloud experience — just a willingness to follow steps, break things, and learn from what happens.
 
 By the end of Week 10 you will have:
 

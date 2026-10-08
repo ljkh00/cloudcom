@@ -164,9 +164,9 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
       <span class="header-title">Monitoring, Logging &amp; Optimization</span>
     </div>
     <nav class="week-nav">
-      <a href="week08_Cloud_Security_and_Access_Control.html">← W8</a>
-      <a href="week09_Monitoring_Logging_and_Optimization.html" class="current">W9</a>
-      <a href="week10_Emerging_Trends_and_Course_Wrap.html">W10 →</a>
+      <a href="../week08/index.html">← W8</a>
+      <a href="index.html" class="current">W9</a>
+      <a href="../week10/index.html">W10 →</a>
     </nav>
   </div>
 </header>
@@ -180,7 +180,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
       <div class="meta-chip">⏱ <strong>4 hours</strong>&nbsp;contact</div>
       <div class="meta-chip">🧪 <strong>2 labs</strong>&nbsp;this week</div>
       <div class="meta-chip">⚙️ <strong>Prereq:</strong>&nbsp;Week 8 complete</div>
-      <div class="meta-chip">🛠 <strong>Stack:</strong>&nbsp;Winston · Morgan · prom-client · Redis</div>
+      <div class="meta-chip">🛠 <strong>Stack:</strong>&nbsp;Winston · Morgan · prom-client · docker compose</div>
       <div class="meta-chip">📝 <strong>Assessment:</strong>&nbsp;Presentations begin</div>
     </div>
     <div class="pace-bar">
@@ -244,7 +244,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
 
   <div class="callout blue">
     <span class="callout-icon">☁️</span>
-    <div><strong>Cloud production reality:</strong> You cannot SSH into a running container and look at console output. Containers are ephemeral — they start, stop, and are replaced automatically. All observability comes from logs shipped to a central service and metrics collected by an agent. This is why logging and metrics are a <strong>fundamental cloud skill</strong>, not an optional extra.</div>
+    <div><strong>Cloud production reality:</strong> On a managed platform you usually cannot SSH into a running container to look at its output (you did <code>docker compose exec</code> on your own VM; ECS or Cloud Run give you no such shell by default). Containers are ephemeral — they start, stop, and are replaced automatically. All observability comes from logs shipped to a central service and metrics collected by an agent. This is why logging and metrics are a <strong>fundamental cloud skill</strong>, not an optional extra.</div>
   </div>
 
   <hr class="section-divider">
@@ -265,7 +265,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
         <li>No severity level — is this an error or info?</li>
         <li>No structure — impossible to query or search</li>
         <li>No routing — errors and debug go to the same stream</li>
-        <li>No persistence — lost when the container restarts</li>
+        <li>No history — you can only read what Docker still holds</li>
       </ul>
     </div>
     <div class="compare-col good">
@@ -275,7 +275,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
         <li>Five severity levels with different destinations</li>
         <li>JSON format — queryable and searchable</li>
         <li>Multiple transports (console, file, cloud service)</li>
-        <li>Persists to files; survives container restarts</li>
+        <li>Optional files — kept across redeploys only if you mount a volume</li>
       </ul>
     </div>
   </div>
@@ -300,10 +300,15 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
       <tr><td><span class="ll-chip ll-error" style="font-size:.7rem;">error</span></td><td>Something broke — requires immediate attention</td><td>Database connection lost, JWT_SECRET missing</td><td><span class="badge green">Yes</span></td></tr>
       <tr><td><span class="ll-chip ll-warn" style="font-size:.7rem;">warn</span></td><td>Unexpected but not fatal — may become a problem</td><td>Failed login attempt, duplicate registration</td><td><span class="badge green">Yes</span></td></tr>
       <tr><td><span class="ll-chip ll-info" style="font-size:.7rem;">info</span></td><td>Normal operations worth recording</td><td>User registered, order placed, service started</td><td><span class="badge green">Yes</span></td></tr>
-      <tr><td><span class="ll-chip ll-http" style="font-size:.7rem;">http</span></td><td>Every incoming HTTP request (logged by Morgan)</td><td>GET /api/menu 200 45ms, POST /api/auth/login 401</td><td><span class="badge green">Yes</span></td></tr>
+      <tr><td><span class="ll-chip ll-http" style="font-size:.7rem;">http</span></td><td>Every incoming HTTP request (logged by Morgan)</td><td>GET /api/menu 200 45ms, POST /api/auth/login 401</td><td><span class="badge green">Yes (lab default)</span></td></tr>
       <tr><td><span class="ll-chip ll-debug" style="font-size:.7rem;">debug</span></td><td>Detailed developer info for debugging</td><td>Variable values, function call traces</td><td><span class="badge red">No</span></td></tr>
     </tbody>
   </table>
+
+  <div class="callout blue">
+    <span class="callout-icon">💡</span>
+    <div><strong>Levels are a threshold.</strong> <code>LOG_LEVEL=http</code> shows error, warn, info and http. <code>LOG_LEVEL=info</code> shows only error, warn and info — the per-request lines disappear. <code>debug</code> shows everything. The lab default is <code>http</code> so Morgan's lines are visible.</div>
+  </div>
 
   <div class="why-box">
     <strong>Why silence debug in production?</strong> In development, set <code>LOG_LEVEL=debug</code> to see everything. In production, set <code>LOG_LEVEL=info</code> — debug messages are silenced with no code changes. Just change the environment variable. This pattern keeps logs clean and reduces storage costs.
@@ -409,7 +414,7 @@ module.exports = morganMiddleware;</pre>
 
   <div class="level-block advanced">
     <div class="level-block-label">🚀 Advanced — cloud logging pipeline</div>
-    In a cloud deployment, Winston would write to <strong>stdout</strong> (not a file). The container platform (ECS, Cloud Run, AKS) collects stdout from all containers and forwards it to the cloud logging service — CloudWatch Logs, Google Cloud Logging, or Azure Monitor. The same Winston code works — only the transport destination changes. You never need to SSH into a container to read logs.
+    In a cloud deployment, Winston would write to <strong>stdout</strong> (not a file). The container platform (ECS, Cloud Run, AKS) collects stdout from all containers and forwards it to the cloud logging service — CloudWatch Logs, Google Cloud Logging, or Azure Monitor. The same Winston code works — only the transport destination changes. You never need to SSH into a container to read logs. On your own VM the equivalent safeguard is a <strong>named volume</strong> on the log folder: the Week 7 pipeline recreates containers on every release, and anything written inside a container is lost with it. Lab 9.1 shows both ways.
   </div>
 
 </div><!-- /tab-h1 -->
@@ -489,7 +494,7 @@ module.exports = morganMiddleware;</pre>
     <div class="concept-card hl-blue">
       <div class="card-icon">↕️</div>
       <div class="card-title">Strategy 2 — Vertical Scaling</div>
-      <div class="card-body">Give the existing VM more CPU and RAM. Simple but has a ceiling — you cannot add hardware beyond the largest available instance. In Proxmox: increase VM resource allocation. In cloud: upgrade instance type.</div>
+      <div class="card-body">Give the existing VM more CPU and RAM. Simple but has a ceiling — you cannot add hardware beyond the largest available instance. On your own VM: raise its CPU/RAM in VirtualBox. In cloud: upgrade instance type.</div>
     </div>
     <div class="concept-card hl-purple">
       <div class="card-icon">↔️</div>
@@ -524,6 +529,11 @@ module.exports = morganMiddleware;</pre>
 
   res.json(results);  // first request: ~50ms; all subsequent: ~1ms
 });</pre>
+  </div>
+
+  <div class="callout amber">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Illustration, not a lab step.</strong> The CloudEats menu-service does not use Redis today: to run this you would need <code>npm install redis</code>, a <code>REDIS_URL</code> variable, a <code>depends_on</code> on <code>redis</code>, and a client created in <code>server.js</code>. Lab 9.2 Part 6 uses a simple in-memory cache and lets you measure the effect on the dashboard. Remember that an in-memory cache is per container; Redis is shared by all copies.</div>
   </div>
 
   <div class="level-block average">
@@ -566,14 +576,14 @@ module.exports = morganMiddleware;</pre>
     <span class="sec-time">⏱ 10 min</span>
   </div>
 
-  <p>By the end of Week 9 you have a complete, production-quality application running on Proxmox. Moving it to a real cloud requires a plan — not just a <code>docker compose up</code> on a different server.</p>
+  <p>By the end of Week 9 you have a complete, instrumented application running on your own Ubuntu VM with <code>docker compose</code>. Moving it to a real cloud requires a plan — not just a <code>docker compose up</code> on a different server.</p>
 
   <p>A cloud migration plan must answer five questions:</p>
 
   <div class="card-grid cols2">
     <div class="concept-card">
       <div class="card-title">1. What are we migrating?</div>
-      <div class="card-body">Inventory every service, database, volume, and network component. For CloudEats: user-service, menu-service, order-service, MySQL, MongoDB, Redis, API Gateway.</div>
+      <div class="card-body">Inventory every service, database, volume, and network component. For CloudEats: seven containers — four services (user, menu, order, API gateway) and three data stores (MySQL, MongoDB, Redis).</div>
     </div>
     <div class="concept-card">
       <div class="card-title">2. What replaces each component?</div>
@@ -617,19 +627,19 @@ module.exports = morganMiddleware;</pre>
 
   <div class="callout blue">
     <span class="callout-icon">📋</span>
-    <div><strong>Prerequisite state:</strong> Labs 8.1 and 8.2 complete. JWT authentication and RBAC working. All seven CloudEats services running via <code>docker compose ps</code>.</div>
+    <div><strong>Prerequisite state:</strong> Labs 8.1 and 8.2 complete. JWT authentication and RBAC working. All seven CloudEats containers (4 services + MySQL, MongoDB, Redis) running via <code>docker compose ps</code>, and an admin account from Lab 8.2 (you need it for the metrics).</div>
   </div>
 
   <div class="pace-guide-grid">
     <div class="pace-guide-card pgc-b">
       <div class="pgc-label">🌱 Beginner — target</div>
-      <strong>Lab 9.1:</strong> Winston installed, logger.js created, at least one business event logged (login or registration). Log file readable with <code>cat</code>.<br><br>
-      <strong>Lab 9.2:</strong> prom-client installed, <code>/metrics</code> endpoint returning data. Dashboard page loads.
+      <strong>Lab 9.1:</strong> Winston + Morgan installed, <code>src/config/logger.js</code> created, a failed login visible in <code>docker compose logs user-service</code>.<br><br>
+      <strong>Lab 9.2:</strong> prom-client in the gateway; <code>/api/admin/metrics</code> returns 401 / 403 / 200 as expected and shows request counters.
     </div>
     <div class="pace-guide-card pgc-a">
       <div class="pgc-label">⚡ Average — target</div>
-      <strong>Lab 9.1:</strong> Full lab. Failed login → warn entry in JSON. Morgan piped to Winston. Can explain why the log entry is JSON not plain text.<br><br>
-      <strong>Lab 9.2:</strong> Full lab. Counter and histogram metrics visible. Can explain the difference between a counter and a gauge.
+      <strong>Lab 9.1:</strong> Full lab. Failed login → warn entry in JSON. Morgan piped to Winston. Logs survive <code>--force-recreate</code> (volume). Can explain why a log entry is JSON, not plain text.<br><br>
+      <strong>Lab 9.2:</strong> Full lab incl. the dashboard and the <code>stop menu-service</code> failure test. Can explain counter vs gauge, and why metrics need the admin role.
     </div>
     <div class="pace-guide-card pgc-adv">
       <div class="pgc-label">🚀 Advanced — target</div>
@@ -641,14 +651,14 @@ module.exports = morganMiddleware;</pre>
     <div class="concept-card hl-green">
       <div class="card-icon">📝</div>
       <div class="card-title">Lab 9.1 — Application Logging</div>
-      <div class="card-body" style="margin-bottom:.85rem;">Install Winston + Morgan. Create <code>config/logger.js</code> with multiple transports. Replace all <code>console.log()</code> with structured logger calls. Add business event logging.</div>
-      <strong>Key checkpoint:</strong> Trigger a failed login → <code>level: "warn"</code> JSON entry visible in <code>logs/combined.log</code>.
+      <div class="card-body" style="margin-bottom:.85rem;">Install Winston + Morgan in the user-service. Create <code>src/config/logger.js</code> (console + files). Replace <code>console.log/error</code> with structured calls, log login/registration events, keep the files on a named volume.</div>
+      <strong>Key checkpoint:</strong> Trigger a failed login → <code>level: "warn"</code> JSON entry visible in <code>docker compose logs user-service</code> and in <code>logs/combined.log</code> inside the container.
     </div>
     <div class="concept-card hl-blue">
       <div class="card-icon">📊</div>
       <div class="card-title">Lab 9.2 — Performance Monitoring</div>
-      <div class="card-body" style="margin-bottom:.85rem;">Install prom-client. Create <code>config/metrics.js</code> with counters, gauges, and histograms. Add <code>metricsMiddleware</code>. Expose <code>GET /metrics</code> and <code>GET /metrics/json</code>. Build Chart.js dashboard.</div>
-      <strong>Key checkpoint:</strong> Make 20 requests, visit <code>/metrics</code> — counters must match request count.
+      <div class="card-body" style="margin-bottom:.85rem;">Install prom-client in the <strong>API gateway</strong> (every request passes it). Create <code>src/metrics.js</code>, expose <code>GET /api/admin/metrics</code> and <code>/json</code> behind <code>requireRole('admin')</code>, and build a live dashboard page. Test it by stopping the menu-service.</div>
+      <strong>Key checkpoint:</strong> No token → 401, customer → 403, admin → 200. Make 20 menu requests and the <code>http_requests_total</code> counters must match.
     </div>
   </div>
 
@@ -656,16 +666,17 @@ module.exports = morganMiddleware;</pre>
   <table class="data-table">
     <thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead>
     <tbody>
-      <tr><td>ENOENT: logs directory not found</td><td>The <code>logs/</code> folder doesn't exist when Winston starts</td><td><code>mkdir -p logs</code> inside user-service, then rebuild container</td></tr>
-      <tr><td>Log files empty after events</td><td>logger not imported at top of server.js, or not called at event points</td><td>Check <code>const logger = require('./config/logger')</code> is at top; add <code>logger.info(...)</code> calls at login/register</td></tr>
-      <tr><td><code>/metrics</code> returns empty</td><td>metricsMiddleware not added before route definitions</td><td>Add <code>app.use(metricsMiddleware)</code> early in server.js, before any route</td></tr>
-      <tr><td>Logs not JSON — plain text in file</td><td>Missing <code>winston.format.json()</code> in File transport config</td><td>Add <code>winston.format.uncolorize()</code> and <code>winston.format.json()</code> to the File transport format chain</td></tr>
+      <tr><td>Cannot find module './config/logger'</td><td><code>config/</code> created next to <code>src/</code>; the Dockerfile only copies <code>src/</code></td><td>Move it to <code>services/user-service/src/config/</code> and rebuild</td></tr>
+      <tr><td>Log files empty after events</td><td>logger not imported at top of server.js, or <code>LOG_LEVEL</code> set to <code>info</code> (hides the <code>http</code> lines)</td><td>Check <code>const logger = require('./config/logger')</code> is at top; unset <code>LOG_LEVEL</code> or use <code>http</code>; add <code>logger.info(...)</code> calls at login/register</td></tr>
+      <tr><td><code>/api/admin/metrics</code> returns 404</td><td>The metrics routes sit <em>below</em> the broad <code>/api/admin</code> proxy line, or the gateway was not rebuilt</td><td>Move the two metrics routes above the proxy line; <code>docker compose up -d --build api-gateway</code></td></tr>
+      <tr><td>Log history gone after a deploy</td><td>No volume on <code>/app/logs</code>; CD recreates containers</td><td>Add <code>user_logs:/app/logs</code> to the user-service and the top-level <code>volumes:</code></td></tr>
+      <tr><td>Logs not JSON — plain text in file</td><td>Missing <code>winston.format.json()</code> in the <code>createLogger</code> format chain</td><td>Check the <code>format: winston.format.combine(…)</code> block in <code>logger.js</code></td></tr>
     </tbody>
   </table>
 
   <div class="lab-link-row">
-    <a href="week09_lab1_application_logging.html" class="lab-link primary">📝 Open Lab 9.1 — Application Logging →</a>
-    <a href="week09_lab2_performance_monitoring.html" class="lab-link secondary">📊 Open Lab 9.2 — Performance Monitoring →</a>
+    <a href="lab1_application_logging.html" class="lab-link primary">📝 Open Lab 9.1 — Application Logging →</a>
+    <a href="lab2_performance_monitoring.html" class="lab-link secondary">📊 Open Lab 9.2 — Performance Monitoring →</a>
   </div>
 
 </div><!-- /tab-labs -->
@@ -737,11 +748,11 @@ module.exports = morganMiddleware;</pre>
   <div class="card-grid cols2">
     <div class="concept-card">
       <div class="card-title">← Week 4: Cloud-Native / Redis</div>
-      <div class="card-body">The Redis container you added in Lab 4.2 for the cart is the same container we use for caching in Week 9. Same service, new use case — caching the menu query result.</div>
+      <div class="card-body">The Redis container from Lab 4.2 (cart) is the natural cache for the menu — but the menu-service does not use Redis yet. Lab 9.2 Part 6 measures a simple in-memory cache on your dashboard; wiring Redis in is the stretch goal.</div>
     </div>
     <div class="concept-card">
       <div class="card-title">← Week 8: Security</div>
-      <div class="card-body">Failed auth events (401/403 responses) from Labs 8.1 and 8.2 are now the security events to monitor. A spike in <code>warn</code>-level "Login failed" entries is a brute-force attack in progress.</div>
+      <div class="card-body">Failed auth events from Labs 8.1 and 8.2 are now visible two ways: <code>warn</code> "Login failed" lines in the user-service log (Lab 9.1) and 401/403 counters at the gateway (Lab 9.2). The metrics endpoints are themselves protected by the Week 8 admin role. A spike in failed logins is a brute-force attack in progress.</div>
     </div>
     <div class="concept-card">
       <div class="card-title">← Week 2: Core Services</div>
@@ -749,18 +760,18 @@ module.exports = morganMiddleware;</pre>
     </div>
     <div class="concept-card">
       <div class="card-title">→ Week 10: Cloud Migration</div>
-      <div class="card-body">Winston and prom-client map to cloud services in the migration worksheet: Winston stdout → CloudWatch Logs; prom-client /metrics → CloudWatch Metrics or Azure Monitor. Cost optimisation feeds directly into Lab 10.1.</div>
+      <div class="card-body">Winston stdout → CloudWatch Logs; the gateway's metrics → CloudWatch Metrics (or Prometheus/Grafana). The log <em>volume</em> disappears in the cloud: stdout is collected for you. Cost optimisation feeds directly into Lab 10.1.</div>
     </div>
   </div>
 
   <div class="callout green" style="margin-top:1.25rem;">
     <span class="callout-icon">🎓</span>
-    <div><strong>Where you are in the course:</strong> Week 9 completes the observability layer of CloudEats. The application now has authentication, access control, structured logs, and live metrics. Week 10 wraps up by planning how to move this entire stack to a real cloud provider.</div>
+    <div><strong>Where you are in the course:</strong> Week 9 completes the observability layer of CloudEats. The application now has authentication, access control (Week 8), structured logs that survive redeploys (Week 7 pipeline), and live, admin-protected metrics. Week 10 wraps up by planning how to move this entire stack to a real cloud provider.</div>
   </div>
 
   <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem;">
-    <a href="week08_Cloud_Security_and_Access_Control.html" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;background:rgba(255,183,64,.08);border:1px solid rgba(255,183,64,.25);color:var(--amber);padding:.4rem .9rem;border-radius:7px;text-decoration:none;">← Week 8: Security</a>
-    <a href="week10_Emerging_Trends_and_Course_Wrap.html" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.25);color:var(--green);padding:.4rem .9rem;border-radius:7px;text-decoration:none;">Week 10: Migration →</a>
+    <a href="../week08/index.html" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;background:rgba(255,183,64,.08);border:1px solid rgba(255,183,64,.25);color:var(--amber);padding:.4rem .9rem;border-radius:7px;text-decoration:none;">← Week 8: Security</a>
+    <a href="../week10/index.html" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.25);color:var(--green);padding:.4rem .9rem;border-radius:7px;text-decoration:none;">Week 10: Migration →</a>
   </div>
 
 </div><!-- /tab-summary -->
