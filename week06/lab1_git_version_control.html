@@ -781,9 +781,13 @@ a3f82b1 Initial commit: CloudEats microservices from Lab 5.1</div>
   <span class="cp">created_at</span>  TIMESTAMP DEFAULT CURRENT_TIMESTAMP</pre>
       </div>
       <div class="code-block">
-        <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 2: replace the laksa INSERT at the bottom</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
+        <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 2: replace ONLY the Laksa INSERT you added in step 3.1</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cv">INSERT INTO menu_items (name, category, price, description, badge, rating)
 VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tofu puffs', NULL, 4.5);</span></pre>
+      </div>
+      <div class="trouble" onclick="toggleTrouble(this)">
+        <div class="trouble-hd">&#9888; Do NOT touch the 7-row seed INSERT from Lab 3.1 &mdash; and never mix the two column lists <span class="trouble-arrow">&#9654;</span></div>
+        <div class="trouble-body">The Lab 3.1 seed starts with <code>INSERT IGNORE INTO menu_items (id, name, ...)</code> and every row begins with an id number. The Laksa INSERT above has <strong>no</strong> <code>id</code> column. Rule: <strong>the number of columns in the brackets must equal the number of values in every row, in the same order.</strong> If you copy the Laksa column list onto the old rows (or the old rows onto this list), MySQL puts <code>'Nasi Lemak'</code> into the wrong column, rejects the file, the <code>db</code> container exits, and the menu page later shows <em>Could not load menu</em>. Check with <code>docker compose logs db | tail</code>.</div>
       </div>
 
       <div class="code-block">
