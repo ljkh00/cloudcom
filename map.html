@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Map · CloudEats Academy</title>
+<meta name="description" content="An interactive map of the 10-week CloudEats cloud computing course, showing how each week builds on the others.">
+<meta name="theme-color" content="#07090f">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--bg2:#0d1117;--bg3:#141b27;--surface:#1a2235;--surface2:#1f2c42;--border:#2a3d5a;--accent:#00c8ff;--accent2:#7c6af5;--green:#00e5a0;--amber:#ffb740;--red:#ff5e7a;--purple:#b46ef5;--text:#e8edf5;--muted:#8295b5;--radius:10px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.site-header{background:linear-gradient(135deg,#050d1c,#091628);border-bottom:1px solid var(--border);padding:0 1.25rem}
+.header-inner{max-width:1240px;margin:0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.9rem}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.back{font-size:.72rem;font-weight:600;padding:.22rem .6rem;border:1px solid var(--border);border-radius:5px;color:var(--muted);white-space:nowrap}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+main{max-width:1240px;margin:0 auto;padding:2rem 1.25rem 3rem}
+.eyebrow{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+h1{font-size:clamp(1.45rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:.25rem 0 .45rem}
+.sub{color:var(--muted);font-size:.9rem;max-width:680px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.1rem;margin:1.1rem 0 .75rem;font-size:.73rem;color:var(--muted)}
+.toggle{font:inherit;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.toggle:hover,.toggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.key{display:inline-flex;align-items:center;gap:.4rem}
+.key svg{width:30px;height:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.25rem;align-items:start}
+.stage{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+#map{display:block;width:100%;height:auto}
+.spoke{stroke:var(--border);stroke-width:1.5;fill:none}
+.edge{fill:none;stroke-width:2;opacity:0;transition:opacity .18s;pointer-events:none}
+.edge.soft{stroke-dasharray:6 6}
+body.all .edge{opacity:.5;stroke:var(--muted)}
+.edge.in{opacity:1!important;stroke:var(--amber)!important;stroke-width:2.6}
+.edge.out{opacity:1!important;stroke:var(--green)!important;stroke-width:2.6}
+.node rect{fill:var(--surface);stroke:var(--c);stroke-width:1.5;transition:fill .15s,opacity .15s}
+.node text{fill:var(--text);font-family:'Sora',sans-serif;font-size:14.5px;font-weight:700;text-anchor:middle;pointer-events:none}
+.node .wk{fill:var(--c);font-family:'Fira Code',monospace;font-size:11.5px;font-weight:500;letter-spacing:.06em}
+.node:hover rect,.node.sel rect{fill:var(--surface2);stroke-width:3}
+.node.dim{opacity:.32}
+.node.in rect{stroke:var(--amber);stroke-width:2.5}
+.node.out rect{stroke:var(--green);stroke-width:2.5}
+.node:focus{outline:none}
+.node:focus-visible rect{stroke:#fff;stroke-width:3}
+.hub circle{fill:#0a1a2e;stroke:var(--accent);stroke-width:2.5}
+.hub text{text-anchor:middle;font-family:'Sora',sans-serif;fill:var(--text);font-weight:800;font-size:19px}
+.hub .s{font-size:11.5px;font-weight:400;fill:var(--muted)}
+.panel{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--pc,var(--accent));border-radius:var(--radius);padding:1.15rem;position:sticky;top:1rem}
+.panel .num{font-family:'Fira Code',monospace;font-size:.72rem;color:var(--pc,var(--accent))}
+.panel h2{font-size:1.05rem;font-weight:700;line-height:1.3;margin:.1rem 0 .4rem}
+.panel p{font-size:.8rem;color:var(--muted)}
+.links{display:flex;flex-direction:column;gap:.35rem;margin:.8rem 0}
+.link{font-size:.76rem;font-weight:600;padding:.42rem .65rem;border-radius:5px;border:1px solid rgba(0,229,160,.3);color:var(--green)}
+.link.lec{border-color:rgba(0,200,255,.3);color:var(--accent)}
+.link:hover{background:rgba(255,255,255,.05)}
+.rel h3{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;margin:.8rem 0 .3rem}
+.rel h3.i{color:var(--amber)}.rel h3.o{color:var(--green)}
+.rel button{display:block;width:100%;text-align:left;font:inherit;font-size:.74rem;line-height:1.45;color:var(--muted);background:none;border:0;border-top:1px solid var(--bg3);padding:.35rem 0;cursor:pointer}
+.rel button:hover{color:var(--text)}
+.rel b{color:var(--text);font-weight:600}
+.hide-touch{display:inline}
+@media(pointer:coarse){.hide-touch{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.panel{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+  <a class="logo" id="home"><span class="logo-icon">🍔</span>CloudEats Academy</a>
+  <a class="back" id="back">← Curriculum</a>
+</div></header>
+<main>
+  <p class="eyebrow">Course map</p>
+  <h1>Every week builds CloudEats</h1>
+  <p class="sub">One app, ten weeks, one project folder. Pick a week to see what it needs and what it unlocks.<span class="hide-touch"> Click a week to open its lecture.</span></p>
+  <div class="controls">
+    <button class="toggle" id="all" aria-pressed="false">Show all connections</button>
+    <span class="key"><svg viewBox="0 0 30 8"><line x1="0" y1="4" x2="30" y2="4" stroke="#8295b5" stroke-width="2.5"/></svg>Finish this first</span>
+    <span class="key"><svg viewBox="0 0 30 8"><line x1="0" y1="4" x2="30" y2="4" stroke="#8295b5" stroke-width="2.5" stroke-dasharray="6 5"/></svg>Idea comes back later</span>
+  </div>
+  <div class="layout">
+    <div class="stage"><svg id="map" role="group" aria-label="CloudEats course map: ten weeks around a central CloudEats circle"></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</main>
+<script>
+/* Links are absolute so this page also works when previewed outside the site. */
+const BASE='https://ljkh00.github.io/cloudcom/';
+const C={a:'#00c8ff',b:'#00e5a0',c:'#b46ef5',d:'#ffb740',e:'#ff5e7a',f:'#7c6af5'};
+const W=[
+ {t:'Foundations of Cloud Computing',s:['Cloud','Foundations'],c:C.a,d:'Cloud concepts, service models, and your lab environment.',labs:[['Lab 1.1 — Dev Environment','lab1_dev_environment']]},
+ {t:'Core Cloud Services',s:['Core Cloud','Services'],c:C.a,d:'VMs vs containers, storage, networking and load balancing.',labs:[['Lab 2.1 — Static Menu','lab1_static_menu'],['Lab 2.2 — Docker Networking','lab2_docker_networking']]},
+ {t:'Databases in the Cloud',s:['Databases','in the Cloud'],c:C.b,d:'MySQL, Docker Compose and user registration.',labs:[['Lab 3.1 — Docker Compose + MySQL','lab1_docker_compose_mysql'],['Lab 3.2 — User Registration','lab2_user_registration']]},
+ {t:'Cloud-Native Applications',s:['Cloud-Native','Applications'],c:C.b,d:'12-factor apps, SQL queries, Redis cart and MongoDB orders.',labs:[['Lab 4.1 — Relational Queries','lab1_relational_db_queries'],['Lab 4.2 — NoSQL Orders','lab2_nosql_orders']]},
+ {t:'Microservices Architecture',s:['Microservices','Architecture'],c:C.c,d:'Split the app into services behind an API gateway.',labs:[['Lab 5.1 — Microservices','lab1_microservices'],['Lab 5.2 — API Gateway','lab2_api_gateway']]},
+ {t:'DevOps & Version Control',s:['DevOps &','Version Control'],c:C.d,d:'Git branching, automated tests and your first CI pipeline.',labs:[['Lab 6.1 — Git Version Control','lab1_git_version_control'],['Lab 6.2 — Automated Testing (CI)','lab2_automated_testing']]},
+ {t:'CI/CD & Infrastructure as Code',s:['CI/CD &','Infra as Code'],c:C.d,d:'Define the stack as code and deploy on every push.',labs:[['Lab 7.1 — Infrastructure as Code','lab1_infrastructure_as_code'],['Lab 7.2 — Deployment Automation (CD)','lab2_deployment_automation'],['Lab 7.3 — Terraform Taster','lab3_terraform_taster']]},
+ {t:'Cloud Security & Access Control',s:['Security &','Access Control'],c:C.e,d:'JWT login, role-based access and secrets.',labs:[['Lab 8.1 — JWT Authentication','lab1_jwt_authentication'],['Lab 8.2 — RBAC Access Control','lab2_rbac_access_control']]},
+ {t:'Monitoring, Logging & Optimisation',s:['Monitoring','& Logging'],c:C.f,d:'Structured logs, gateway metrics and a live dashboard.',labs:[['Lab 9.1 — Application Logging','lab1_application_logging'],['Lab 9.2 — Performance Monitoring','lab2_performance_monitoring']]},
+ {t:'Emerging Trends & Course Wrap-up',s:['Trends &','Wrap-up'],c:C.f,d:'Map everything you built to the real cloud.',labs:[['Lab 10.1 — Cloud Migration Plan','lab1_cloud_migration_plan']]}
+];
+/* [from week, to week, hard prerequisite?, why] */
+const E=[
+ [1,2,1,'The VM and Docker setup runs every lab after this'],
+ [2,3,1,'Single containers grow into a Compose stack'],
+ [3,4,1,'Your live MySQL database is what you query'],
+ [3,8,1,'The users table gets login and roles'],
+ [4,5,1,'MySQL, MongoDB and Redis sit behind the services'],
+ [5,6,1,'The Lab 5.1 codebase goes on GitHub'],
+ [5,7,1,'Lab 5.2 gateway is part of the deployed stack'],
+ [5,8,1,'The gateway checks JWTs for every service'],
+ [5,9,1,'Metrics sit at the gateway; health checks prove services are up'],
+ [6,7,1,'The Lab 6.2 CI workflow is extended into deployment'],
+ [7,8,1,'Security is added to your Lab 7.1 stack'],
+ [8,9,1,'Metrics need the admin account and role from Lab 8.2'],
+ [2,10,0,'Docker networks map to a VPC'],
+ [4,10,0,'Your databases map to managed services'],
+ [5,10,0,'Services map to container hosting and API gateways'],
+ [7,10,0,'Your pipeline must deploy to the cloud'],
+ [8,10,0,'.env secrets map to a secrets manager'],
+ [9,10,0,'Winston and prom-client map to cloud monitoring']
+];
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg',panel=document.getElementById('panel');
+const url=i=>`${BASE}week${String(i).padStart(2,'0')}/`;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const esc=s=>s.replace(/&/g,'&amp;');
+const coarse=matchMedia('(pointer:coarse)').matches;
+let selected=null,previewed=null;
+
+function draw(){
+  const phone=innerWidth<640;
+  const G=phone?{w:440,h:860,rx:136,ry:368,nw:152,nh:58,r:58}:{w:1000,h:720,rx:372,ry:286,nw:176,nh:62,r:76};
+  const cx=G.w/2,cy=G.h/2;
+  svg.setAttribute('viewBox',`0 0 ${G.w} ${G.h}`);svg.innerHTML='';
+  const P=W.map((_,i)=>{const a=(-90+36*i)*Math.PI/180;return{x:cx+G.rx*Math.cos(a),y:cy+G.ry*Math.sin(a)}});
+  W.forEach((_,i)=>el('line',{class:'spoke',x1:cx,y1:cy,x2:P[i].x,y2:P[i].y},svg));
+  E.forEach(([f,t,h])=>{const a=P[f-1],b=P[t-1],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,k=(t-f===1)?.72:.42;
+    const qx=cx+(mx-cx)*k,qy=cy+(my-cy)*k;
+    el('path',{class:'edge'+(h?'':' soft'),d:`M${a.x} ${a.y}Q${qx} ${qy} ${b.x} ${b.y}`,'data-f':f,'data-t':t},svg)});
+  const hub=el('g',{class:'hub'},svg);
+  el('circle',{cx,cy,r:G.r},hub);
+  const t1=el('text',{x:cx,y:cy+2},hub);t1.textContent='CloudEats';
+  const t2=el('text',{x:cx,y:cy+20,class:'s'},hub);t2.textContent='10 weeks · 1 app';
+  W.forEach((w,i)=>{const n=i+1,p=P[i];
+    const a=el('a',{class:'node',href:url(n)+'index.html','data-n':n,'aria-label':`Week ${n}: ${w.t}. Open lecture`,style:`--c:${w.c}`},svg);
+    el('rect',{x:p.x-G.nw/2,y:p.y-G.nh/2,width:G.nw,height:G.nh,rx:10},a);
+    const k=el('text',{x:p.x,y:p.y-13,class:'wk'},a);k.textContent='WEEK '+String(n).padStart(2,'0');
+    w.s.forEach((l,j)=>{const x=el('text',{x:p.x,y:p.y+5+j*16},a);x.textContent=l});
+    a.addEventListener('mouseenter',()=>select(n));
+    a.addEventListener('focus',()=>select(n));
+    a.addEventListener('click',e=>{if(coarse&&previewed!==n){e.preventDefault();previewed=n;select(n)}});
+  });
+  if(selected)select(selected);else overview();
+}
+function mark(n){
+  const inn=E.filter(e=>e[1]===n),out=E.filter(e=>e[0]===n);
+  svg.querySelectorAll('.edge').forEach(p=>{const f=+p.dataset.f,t=+p.dataset.t;p.classList.toggle('in',t===n);p.classList.toggle('out',f===n)});
+  svg.querySelectorAll('.node').forEach(a=>{const m=+a.dataset.n,i=inn.some(e=>e[0]===m),o=out.some(e=>e[1]===m);
+    a.classList.toggle('sel',m===n);a.classList.toggle('in',i);a.classList.toggle('out',o);a.classList.toggle('dim',!!n&&m!==n&&!i&&!o)});
+  return{inn,out};
+}
+function rel(list,key){return list.map(e=>{const m=e[key];return `<button data-go="${m}"><b>Week ${m}</b> · ${esc(e[3])}${e[2]?'':' <em>(idea)</em>'}</button>`}).join('')}
+function select(n){
+  selected=n;const w=W[n-1],{inn,out}=mark(n),u=url(n);
+  panel.style.setProperty('--pc',w.c);
+  panel.innerHTML=`<div class="num">WEEK ${String(n).padStart(2,'0')}</div><h2>${esc(w.t)}</h2><p>${esc(w.d)}</p>
+  <div class="links"><a class="link lec" href="${u}index.html">📖 Lecture</a>${w.labs.map(l=>`<a class="link" href="${u}${l[1]}.html">🧪 ${l[0]}</a>`).join('')}</div>
+  <div class="rel">${inn.length?`<h3 class="i">Builds on</h3>${rel(inn,0)}`:'<h3 class="i">Start here</h3><p>No earlier week needed.</p>'}
+  ${out.length?`<h3 class="o">Leads to</h3>${rel(out,1)}`:'<h3 class="o">Finish line</h3><p>Everything you built comes together here.</p>'}</div>`;
+  panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{previewed=+b.dataset.go;select(previewed)});
+}
+function overview(){
+  mark(0);panel.style.removeProperty('--pc');
+  panel.innerHTML=`<div class="num">HOW TO READ THIS</div><h2>Start at the top, go clockwise</h2>
+  <p>Each week adds to the same app, so later labs need your earlier work. Pick a week to see what it builds on and what it leads to.</p>
+  <div class="links"><a class="link lec" href="${url(1)}index.html">📖 Start with Week 1</a></div>`;
+}
+document.getElementById('all').onclick=e=>{const on=document.body.classList.toggle('all');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Hide connections':'Show all connections'};
+document.getElementById('home').href=BASE+'index.html';
+document.getElementById('back').href=BASE+'index.html#curriculum';
+/* map.html#week10 opens with that week selected; map.html#all opens with connections on */
+const h=location.hash.match(/week(\d+)/);if(h&&W[h[1]-1])selected=+h[1];
+if(location.hash==='#all')document.getElementById('all').click();
+draw();
+let last=innerWidth<640;addEventListener('resize',()=>{const p=innerWidth<640;if(p!==last){last=p;draw()}});
+</script>
+</body>
+</html>
