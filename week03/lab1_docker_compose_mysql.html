@@ -233,7 +233,7 @@
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60 min</strong></div>
       <div class="meta-chip">🐳 <strong>Docker Compose</strong> · multi-container</div>
-      <div class="meta-chip">🗄️ <strong>MySQL 8.0</strong> · official Docker image</div>
+      <div class="meta-chip">🗄️ <strong>MySQL 8.4 LTS</strong> · official Docker image</div>
       <div class="meta-chip">📦 <strong>Named Volume</strong> · data persistence</div>
     </div>
     <div class="prereq-bar">
@@ -476,7 +476,7 @@ docker run -d --name db \
   -e MYSQL_USER=cloudeats_user \
   -e MYSQL_PASSWORD=cloudeats_password \
   -v mysql-data:/var/lib/mysql \
-  mysql:8.0
+  mysql:8.4
 
 <span class="cm"># 3. Wait for MySQL to be ready (how long? nobody knows)</span>
 sleep 15
@@ -643,7 +643,7 @@ touch backend/init.sql</pre>
     <span class="ck">restart:</span> <span class="cv">on-failure</span>
 
   <span class="cv">db:</span>
-    <span class="ck">image:</span> <span class="cv">mysql:8.0</span>
+    <span class="ck">image:</span> <span class="cv">mysql:8.4</span>
     <span class="ck">container_name:</span> <span class="cv">cloudeats-db</span>
     <span class="ck">environment:</span>
       <span class="ck">MYSQL_ROOT_PASSWORD:</span> <span class="cv">rootpassword</span>
@@ -700,7 +700,7 @@ touch backend/init.sql</pre>
           <p>Create <code>backend/Dockerfile</code>:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">dockerfile · backend/Dockerfile</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">FROM</span> <span class="cv">node:18-alpine</span>
+            <pre><span class="ck">FROM</span> <span class="cv">node:22-alpine</span>
 
 <span class="ck">WORKDIR</span> <span class="cv">/app</span>
 

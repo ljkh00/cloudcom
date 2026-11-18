@@ -273,7 +273,7 @@
     <p style="color:var(--muted);font-size:0.86rem;margin:0.25rem 0 0">Two databases, two shells, one customer journey — see why each exists.</p>
     <div class="hero-meta">
       <div class="meta-chip">⏱ <strong>60 min</strong></div>
-      <div class="meta-chip">⚡ <strong>Redis 7</strong> · redis-cli shell</div>
+      <div class="meta-chip">⚡ <strong>Redis 8</strong> · redis-cli shell</div>
       <div class="meta-chip">📦 <strong>MongoDB 7</strong> · mongosh shell</div>
       <div class="meta-chip">🖥️ <strong>Shell only</strong> · no code files today</div>
     </div>
@@ -391,7 +391,7 @@
             <pre><span class="cm">  # ── Add these two services ─────────────────────</span>
 
   <span class="cc">redis:</span>
-    <span class="ck">image:</span> <span class="cv">redis:7-alpine</span>
+    <span class="ck">image:</span> <span class="cv">redis:8-alpine</span>
     <span class="ck">container_name:</span> <span class="cv">cloudeats-redis</span>
     <span class="ck">ports:</span>
       - <span class="cv">"6379:6379"</span>
@@ -419,7 +419,7 @@
 
           <div class="what-happened blue">
             <div class="wh-label">🔍 Why is Redis using alpine but MongoDB is not?</div>
-            <code>redis:7-alpine</code> uses the minimal Alpine Linux base image — smaller and faster to download, fine for Redis since it has no complex dependencies. <code>mongo:7</code> uses the full Debian base because MongoDB's tooling expects a fuller environment. You'll see this pattern often: use <code>-alpine</code> where possible to keep images small.
+            <code>redis:8-alpine</code> uses the minimal Alpine Linux base image — smaller and faster to download, fine for Redis since it has no complex dependencies. <code>mongo:7</code> uses the full Debian base because MongoDB's tooling expects a fuller environment. You'll see this pattern often: use <code>-alpine</code> where possible to keep images small.
           </div>
 
           <div class="what-happened blue" style="margin-top:0.5rem">

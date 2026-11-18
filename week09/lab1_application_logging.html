@@ -183,14 +183,14 @@ cloudeats-user-service   Up ...
 <section id="p2"><div class="part-head ph-amber"><span class="part-pill pp-amber">Part 2</span><span class="part-title">Logger Setup</span><span class="part-time">⏱ 15 min</span></div><div class="step open" id="step-p2-1"><div class="step-header" onclick="toggleStep('step-p2-1')"><div class="step-num">3</div><div class="step-title">Install the libraries</div></div><div class="step-body"><p>Two packages: <strong>Winston</strong> (the logger) and <strong>Morgan</strong> (turns each HTTP request into a log line). Install them <em>inside the service folder</em> so they land in that service's <code>package.json</code> — the Dockerfile reads it when building the image.</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>cd ~/cloudeats-app/services/user-service
 npm install winston morgan
 grep -A8 '"dependencies"' package.json</pre></div><div class="expected-output"><div class="eo-label">✅ Expected (versions may differ)</div><div class="eo-body">"dependencies": {
-  "bcrypt": "^5.1.1",
-  "cors": "^2.8.5",
-  "express": "^4.18.2",
-  "jsonwebtoken": "^9.0.0",
-  "morgan": "^1.10.0",
-  "mysql2": "^3.6.0",
-  "winston": "^3.11.0"
-}</div></div><div class="trouble"><div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: npm: command not found</div><div class="trouble-body">Node is only inside the containers in this project. Install it in the VM once: <code>sudo apt install -y nodejs npm</code>. Or run the install through Docker instead: <code>docker run --rm -v "$PWD":/app -w /app node:18-alpine npm install winston morgan</code>.</div></div></div></div>
+  "bcrypt": "^6.0.0",
+  "cors": "^2.8.6",
+  "express": "^4.22.3",
+  "jsonwebtoken": "^9.0.3",
+  "morgan": "^1.12.1",
+  "mysql2": "^3.24.6",
+  "winston": "^3.19.0"
+}</div></div><div class="trouble"><div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: npm: command not found</div><div class="trouble-body">Node is only inside the containers in this project. Install it in the VM once: <code>sudo apt install -y nodejs npm</code>. Or run the install through Docker instead: <code>docker run --rm -v "$PWD":/app -w /app node:22-alpine npm install winston morgan</code>.</div></div></div></div>
 <div class="step open" id="step-p2-2"><div class="step-header" onclick="toggleStep('step-p2-2')"><div class="step-num">4</div><div class="step-title">Create the logger</div></div><div class="step-body"><p>Create a new folder <code>src/config</code> <strong>inside <code>src/</code></strong>. This matters: the Dockerfile only copies <code>src/</code> into the image (<code>COPY src/ ./src/</code>). A <code>config/</code> folder next to <code>src/</code> would exist on your VM but not in the container, and the service would crash on start.</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>mkdir -p ~/cloudeats-app/services/user-service/src/config</pre></div><div class="code-block"><div class="code-header"><span class="file-chip">services/user-service/src/config/logger.js — new file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>const winston = require('winston');
 const path    = require('path');
 
@@ -278,7 +278,7 @@ volumes:
   redis_data:
   user_logs:                               # ← NEW</pre></div><div class="callout amber"><span class="callout-icon">⚠️</span><div>If the <code>sed</code> printed nothing and the file is unchanged, your user-service block differs from Lab 7.1. Make the three edits by hand as shown above. Indentation matters in YAML: use spaces, never tabs.</div></div><div class="trouble"><div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: "compose file OK" does not appear</div><div class="trouble-body"><code>docker compose config</code> prints the exact YAML error. Usual causes: tab characters, or <code>volumes:</code> added twice under the same service.</div></div></div></div>
 <div class="step open" id="step-p3-3"><div class="step-header" onclick="toggleStep('step-p3-3')"><div class="step-num">8</div><div class="step-title">Let the gateway forward the client address</div></div><div class="step-body"><p>The user-service sees every request coming from the <em>gateway</em>, so <code>req.ip</code> would always be the gateway's internal address — useless for spotting an attacker. Tell the proxy to add the real client address in the standard <code>X-Forwarded-For</code> header (the logger already reads it):</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>cd ~/cloudeats-app
-sed -i "s|^    changeOrigin: true,|&amp;\n    xfwd: true,|" services/api-gateway/src/server.js
+grep -q "xfwd" services/api-gateway/src/server.js || sed -i "s|^    changeOrigin: true,|&amp;\n    xfwd: true,|" services/api-gateway/src/server.js
 grep -n "xfwd" services/api-gateway/src/server.js</pre></div><div class="expected-output"><div class="eo-label">✅ Expected</div><div class="eo-body">NN:    xfwd: true,</div></div><div class="why-box"><strong>Why:</strong> Behind a gateway or load balancer, the client address is always carried in a header. In the cloud (AWS load balancer) it is the same <code>X-Forwarded-For</code> idea.</div></div></div>
 <div class="step open" id="step-p3-4"><div class="step-header" onclick="toggleStep('step-p3-4')"><div class="step-num">9</div><div class="step-title">Rebuild and start</div></div><div class="step-body"><p>Rebuild only the two changed services:</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose up -d --build user-service api-gateway
 docker compose ps user-service api-gateway</pre></div><div class="expected-output"><div class="eo-label">✅ Expected</div><div class="eo-body">NAME                     STATUS

@@ -377,7 +377,7 @@ pre{font-family:'Fira Code',monospace;font-size:.79rem;line-height:1.65;padding:
     <div class="code-header"><span class="code-lang">Side-by-side: bash script vs docker-compose.yml</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
     <pre><span class="cm"># ─── Imperative (bash) ───────────────</span>   <span class="cm"># ─── Declarative (Compose) ────────────</span>
 apt-get install mysql                      <span class="ck">db</span>:
-mysql -e "CREATE USER 'app'@'%'..."          <span class="ck">image</span>: <span class="cv">mysql:8.0</span>
+mysql -e "CREATE USER 'app'@'%'..."          <span class="ck">image</span>: <span class="cv">mysql:8.4</span>
 mysql -e "CREATE DATABASE cloudeats"         <span class="ck">environment</span>:
 mysql -e "GRANT ALL ON cloudeats.* TO..."      <span class="ck">MYSQL_DATABASE</span>: <span class="cv">cloudeats</span>
 <span class="cm"># What if user already exists?                MYSQL_USER</span>: <span class="cv">app</span>
@@ -489,7 +489,7 @@ mysql -e "GRANT ALL ON cloudeats.* TO..."      <span class="ck">MYSQL_DATABASE</
     <div class="code-header"><span class="code-lang">Environment variable substitution pattern</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
     <pre><span class="cm"># docker-compose.yml ── reference, never hardcode</span>
 <span class="ck">db</span>:
-  <span class="ck">image</span>: <span class="cv">mysql:8.0</span>
+  <span class="ck">image</span>: <span class="cv">mysql:8.4</span>
   <span class="ck">environment</span>:
     <span class="ck">MYSQL_ROOT_PASSWORD</span>: <span class="cv">${MYSQL_ROOT_PASSWORD:-secret123}</span>
     <span class="cm">#                    └── reads .env  └── fallback if .env missing</span>

@@ -479,7 +479,7 @@ if (!process.env.JWT_SECRET) {
             <div class="level-block-label">🚀 Advanced — the payload is readable</div>
             A JWT is signed, <strong>not encrypted</strong>. Anyone holding the token can decode the payload (try jwt.io in step 17). That is why we store only an id, email and name, and never a password or hash.
           </div>
-          <div class="trouble">
+          <div class="trouble"><div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: every login returns 500, log shows ERR_HTTP_HEADERS_SENT</div><div class="trouble-body">The old <code>res.json({ message: 'Login successful', ... })</code> is still below the new one. Express can send only one response per request, so the second call throws. Delete the old block: the login route must contain exactly one <code>res.json</code> on the success path. Check with <code>grep -c "Login successful" src/server.js</code> — it must print <code>1</code>.</div></div><div class="trouble">
             <div class="trouble-header" onclick="toggleTrouble(this.closest('.trouble'),event)">⚠️ Trouble: Container exits right after start</div>
             <div class="trouble-body">Run <code>docker compose logs user-service</code>. "JWT_SECRET is not set" means step 4 was missed or the service was not recreated. "Cannot find module 'jsonwebtoken'" means step 5 was skipped; fix <code>package.json</code> and rebuild with <code>--no-cache</code>.</div>
           </div>
