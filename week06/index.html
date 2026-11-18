@@ -789,8 +789,8 @@ REDIS_URL=<span class="cv">redis://localhost:6379</span></pre>
     <button class="ci-run-btn" id="ciRunBtn" onclick="runCIPipeline()">&#128640; Push to GitHub &mdash; trigger CI</button>
     <div class="ci-pipeline" id="ciPipeline" style="margin-top:1rem">
       <div class="ci-step pending" id="ci0"><span class="ci-icon">&#9899;</span>Workflow triggered by <code>git push origin main</code></div>
-      <div class="ci-step pending" id="ci1"><span class="ci-icon">&#9899;</span>Checkout code (<code>actions/checkout@v4</code>)</div>
-      <div class="ci-step pending" id="ci2"><span class="ci-icon">&#9899;</span>Setup Node.js 18</div>
+      <div class="ci-step pending" id="ci1"><span class="ci-icon">&#9899;</span>Checkout code (<code>actions/checkout@v5</code>)</div>
+      <div class="ci-step pending" id="ci2"><span class="ci-icon">&#9899;</span>Setup Node.js 22</div>
       <div class="ci-step pending" id="ci3"><span class="ci-icon">&#9899;</span>Install dependencies (<code>npm install</code>)</div>
       <div class="ci-step pending" id="ci4"><span class="ci-icon">&#9899;</span>Run tests (<code>npm test</code>)</div>
       <div class="ci-step pending" id="ci5"><span class="ci-icon">&#9899;</span>Report result &mdash; update commit status on GitHub</div>
@@ -814,13 +814,13 @@ REDIS_URL=<span class="cv">redis://localhost:6379</span></pre>
 
     <span class="cp">steps:</span>
       <span class="cm"># Step 1 &mdash; get the code</span>
-      - <span class="cp">uses:</span> <span class="cv">actions/checkout@v4</span>
+      - <span class="cp">uses:</span> <span class="cv">actions/checkout@v5</span>
 
       <span class="cm"># Step 2 &mdash; install Node.js</span>
       - <span class="cp">name:</span> <span class="cv">Setup Node.js</span>
-        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v4</span>
+        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v5</span>
         <span class="cp">with:</span>
-          <span class="cp">node-version:</span> <span class="cv">'18'</span>
+          <span class="cp">node-version:</span> <span class="cv">'22'</span>
 
       <span class="cm"># Step 3 &mdash; install packages</span>
       - <span class="cp">name:</span> <span class="cv">Install dependencies</span>
@@ -1317,8 +1317,8 @@ const ciData=[
 ];
 const ciLabels=[
   'Workflow triggered by <code>git push origin main</code>',
-  'Checkout code (<code>actions/checkout@v4</code>)',
-  'Setup Node.js 18',
+  'Checkout code (<code>actions/checkout@v5</code>)',
+  'Setup Node.js 22',
   'Install dependencies (<code>npm install</code>)',
   'Run tests (<code>npm test</code>) — 7 tests, 0 failures',
   'Report result — <strong style="color:var(--green)">All checks passed</strong> &middot; commit marked &#10004;'

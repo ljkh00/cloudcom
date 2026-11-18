@@ -200,7 +200,7 @@ variable "redis_host_port" {
 }
 
 resource "docker_image" "redis" {
-  name         = "redis:7-alpine"
+  name         = "redis:8-alpine"
   keep_locally = true
 }
 
@@ -236,7 +236,7 @@ output "redis_port" {
   value = var.redis_host_port
 }</pre></div><p>Read it block by block: <code>terraform{}</code> picks the provider; each <code>resource</code> is a thing to create (<code>type "name"</code>); <code>docker_image.redis.image_id</code> is a <strong>reference</strong> — Terraform works out that the image must exist before the container.</p><div class="pb a"><div class="pb-label">⚡ Average</div>Compare with the Compose equivalent below. Same result, different language. Spot the mapping: <code>ports</code> ↔ <code>ports</code>, <code>volumes</code> ↔ <code>volumes</code>, <code>networks_advanced</code> ↔ <code>networks</code>.</div><div class="code-block"><div class="code-hd"><span class="code-fname">Compose equivalent — read only, do not create</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>services:
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: cloudeats-tf-redis
     restart: unless-stopped
     ports:
@@ -303,7 +303,7 @@ git push -u origin feature/terraform-taster</pre></div><div class="callout amber
 }
 
 resource "docker_image" "mysql" {
-  name         = "mysql:8.0"
+  name         = "mysql:8.4"
   keep_locally = true
 }
 

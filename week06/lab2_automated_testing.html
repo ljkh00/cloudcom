@@ -904,13 +904,13 @@ Tests: 13 passed, 13 total  |  Time: 2.1s</div>
 
       <span class="cm"># Step 1: Download the code from GitHub</span>
       - <span class="cp">name:</span> <span class="cv">Checkout code</span>
-        <span class="cp">uses:</span> <span class="cv">actions/checkout@v4</span>
+        <span class="cp">uses:</span> <span class="cv">actions/checkout@v5</span>
 
       <span class="cm"># Step 2: Install Node.js on the runner VM</span>
-      - <span class="cp">name:</span> <span class="cv">Setup Node.js 18</span>
-        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v4</span>
+      - <span class="cp">name:</span> <span class="cv">Setup Node.js 22</span>
+        <span class="cp">uses:</span> <span class="cv">actions/setup-node@v5</span>
         <span class="cp">with:</span>
-          <span class="cp">node-version:</span> <span class="cv">'18'</span>
+          <span class="cp">node-version:</span> <span class="cv">'22'</span>
           <span class="cp">cache:</span> <span class="cv">'npm'</span>          <span class="cm"># cache node_modules between runs</span>
           <span class="cp">cache-dependency-path:</span> <span class="cv">services/menu-service/package-lock.json</span>
 
@@ -1020,7 +1020,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
       <div class="exp-out">&#9989; Run Automated Tests                        feature/add-ci  c9d2e41  30s ago
    &#9989; Menu Service Tests
       &#10003; Checkout code
-      &#10003; Setup Node.js 18
+      &#10003; Setup Node.js 22
       &#10003; Install dependencies
       &#10003; Run tests (13 passed, 0 failed)</div>
 
