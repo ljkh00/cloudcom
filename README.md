@@ -72,6 +72,9 @@ start index.html       # Windows
 - No cloud account required — all labs run locally using Docker and Proxmox
 - Full setup instructions are in [Lab 1.1 — Dev Environment](week01/lab1_dev_environment.html)
 
+### ⚠️ Note on packages and versions
+Package versions, base images, commands and code shown in the labs may vary from what is used during live sessions. Tools such as Docker images, Node.js packages and databases update frequently, and fixes or modifications are often made in class as issues arise. If a step behaves differently from what is written, follow the instructor's live-session version and check the troubleshooting notes in each lab.
+
 ---
 
 ## 🏗️ Repository structure
