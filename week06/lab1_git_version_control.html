@@ -1122,7 +1122,7 @@ Unmerged paths:
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="cm"># Confirm the file no longer has conflict markers</span>
-<span class="ca">grep -n "&lt;&lt;&lt;\|===\|&gt;&gt;&gt;" services/menu-service/src/server.js</span>
+<span class="ca">grep -nE "^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|=======|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)" services/menu-service/src/server.js</span>
 <span class="cm"># Expected: no output (empty = no markers found)</span>
 
 <span class="cm"># Stage the resolved file</span>

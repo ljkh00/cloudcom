@@ -531,7 +531,7 @@ docker run -d --name backend \
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📁 Project Structure</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>cloudeats/
+            <pre>cloudeats-app/
 ├── docker-compose.yml          <span class="cm"># ← Multi-container config (created this lab)</span>
 ├── backend/
 │   ├── Dockerfile              <span class="cm"># ← Node.js image build instructions</span>
@@ -549,8 +549,8 @@ docker run -d --name backend \
           <p>Create the <code>backend/</code> folder and starter files now:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Create Folder Structure</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Navigate to your project root (Week 2 Lab folder)</span>
-cd ~/cloudeats
+            <pre><span class="cm"># Navigate to your project root (the same folder since Week 1)</span>
+cd ~/cloudeats-app
 
 <span class="cm"># Create backend directory</span>
 mkdir -p backend
@@ -567,7 +567,7 @@ touch backend/init.sql</pre>
             <div class="img-ph-icon">📸</div>
             <div>
               <div class="img-ph-label">Screenshot · VS Code File Tree — Project Structure</div>
-              <div class="img-ph-desc">VS Code Explorer panel showing the <code>cloudeats/</code> root with two visible folders: <code>backend/</code> (containing Dockerfile, package.json, server.js, db.js, init.sql) and <code>frontend/</code> (html/, css/). The <code>docker-compose.yml</code> sits at the root. All five backend files should be visible.</div>
+              <div class="img-ph-desc">VS Code Explorer panel showing the <code>cloudeats-app/</code> root with two visible folders: <code>backend/</code> (containing Dockerfile, package.json, server.js, db.js, init.sql) and <code>frontend/</code> (html/, css/). The <code>docker-compose.yml</code> sits at the root. All five backend files should be visible.</div>
             </div>
           </div>
 
@@ -747,7 +747,10 @@ touch backend/init.sql</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">sql · backend/init.sql</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">-- Use the database created by Docker Compose environment variables</span>
+            <pre><span class="cm">-- Read this file as UTF-8 so characters like the em-dash (—) are stored correctly</span>
+<span class="ck">SET NAMES</span> utf8mb4;
+
+<span class="cm">-- Use the database created by Docker Compose environment variables</span>
 <span class="ck">USE</span> <span class="cv">cloudeats_db</span>;
 
 <span class="cm">-- Create menu_items table</span>
@@ -809,7 +812,8 @@ touch backend/init.sql</pre>
   database:         process.env.<span class="cv">DB_NAME</span>     || <span class="cs">'cloudeats_db'</span>,
   waitForConnections: <span class="cc">true</span>,
   connectionLimit:    <span class="cc">10</span>,    <span class="cm">// Max 10 simultaneous DB operations</span>
-  queueLimit:         <span class="cc">0</span>     <span class="cm">// Queue unlimited requests (0 = no limit)</span>
+  queueLimit:         <span class="cc">0</span>,    <span class="cm">// Queue unlimited requests (0 = no limit)</span>
+  allowPublicKeyRetrieval: <span class="cc">true</span>  <span class="cm">// Needed by mysql2 3.26+ to log in to MySQL 8.4 (lab network only)</span>
 });
 
 <span class="cm">// Test the pool at startup — logs an error if MySQL is unreachable</span>
@@ -920,7 +924,7 @@ app.<span class="cv">listen</span>(PORT, () => console.<span class="cv">log</spa
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Launch the Stack</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
             <pre><span class="cm"># From the project root (where docker-compose.yml lives)</span>
-cd ~/cloudeats
+cd ~/cloudeats-app
 
 <span class="cm"># Build backend image and start all services in detached mode</span>
 docker compose up -d --build

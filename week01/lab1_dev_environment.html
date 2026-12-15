@@ -1131,7 +1131,7 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] 
 
 <span class="cm"># Update and install Docker Engine</span>
 sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
 <span class="cm"># Add your user to the docker group (so you don't need sudo every time)</span>
 sudo usermod -aG docker $USER
@@ -1979,7 +1979,7 @@ sudo systemctl restart networking</pre>
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
             <pre>which docker            <span class="cm"># Check Docker location</span>
-docker compose version  <span class="cm"># Note: "compose" not "compose-compose"</span>
+docker compose version  <span class="cm"># Note: "docker compose" (with a space), not the old "docker-compose"</span>
 
 <span class="cm"># If still not found, install as plugin:</span>
 sudo apt install docker-compose-plugin

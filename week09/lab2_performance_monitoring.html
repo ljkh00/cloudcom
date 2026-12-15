@@ -275,7 +275,10 @@ docker compose logs --tail 3 api-gateway</pre></div><div class="expected-output"
 <section id="p4"><div class="part-head ph-green"><span class="part-pill pp-green">Part 4</span><span class="part-title">Prove It Works</span><span class="part-time">⏱ 15 min</span></div><div class="step open" id="step-p4-1"><div class="step-header" onclick="toggleStep('step-p4-1')"><div class="step-num">8</div><div class="step-title">The security test first: 401, 403, then 200</div></div><div class="step-body"><p>Always prove that the locked door is locked <em>before</em> admiring what is behind it.</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre># 1. No token
 curl -s -o /dev/null -w "no token:   %{http_code}\n" http://localhost:8000/api/admin/metrics
 
-# 2. A customer token (log in with a normal customer account)
+# 2. A customer token (the register line is harmless if the account already exists)
+curl -s -o /dev/null -X POST http://localhost:8000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"customer@example.com","password":"Password123","full_name":"Test Customer"}'
 CUSTOMER=$(curl -s -X POST http://localhost:8000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"customer@example.com","password":"Password123"}' \

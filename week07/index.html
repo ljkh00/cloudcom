@@ -661,7 +661,7 @@ MYSQL_ROOT_PASSWORD=<span class="cv">MyRealProd!Pass999</span>
         cd ~/cloudeats-app
         git pull --ff-only origin main
         docker compose up -d --build --no-deps user-service menu-service order-service api-gateway
-        curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost:8000/health</pre>
+        curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8000/health</pre>
   </div>
 
   <div class="callout amber">

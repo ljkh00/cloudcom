@@ -1304,8 +1304,9 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
             <pre><span class="cm"># Start from the official nginx image (Alpine Linux variant)</span>
 <span class="ck">FROM</span> nginx:alpine
 
-<span class="cm"># Copy your HTML and CSS files into nginx's web root</span>
-<span class="ck">COPY</span> html/ /usr/share/nginx/html/
+<span class="cm"># Copy your HTML and CSS files into nginx's web root,
+# keeping the same html/ and css/ folders you have on disk</span>
+<span class="ck">COPY</span> html/ /usr/share/nginx/html/html/
 <span class="ck">COPY</span> css/  /usr/share/nginx/html/css/
 
 <span class="cm"># Tell Docker this container listens on port 80</span>
@@ -1315,7 +1316,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Each line explained:</p>
           <ul class="substep-list">
             <li><div class="substep-bullet">FROM</div><div><code>nginx:alpine</code> — use the official nginx image (Alpine Linux). Downloads automatically from Docker Hub</div></li>
-            <li><div class="substep-bullet">COPY</div><div><code>html/</code> → nginx's web root at <code>/usr/share/nginx/html/</code></div></li>
+            <li><div class="substep-bullet">COPY</div><div><code>html/</code> → an <code>html/</code> folder inside nginx's web root (<code>/usr/share/nginx/html/html/</code>), so the page is at <code>/html/index.html</code> just like with the Python server</div></li>
             <li><div class="substep-bullet">COPY</div><div><code>css/</code> → matching subfolder so the HTML's <code>../css/style.css</code> path resolves correctly</div></li>
             <li><div class="substep-bullet">EXPOSE</div><div>Documents that nginx listens on port 80 internally. Port binding to host happens at <code>docker run -p 3000:80</code></div></li>
           </ul>
@@ -1364,7 +1365,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
 <span class="cm"># You'll see something like:
 # [+] Building 3.2s (7/7) FINISHED
 #  => [1/3] FROM docker.io/library/nginx:alpine
-#  => [2/3] COPY html/ /usr/share/nginx/html/
+#  => [2/3] COPY html/ /usr/share/nginx/html/html/
 #  => [3/3] COPY css/  /usr/share/nginx/html/css/</span></pre>
           </div>
 
@@ -1718,7 +1719,7 @@ docker rm menu
             <div class="code-header"><div class="code-lang">🐧 bash · Check Inside Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
             <pre><span class="cm"># Check what's inside the running container</span>
 <span class="cc">docker</span> exec menu ls /usr/share/nginx/html/
-<span class="cm"># Should show: index.html  css/</span>
+<span class="cm"># Should show: 50x.html  css  html  index.html (the last one is nginx's own default page)</span>
 
 <span class="cc">docker</span> exec menu ls /usr/share/nginx/html/css/
 <span class="cm"># Should show: style.css</span>
@@ -1745,7 +1746,7 @@ http://[VM-IP]:3000<span class="cv">/html/index.html</span>
 
 <span class="cm"># If that doesn't work, check file locations in container:</span>
 <span class="cc">docker</span> exec menu find /usr/share/nginx/html/ -name "*.html"
-<span class="cm"># Expected: /usr/share/nginx/html/index.html</span></pre>
+<span class="cm"># Expected: /usr/share/nginx/html/html/index.html (your menu)</span></pre>
           </div>
         </div>
       </div>
