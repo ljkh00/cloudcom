@@ -926,7 +926,7 @@ exit</pre>
           </div>
 
           <div class="pace-hint beginner">
-            🌱 Don't worry — you will NOT need to memorise all these manual commands once we learn Docker Compose. The goal of today was to understand <em>what Docker Compose does under the hood</em>. When you write <code>docker-compose up</code>, you now know <em>exactly what it's doing</em>.
+            🌱 Don't worry — you will NOT need to memorise all these manual commands once we learn Docker Compose. The goal of today was to understand <em>what Docker Compose does under the hood</em>. When you write <code>docker compose up</code>, you now know <em>exactly what it's doing</em>.
           </div>
           <div class="pace-hint advanced">
             🚀 Docker Compose also adds dependency management (<code>depends_on</code>), health-check-aware startup ordering, environment variable files (<code>.env</code>), named volumes, and resource limits — all things we'll use in Week 3. But none of it is magic. It all maps directly to the manual <code>docker network</code>, <code>docker run</code>, and <code>docker volume</code> commands you've now seen.
@@ -966,7 +966,7 @@ docker network inspect cloudeats-net     # see connected containers
 docker exec &lt;name&gt; ping &lt;other-name&gt;    # test connectivity
 
 ## What Docker Compose replaces (Lab 3.1):
-# All of the above → docker-compose up -d
+# All of the above → docker compose up -d
 EOF</pre>
           </div>
           <div class="code-block">

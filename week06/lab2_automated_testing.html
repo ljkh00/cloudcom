@@ -1162,7 +1162,10 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
         <pre><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
 <span class="ca">export NODE_ENV=test</span>
-<span class="ca">npm run test:coverage</span></pre>
+<span class="ca">npm run test:coverage</span>
+
+<span class="cm"># The report is generated output, not source code: keep it out of Git</span>
+<span class="ca">grep -qxF "coverage/" ~/cloudeats-app/.gitignore || echo "coverage/" &gt;&gt; ~/cloudeats-app/.gitignore</span></pre>
       </div>
       <div class="out-label">What you should see</div>
       <div class="exp-out"> PASS  __tests__/unit/validation.test.js
@@ -1342,13 +1345,10 @@ husky - pre-commit script failed (exit code 1)</div>
         <pre><span class="cm"># Restore the correct value</span>
 <span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
 
-<span class="cm"># Commit — hook runs tests, all pass, commit succeeds</span>
-<span class="ca">git add services/menu-service/src/server.js</span>
+<span class="cm"># Re-stage server.js (now identical to the last commit) together with the Husky files.
+# The hook runs the tests first: all pass, so the commit succeeds.</span>
+<span class="ca">git add services/menu-service/src/server.js .husky/ package.json package-lock.json</span>
 <span class="ca">git commit -m "chore: add Husky pre-commit hook for local test gate"</span>
-
-<span class="cm"># Commit the Husky files too</span>
-<span class="ca">git add .husky/ package.json package-lock.json</span>
-<span class="ca">git commit -m "chore: configure Husky pre-commit hook"</span>
 <span class="ca">git push origin main</span></pre>
       </div>
 

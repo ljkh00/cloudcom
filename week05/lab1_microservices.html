@@ -646,7 +646,8 @@ app.get(<span class="cv">'/health'</span>, (req, res) =&gt;
   database: process.env.DB_NAME     || <span class="cv">'cloudeats_db'</span>,
   waitForConnections: true,
   connectionLimit:    10,
-  queueLimit:         0
+  queueLimit:         0,
+  allowPublicKeyRetrieval: true   <span class="cm">// same as Lab 3.1: needed by mysql2 3.26+</span>
 });
 
 <span class="cm">// ── POST /api/auth/register  (moved from backend/auth.js, Lab 3.2)</span>
@@ -861,7 +862,8 @@ app.get(<span class="cv">'/health'</span>, (req, res) =&gt;
   database: process.env.DB_NAME     || <span class="cv">'cloudeats_db'</span>,
   waitForConnections: true,
   connectionLimit:    10,
-  queueLimit:         0
+  queueLimit:         0,
+  allowPublicKeyRetrieval: true   <span class="cm">// same as Lab 3.1: needed by mysql2 3.26+</span>
 });
 
 <span class="cm">// ── GET /api/menu  (moved from backend/server.js, Lab 3.1)</span>
@@ -1300,7 +1302,7 @@ app.listen(PORT, () =&gt;
         <p>Each service needs its own <code>Dockerfile</code> at the service root. All three use the same pattern — only the service name in the label differs.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/user-service/Dockerfile  (repeat for menu + order)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>FROM node:<span class="cp">18</span>-alpine
+          <pre>FROM node:<span class="cp">22</span>-alpine
 
 <span class="cm"># Set working directory inside container</span>
 WORKDIR /app
@@ -1686,7 +1688,7 @@ curl -s -X POST http://localhost:3003/api/orders -H <span class="cv">"Content-Ty
         </li>
         <li>
           <div>
-            <strong style="color:var(--text)">Create a new <u>private</u> repository</strong> — suggested name: <code>cloud-computing-portfolio</code> or <code>my-cloudeats-labs</code>. When creating it, set <em>Visibility → Private</em>. Tick "Add README". This keeps your lab notes and screenshots out of public view.
+            <strong style="color:var(--text)">Create a new <u>private</u> repository</strong> — suggested name: <code>cloud-computing-portfolio</code> or <code>my-cloudeats-labs</code>. When creating it, set <em>Visibility → Private</em>. Leave "Add README" <strong>unticked</strong>, so the repo starts empty and your first <code>git push</code> is not rejected. This keeps your lab notes and screenshots out of public view.
           </div>
         </li>
         <li>

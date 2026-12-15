@@ -444,10 +444,10 @@
         <p>Create <code>services/api-gateway/Dockerfile</code> — identical pattern to the other services:</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/api-gateway/Dockerfile</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>FROM node:<span class="cp">18</span>-alpine
+          <pre>FROM node:<span class="cp">22</span>-alpine
 WORKDIR /app
 COPY package*.json ./
-RUN npm install --production
+RUN npm install --omit=dev
 COPY src/ ./src/
 EXPOSE <span class="cp">8000</span>
 CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</pre>
@@ -722,7 +722,7 @@ curl http://localhost:8000/api/menu
 
 <span class="cm"># Menu by id and by category (path must survive the proxy)</span>
 curl http://localhost:8000/api/menu/1
-curl http://localhost:8000/api/menu/category/Drinks
+curl http://localhost:8000/api/menu/category/Beverages
 
 <span class="cm"># Register a test user via the gateway (POST body must survive too)</span>
 curl -X POST http://localhost:8000/api/auth/register \
