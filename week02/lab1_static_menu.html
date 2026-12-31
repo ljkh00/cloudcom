@@ -797,7 +797,7 @@
           <p style="margin-bottom:0.6rem">Navigate to your CloudEats project and create the folders for the menu:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Project Setup</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Go to your project folder</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Go to your project folder</span>
 <span class="cc">cd</span> ~/cloudeats-app
 
 <span class="cm"># Create the web front-end folders</span>
@@ -823,7 +823,7 @@
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Now create two empty files to edit:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Create Files</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">touch</span> frontend/html/index.html
+            <pre data-replay='{"do": "bash"}'><span class="cc">touch</span> frontend/html/index.html
 <span class="cc">touch</span> frontend/css/style.css
 
 <span class="cm"># Open VS Code in your project folder</span>
@@ -844,7 +844,7 @@
           <p style="margin-bottom:0.6rem">In VS Code, open <code style="font-family:'Fira Code',monospace;font-size:0.85em">frontend/html/index.html</code> and paste this complete menu:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📄 html/index.html</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cs">&lt;!DOCTYPE html&gt;</span>
+            <pre data-replay='{"do": "write", "files": ["frontend/html/index.html"]}'><span class="cs">&lt;!DOCTYPE html&gt;</span>
 <span class="ck">&lt;html</span> <span class="cv">lang=</span><span class="cs">"en"</span><span class="ck">&gt;</span>
 <span class="ck">&lt;head&gt;</span>
   <span class="ck">&lt;meta</span> <span class="cv">charset=</span><span class="cs">"UTF-8"</span><span class="ck">&gt;</span>
@@ -969,7 +969,7 @@
           <p style="margin-bottom:0.6rem">Open <code style="font-family:'Fira Code',monospace;font-size:0.85em">frontend/css/style.css</code> and paste this stylesheet:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🎨 css/style.css</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">/* ── RESET + BASE ── */</span>
+            <pre data-replay='{"do": "write", "files": ["frontend/css/style.css"]}'><span class="cm">/* ── RESET + BASE ── */</span>
 <span class="ck">*</span> { box-sizing: border-box; margin: 0; padding: 0; }
 <span class="ck">body</span> {
   font-family: <span class="cv">'Segoe UI'</span>, sans-serif;
@@ -1136,7 +1136,7 @@
           <p style="margin-bottom:0.6rem">Python has a built-in web server. Use it to quickly preview your menu:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Python HTTP Server</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Navigate into the frontend folder</span>
+            <pre data-replay='{"do": "bash", "until": "Serving HTTP"}'><span class="cm"># Navigate into the frontend folder</span>
 <span class="cc">cd</span> ~/cloudeats-app/frontend
 
 <span class="cm"># Start Python's built-in web server on port 3000</span>
@@ -1146,7 +1146,7 @@
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">In your <strong>host computer's</strong> browser, navigate to:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🌐 Browser URL</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Get your VM IP first (in a second terminal):</span>
+            <pre data-replay='{"skip": "opens in a browser"}'><span class="cm"># Get your VM IP first (in a second terminal):</span>
 ip addr show | grep <span class="cv">"inet "</span>
 
 <span class="cm"># Then visit (replace with your actual IP):</span>
@@ -1291,7 +1291,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-bottom:0.6rem">Create the Dockerfile inside the <code style="font-family:'Fira Code',monospace;font-size:0.85em">frontend/</code> folder (no file extension):</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Create Dockerfile</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Make sure you're in the frontend folder</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Make sure you're in the frontend folder</span>
 <span class="cc">cd</span> ~/cloudeats-app/frontend
 
 <span class="cm"># Create the Dockerfile (no extension!)</span>
@@ -1301,7 +1301,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Open <code style="font-family:'Fira Code',monospace;font-size:0.85em">Dockerfile</code> in VS Code and type this:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐳 Dockerfile</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Start from the official nginx image (Alpine Linux variant)</span>
+            <pre data-replay='{"do": "write", "files": ["frontend/Dockerfile"]}'><span class="cm"># Start from the official nginx image (Alpine Linux variant)</span>
 <span class="ck">FROM</span> nginx:alpine
 
 <span class="cm"># Copy your HTML and CSS files into nginx's web root,
@@ -1355,7 +1355,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-bottom:0.6rem">Run the build command from inside the <code style="font-family:'Fira Code',monospace;font-size:0.85em">frontend/</code> folder:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · docker build</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Make sure you're in frontend/ folder</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Make sure you're in frontend/ folder</span>
 <span class="cc">cd</span> ~/cloudeats-app/frontend
 
 <span class="cm"># Build the image
@@ -1372,7 +1372,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Verify the image was created:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · List Images</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">docker</span> images
+            <pre data-replay='{"do": "bash", "expect": ["cloudeats-menu"]}'><span class="cc">docker</span> images
 
 <span class="cm"># Expected output:
 # REPOSITORY       TAG     IMAGE ID       CREATED         SIZE
@@ -1409,7 +1409,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-bottom:0.6rem">Start the container from your image:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · docker run</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">docker</span> run \
+            <pre data-replay='{"do": "bash"}'><span class="cc">docker</span> run \
   -d \
   -p 3000:80 \
   --name menu \
@@ -1446,7 +1446,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-bottom:0.6rem">Check that the container is running:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Inspect Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># List all running containers</span>
+            <pre data-replay='{"do": "bash", "expect": ["Nasi Lemak"], "wait": "http://localhost:3000/html/index.html"}'><span class="cm"># List all running containers</span>
 <span class="cc">docker</span> ps
 <span class="cm"># Should show: menu   cloudeats-menu:v1.0   Up X seconds   0.0.0.0:3000->80/tcp</span>
 
@@ -1462,7 +1462,7 @@ http://<span class="cv">192.168.56.101</span>:3000/html/index.html</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Now open your browser and visit:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🌐 Browser URL</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>http://<span class="cv">[YOUR-VM-IP]</span>:3000/html/index.html
+            <pre data-replay='{"skip": "opens in a browser"}'>http://<span class="cv">[YOUR-VM-IP]</span>:3000/html/index.html
 
 <span class="cm"># To get your VM IP:</span>
 ip addr show | grep <span class="cv">"inet "</span></pre>
@@ -1524,7 +1524,7 @@ ip addr show | grep <span class="cv">"inet "</span></pre>
           <p style="margin-bottom:0.6rem">A <code style="font-family:'Fira Code',monospace;font-size:0.85em">.dockerignore</code> file works like <code style="font-family:'Fira Code',monospace;font-size:0.85em">.gitignore</code> — it tells Docker which files to exclude from the build context. Create it in the <code style="font-family:'Fira Code',monospace;font-size:0.85em">frontend/</code> folder:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📄 frontend/.dockerignore</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Files we do NOT want inside the container image</span>
+            <pre data-replay='{"do": "write", "files": ["frontend/.dockerignore"]}'><span class="cm"># Files we do NOT want inside the container image</span>
 .git
 .gitignore
 *.md
@@ -1540,7 +1540,7 @@ Dockerfile
           <p style="margin-top:0.75rem">Confirm your final frontend folder structure:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Verify Structure</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">tree</span> ~/cloudeats-app/frontend/
+            <pre data-replay='{"do": "bash", "expect": ["style.css"]}'><span class="cc">tree</span> ~/cloudeats-app/frontend/
 <span class="cm"># Expected:
 # frontend/
 # ├── Dockerfile
@@ -1564,7 +1564,7 @@ Dockerfile
         <div class="step-body">
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Git Commit</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">cd</span> ~/cloudeats-app
+            <pre data-replay='{"do": "bash", "expect": ["Lab 2.1"]}'><span class="cc">cd</span> ~/cloudeats-app
 
 <span class="cm"># Check what changed</span>
 <span class="cc">git</span> status
@@ -1592,7 +1592,7 @@ Dockerfile
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Update your <code style="font-family:'Fira Code',monospace;font-size:0.85em">README.md</code> in VS Code:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📄 README.md (update)</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">## Labs Completed</span>
+            <pre data-replay='{"do": "append", "files": ["README.md"]}'><span class="cm">## Labs Completed</span>
 - [x] Lab 1.1: Development Environment Setup
 - [x] Lab 2.1: Static Menu + First Docker Container ✅ NEW!
 - [ ] Lab 2.2: Multi-Container Applications
@@ -1674,7 +1674,7 @@ docker rm menu
           <p style="margin-bottom:0.5rem">This means you ran <code style="font-family:'Fira Code',monospace;font-size:0.85em">docker build</code> from the wrong folder. The COPY paths in the Dockerfile are relative to where you run the build command.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Make sure you're in the frontend/ folder</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Make sure you're in the frontend/ folder</span>
 <span class="cc">cd</span> ~/cloudeats-app/frontend
 <span class="cc">ls</span>
 <span class="cm"># Should show: Dockerfile  .dockerignore  html/  css/</span>
@@ -1695,7 +1695,7 @@ docker rm menu
           <p style="margin-bottom:0.5rem">A container named <code>menu</code> is already running (possibly from a previous attempt), or port 3000 is in use.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Stop and remove the old container</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Stop and remove the old container</span>
 <span class="cc">docker</span> stop menu
 <span class="cc">docker</span> rm menu
 
@@ -1717,7 +1717,7 @@ docker rm menu
           <p style="margin-bottom:0.5rem">The CSS file path in your HTML might be wrong, or the COPY instruction didn't include the css/ folder.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Check Inside Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Check what's inside the running container</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Check what's inside the running container</span>
 <span class="cc">docker</span> exec menu ls /usr/share/nginx/html/
 <span class="cm"># Should show: 50x.html  css  html  index.html (the last one is nginx's own default page)</span>
 
@@ -1741,7 +1741,7 @@ docker rm menu
           <p style="margin-bottom:0.5rem">You're accessing the root URL instead of the <code>/html/</code> path. Or the HTML files landed in the wrong location inside the container.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Try the correct path in browser:</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Try the correct path in browser:</span>
 http://[VM-IP]:3000<span class="cv">/html/index.html</span>
 
 <span class="cm"># If that doesn't work, check file locations in container:</span>
@@ -1761,7 +1761,7 @@ http://[VM-IP]:3000<span class="cv">/html/index.html</span>
           <p style="margin-bottom:0.5rem">Docker is not installed or not accessible to your user. Run the installation commands from Lab 1.1 and add your user to the docker group.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Check if docker is installed</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Check if docker is installed</span>
 <span class="cc">which</span> docker
 <span class="cc">docker</span> --version
 

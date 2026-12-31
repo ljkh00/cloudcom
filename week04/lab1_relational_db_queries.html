@@ -340,7 +340,7 @@
           <p>Open a terminal. Navigate to your project folder and check that the database container is up.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
+            <pre data-replay='{"do": "bash", "expect": ["cloudeats-db"]}'>cd ~/cloudeats-app
 docker compose ps</pre>
           </div>
           <div class="out-label">Expected output — look for <code>db</code> with status <strong>Up</strong></div>
@@ -365,7 +365,7 @@ cloudeats-db        Up        3306/tcp</pre></div>
           <p>We use <code>docker exec</code> to run the MySQL client <em>inside</em> the running container.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker exec -it cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db</pre>
+            <pre data-replay='{"do": "shell"}'>docker exec -it cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db</pre>
           </div>
 
           <div class="what-happened">
@@ -433,7 +433,7 @@ mysql></pre></div>
 
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL · Create users and orders tables</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">CREATE TABLE IF NOT EXISTS</span> <span class="ct">users</span> (
+            <pre data-replay='{"do": "mysql"}'><span class="ck">CREATE TABLE IF NOT EXISTS</span> <span class="ct">users</span> (
   <span class="cc">id</span>            <span class="cv">INT</span> <span class="ck">AUTO_INCREMENT PRIMARY KEY</span>,
   <span class="cc">email</span>         <span class="cv">VARCHAR</span>(255) <span class="ck">UNIQUE NOT NULL</span>,
   <span class="cc">password_hash</span> <span class="cv">VARCHAR</span>(255) <span class="ck">NOT NULL</span>,
@@ -455,7 +455,7 @@ mysql></pre></div>
           <p style="margin-top:0.85rem">Now insert the sample rows used throughout this lab:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL · Seed sample data</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm">-- INSERT IGNORE skips Ali and Siti if you already registered them in Lab 3.2</span>
+            <pre data-replay='{"do": "mysql"}'><span class="cm">-- INSERT IGNORE skips Ali and Siti if you already registered them in Lab 3.2</span>
 <span class="ck">INSERT IGNORE INTO</span> <span class="ct">users</span> (<span class="cc">email</span>, <span class="cc">password_hash</span>, <span class="cc">full_name</span>) <span class="ck">VALUES</span>
   (<span class="cs">'ali@example.com'</span>,   <span class="cs">'seed-no-login'</span>, <span class="cs">'Ali Hassan'</span>),
   (<span class="cs">'siti@example.com'</span>,  <span class="cs">'seed-no-login'</span>, <span class="cs">'Siti Aminah'</span>),
@@ -496,7 +496,7 @@ mysql></pre></div>
 
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL · List all tables</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SHOW TABLES</span>;</pre>
+            <pre data-replay='{"do": "mysql", "expect": ["menu_items", "orders", "users"]}'><span class="ck">SHOW TABLES</span>;</pre>
           </div>
           <div class="expected-out">+----------------------+
 | Tables_in_cloudeats_db |
@@ -508,7 +508,7 @@ mysql></pre></div>
 
           <div class="code-block" style="margin-top:0.85rem">
             <div class="code-header"><span class="code-lang">SQL · Inspect the menu_items table</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">DESCRIBE</span> <span class="ct">menu_items</span>;</pre>
+            <pre data-replay='{"do": "mysql", "expect": ["category"]}'><span class="ck">DESCRIBE</span> <span class="ct">menu_items</span>;</pre>
           </div>
           <div class="expected-out">+-------------+---------------+------+-----+-------------------+-------------------+
 | Field       | Type          | Null | Key | Default           | Extra             |
@@ -571,7 +571,7 @@ mysql></pre></div>
           <p>The manager wants Breakfast items only. Add a WHERE clause to filter:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">price</span>
+            <pre data-replay='{"do": "mysql", "expect": ["Nasi Lemak Special"]}'><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">price</span>
 <span class="ck">FROM</span>   <span class="ct">menu_items</span>
 <span class="ck">WHERE</span>  <span class="cc">category</span> = <span class="cv">'Breakfast'</span>;</pre>
           </div>
@@ -584,7 +584,7 @@ mysql></pre></div>
           <p style="margin-top:0.75rem">Now tighten it — the manager said <em>under RM 10</em>. Add a second condition:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">price</span>
+            <pre data-replay='{"do": "mysql", "expect": ["Roti Canai"]}'><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">price</span>
 <span class="ck">FROM</span>   <span class="ct">menu_items</span>
 <span class="ck">WHERE</span>  <span class="cc">category</span> = <span class="cv">'Breakfast'</span>
 <span class="ck">AND</span>    <span class="cc">price</span> &lt; <span class="cn">10</span>;</pre>
@@ -618,7 +618,7 @@ mysql></pre></div>
           <p>Show the most expensive items first, but only the top 3:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span>   <span class="cc">name</span>, <span class="cc">price</span>
+            <pre data-replay='{"do": "mysql", "expect": ["Char Kway Teow"]}'><span class="ck">SELECT</span>   <span class="cc">name</span>, <span class="cc">price</span>
 <span class="ck">FROM</span>     <span class="ct">menu_items</span>
 <span class="ck">ORDER BY</span> <span class="cc">price</span> <span class="ck">DESC</span>
 <span class="ck">LIMIT</span>    <span class="cn">3</span>;</pre>
@@ -651,7 +651,7 @@ mysql></pre></div>
           <p>Find every menu item that contains the word "Nasi" anywhere in its name:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">category</span>, <span class="cc">price</span>
+            <pre data-replay='{"do": "mysql", "expect": ["Nasi Lemak Regular"]}'><span class="ck">SELECT</span> <span class="cc">name</span>, <span class="cc">category</span>, <span class="cc">price</span>
 <span class="ck">FROM</span>   <span class="ct">menu_items</span>
 <span class="ck">WHERE</span>  <span class="cc">name</span> <span class="ck">LIKE</span> <span class="cv">'%Nasi%'</span>;</pre>
           </div>
@@ -706,7 +706,7 @@ mysql></pre></div>
           <p>First, look at the orders table on its own — notice it has <code>user_id</code> numbers, not names:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL · Orders alone — ID numbers only</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span> <span class="cc">id</span>, <span class="cc">user_id</span>, <span class="cc">total_amount</span>, <span class="cc">status</span>
+            <pre data-replay='{"do": "mysql", "expect": ["26.00"]}'><span class="ck">SELECT</span> <span class="cc">id</span>, <span class="cc">user_id</span>, <span class="cc">total_amount</span>, <span class="cc">status</span>
 <span class="ck">FROM</span>   <span class="ct">orders</span>;</pre>
           </div>
           <div class="expected-out">+----+---------+--------------+-----------+
@@ -720,7 +720,7 @@ mysql></pre></div>
           <p style="margin-top:0.85rem">Now run the JOIN — the names appear alongside the orders:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL · JOIN to get the customer name</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span>   <span class="ct">users</span>.<span class="cc">full_name</span>,
+            <pre data-replay='{"do": "mysql", "expect": ["Ali Hassan", "Siti Aminah"]}'><span class="ck">SELECT</span>   <span class="ct">users</span>.<span class="cc">full_name</span>,
          <span class="ct">orders</span>.<span class="cc">total_amount</span>,
          <span class="ct">orders</span>.<span class="cc">status</span>
 <span class="ck">FROM</span>     <span class="ct">orders</span>
@@ -801,7 +801,7 @@ mysql></pre></div>
           <p>The manager asked us to add Laksa Sarawak to the menu. One SQL command does this:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">INSERT INTO</span> <span class="ct">menu_items</span> (<span class="cc">name</span>, <span class="cc">category</span>, <span class="cc">price</span>, <span class="cc">description</span>)
+            <pre data-replay='{"do": "mysql"}'><span class="ck">INSERT INTO</span> <span class="ct">menu_items</span> (<span class="cc">name</span>, <span class="cc">category</span>, <span class="cc">price</span>, <span class="cc">description</span>)
 <span class="ck">VALUES</span> (<span class="cv">'Laksa Sarawak'</span>, <span class="cv">'Mains'</span>, <span class="cn">11.50</span>, <span class="cv">'Spicy prawn noodle soup from Kuching'</span>);</pre>
           </div>
 
@@ -813,7 +813,7 @@ mysql></pre></div>
           <p style="margin-top:0.75rem">Verify it was added:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">SQL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">SELECT</span> * <span class="ck">FROM</span> <span class="ct">menu_items</span> <span class="ck">WHERE</span> <span class="cc">name</span> = <span class="cv">'Laksa Sarawak'</span>;</pre>
+            <pre data-replay='{"do": "mysql", "expect": ["Laksa Sarawak"]}'><span class="ck">SELECT</span> * <span class="ck">FROM</span> <span class="ct">menu_items</span> <span class="ck">WHERE</span> <span class="cc">name</span> = <span class="cv">'Laksa Sarawak'</span>;</pre>
           </div>
           <div class="expected-out">+----+---------------+----------+-------+--------------------------------------+-------+---------------------+
 | id | name          | category | price | description                          | badge | created_at          |
@@ -861,7 +861,7 @@ mysql></pre></div>
       <p><strong>UPDATE — change an existing row</strong></p>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">SQL · Change a price</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ck">UPDATE</span> <span class="ct">menu_items</span>
+        <pre data-replay='{"do": "mysql"}'><span class="ck">UPDATE</span> <span class="ct">menu_items</span>
 <span class="ck">SET</span>    <span class="cc">price</span> = <span class="cn">12.50</span>
 <span class="ck">WHERE</span>  <span class="cc">name</span> = <span class="cv">'Laksa Sarawak'</span>;</pre>
       </div>
@@ -874,7 +874,7 @@ mysql></pre></div>
       <p style="margin-top:0.85rem"><strong>DELETE — remove a row</strong></p>
       <div class="code-block">
         <div class="code-header"><span class="code-lang">SQL · Remove a specific item</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ck">DELETE FROM</span> <span class="ct">menu_items</span>
+        <pre data-replay='{"do": "mysql"}'><span class="ck">DELETE FROM</span> <span class="ct">menu_items</span>
 <span class="ck">WHERE</span>       <span class="cc">name</span> = <span class="cv">'Laksa Sarawak'</span>;</pre>
       </div>
 

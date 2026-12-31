@@ -275,7 +275,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">production incident &mdash; what happened</span></div>
-        <pre><span class="cv">Customer report:</span>
+        <pre data-replay='{"skip": "read only"}'><span class="cv">Customer report:</span>
   <span class="cm">"I gave my favourite restaurant 6 stars and the app crashed!"</span>
 
 <span class="ca">Root cause found:</span>
@@ -347,7 +347,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Navigate to the menu service</span>
+        <pre data-replay='{"do": "bash", "expect": ["jest@"], "pre": "github_merge feature/github-pages &amp;&amp; git checkout main &amp;&amp; git pull origin main"}'><span class="cm"># Navigate to the menu service</span>
 <span class="ca">cd ~/cloudeats-app/services/menu-service</span>
 <span class="ca">pwd</span>
 <span class="cm"># Expected: .../cloudeats-app/services/menu-service</span>
@@ -389,7 +389,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">services/menu-service/package.json &mdash; replace only the scripts block</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre>  <span class="cp">"scripts"</span>: {
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/package.json"], "edit": {"replace": "^  \"scripts\"", "until": "^  \\},"}}'>  <span class="cp">"scripts"</span>: {
     <span class="cp">"start"</span>: <span class="cv">"node src/server.js"</span>,
     <span class="cp">"test"</span>: <span class="cv">"jest"</span>,
     <span class="cp">"test:watch"</span>: <span class="cv">"jest --watch"</span>,
@@ -422,7 +422,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; add above app.listen()</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// ===== RATING VALIDATION (add above app.listen) =====</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/src/server.js"], "edit": {"before": "^const PORT"}}'><span class="cm">// ===== RATING VALIDATION (add above app.listen) =====</span>
 <span class="ck">function</span> <span class="cp">validateRating</span>(rating) {
   <span class="ck">if</span> (rating === <span class="ck">undefined</span> || rating === <span class="ck">null</span>) {
     <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating is required'</span> };
@@ -464,7 +464,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; replace const PORT + app.listen(...) at the bottom of the file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// ===== START SERVER (skip during tests) =====</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/src/server.js"], "edit": {"replace": "^const PORT", "until": "^\\);"}}'><span class="cm">// ===== START SERVER (skip during tests) =====</span>
 <span class="cm">// Jest sets NODE_ENV=test automatically — only start listening otherwise</span>
 <span class="ck">const</span> PORT = process.env.<span class="cp">PORT</span> || <span class="ca">3002</span>;
 <span class="ck">if</span> (process.env.<span class="cp">NODE_ENV</span> !== <span class="cv">'test'</span>) {
@@ -521,7 +521,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
 
 <span class="cm"># Create the test directory</span>
 <span class="ca">mkdir -p __tests__/unit</span>
@@ -535,7 +535,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">__tests__/unit/validation.test.js &mdash; create this file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">/**
+        <pre data-replay='{"do": "write", "files": ["services/menu-service/__tests__/unit/validation.test.js"]}'><span class="cm">/**
  * Unit Tests for Rating Validation
  * Tests the validateRating() function from menu-service/src/server.js
  *
@@ -650,7 +650,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
+        <pre data-replay='{"do": "bash", "expect": ["13 passed"]}'><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
 
 <span class="cm"># NODE_ENV=test enables the module.exports block in server.js</span>
 <span class="ca">export NODE_ENV=test</span>
@@ -728,7 +728,7 @@ Time:        2.1 s</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">server.js &mdash; find and change this one line</span></div>
-        <pre><span class="cm">// BEFORE (correct):</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/src/server.js"], "edit": {"lines": "7-9", "replace": "^  if \\(rating &lt; 1", "until": "^  \\}"}}'><span class="cm">// BEFORE (correct):</span>
 <span class="ck">if</span> (rating &lt; <span class="ca">1</span> || rating &gt; <span class="ca">5</span>) {
   <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating must be between 1 and 5'</span> };
 }
@@ -756,7 +756,7 @@ Time:        2.1 s</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">npm test</span></pre>
+        <pre data-replay='{"do": "bash", "expect": ["failed"], "fails": true}'><span class="ca">npm test</span></pre>
       </div>
       <div class="out-label">What you should see (failures highlighted)</div>
       <div class="exp-out fail"> FAIL  __tests__/unit/validation.test.js
@@ -814,7 +814,7 @@ Tests:       2 failed, 11 passed, 13 total</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">server.js &mdash; restore the correct value</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// Fix: restore 5 as the upper bound</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/src/server.js"], "edit": {"lines": "2-4", "replace": "^if \\(rating &lt; 1", "until": "^\\}"}}'><span class="cm">// Fix: restore 5 as the upper bound</span>
 <span class="ck">if</span> (rating &lt; <span class="ca">1</span> || rating &gt; <span class="ca">5</span>) {
   <span class="ck">return</span> { valid: <span class="ck">false</span>, error: <span class="cv">'Rating must be between 1 and 5'</span> };
 }</pre>
@@ -822,7 +822,7 @@ Tests:       2 failed, 11 passed, 13 total</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">npm test</span></pre>
+        <pre data-replay='{"do": "bash", "expect": ["13 passed"]}'><span class="ca">npm test</span></pre>
       </div>
       <div class="out-label">What you should see</div>
       <div class="exp-out"> PASS  __tests__/unit/validation.test.js
@@ -867,7 +867,7 @@ Tests: 13 passed, 13 total  |  Time: 2.1s</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">cd ~/cloudeats-app</span>
 
 <span class="cm"># Create the workflows directory</span>
 <span class="ca">mkdir -p .github/workflows</span>
@@ -881,7 +881,7 @@ Tests: 13 passed, 13 total  |  Time: 2.1s</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">.github/workflows/ci.yml &mdash; create this file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Workflow name — appears in the GitHub Actions tab</span>
+        <pre data-replay='{"do": "write", "files": [".github/workflows/ci.yml"]}'><span class="cm"># Workflow name — appears in the GitHub Actions tab</span>
 <span class="cp">name:</span> <span class="cv">Run Automated Tests</span>
 
 <span class="cm"># TRIGGER: when does this workflow run?</span>
@@ -952,7 +952,7 @@ Tests: 13 passed, 13 total  |  Time: 2.1s</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">cd ~/cloudeats-app</span>
 
 <span class="cm"># Same workflow as Lab 6.1: never commit straight to main</span>
 <span class="ca">git checkout -b feature/add-ci</span>
@@ -972,7 +972,7 @@ Untracked files:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Stage the files (package-lock.json is needed by CI)</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Stage the files (package-lock.json is needed by CI)</span>
 <span class="ca">git add services/menu-service/__tests__/</span>
 <span class="ca">git add services/menu-service/package.json</span>
 <span class="ca">git add services/menu-service/package-lock.json</span>
@@ -1027,7 +1027,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
       <p>When the PR shows <strong>"All checks have passed"</strong>, click <strong>Merge pull request</strong>, then update your local <code>main</code>:</p>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git checkout main</span>
+        <pre data-replay='{"do": "bash", "pre": "github_merge feature/add-ci"}'><span class="ca">git checkout main</span>
 <span class="ca">git pull origin main</span>
 <span class="ca">git branch -d feature/add-ci</span></pre>
       </div>
@@ -1062,7 +1062,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Start from an up-to-date main, then create a test branch</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Start from an up-to-date main, then create a test branch</span>
 <span class="ca">git checkout main &amp;&amp; git pull origin main</span>
 <span class="ca">git checkout -b feature/test-ci-gate</span>
 
@@ -1089,7 +1089,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; restore and push the fix</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
 <span class="cm"># macOS: sed -i '' 's/rating > 10/rating > 5/' ...</span>
 <span class="ca">git add services/menu-service/src/server.js</span>
 <span class="ca">git commit -m "fix: restore correct rating upper bound to 5"</span>
@@ -1100,7 +1100,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
       <p>Merge the PR on GitHub, then clean up locally:</p>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git checkout main</span>
+        <pre data-replay='{"do": "bash", "pre": "github_merge feature/test-ci-gate"}'><span class="ca">git checkout main</span>
 <span class="ca">git pull origin main</span>
 <span class="ca">git branch -d feature/test-ci-gate</span></pre>
       </div>
@@ -1160,7 +1160,7 @@ To https://github.com/YOUR-USERNAME/cloudeats-app.git
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
+        <pre data-replay='{"do": "bash", "expect": ["% Stmts"]}'><span class="ca">cd ~/cloudeats-app/services/menu-service</span>
 <span class="ca">export NODE_ENV=test</span>
 <span class="ca">npm run test:coverage</span>
 
@@ -1198,7 +1198,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
         To enforce a minimum standard, add to <code>package.json</code>:
         <div class="code-block" style="margin-top:.5rem">
           <div class="code-hd"><span class="code-lang">package.json &mdash; add jest config block</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cp">"jest"</span>: {
+          <pre data-replay='{"do": "edit", "files": ["services/menu-service/package.json"], "edit": {"before": "^  \"scripts\"", "suffix": ","}}'><span class="cp">"jest"</span>: {
   <span class="cp">"coverageThreshold"</span>: {
     <span class="cp">"global"</span>: {
       <span class="cp">"branches"</span>: <span class="ca">70</span>,
@@ -1212,7 +1212,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; also generates an HTML coverage report</span></div>
-        <pre><span class="cm"># After running test:coverage, open the HTML report:</span>
+        <pre data-replay='{"skip": "opens in a browser"}'><span class="cm"># After running test:coverage, open the HTML report:</span>
 <span class="ca">open coverage/lcov-report/index.html</span>   <span class="cm"># macOS</span>
 <span class="ca">xdg-open coverage/lcov-report/index.html</span>  <span class="cm"># Linux</span>
 <span class="cm"># Shows colour-coded source with covered lines in green, uncovered in red</span></pre>
@@ -1236,7 +1236,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">__tests__/unit/validation.test.js &mdash; add inside the describe block</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// Your new test — add after the last existing test</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/__tests__/unit/validation.test.js"], "edit": {"before": "^\\}\\);"}}'><span class="cm">// Your new test — add after the last existing test</span>
 <span class="cp">test</span>(<span class="cv">'should accept valid rating of 2'</span>, () => {
   <span class="ck">const</span> result = <span class="cp">validateRating</span>(<span class="ca">2</span>);
   <span class="cp">expect</span>(result.valid).<span class="cp">toBe</span>(<span class="ck">true</span>);
@@ -1245,7 +1245,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">npm test</span>
+        <pre data-replay='{"do": "bash", "expect": ["14 passed"]}'><span class="ca">npm test</span>
 <span class="cm"># Expected: 14 passed, 0 failed</span></pre>
       </div>
 
@@ -1284,7 +1284,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; run from the repo root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash", "expect": ["npm test"]}'><span class="ca">cd ~/cloudeats-app</span>
 
 <span class="cm"># Install Husky at the root level (not inside menu-service)</span>
 <span class="ca">npm install --save-dev husky</span>
@@ -1319,7 +1319,7 @@ All files  |   57.14 |    85.71 |   16.66 |   57.14 |
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Break the validation again</span>
+        <pre data-replay='{"do": "bash", "expect": ["pre-commit"], "fails": true}'><span class="cm"># Break the validation again</span>
 <span class="ca">sed -i 's/rating > 5/rating > 10/' services/menu-service/src/server.js</span>
 
 <span class="cm"># Try to commit — the hook should block it</span>
@@ -1342,7 +1342,7 @@ husky - pre-commit script failed (exit code 1)</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; fix and commit properly</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Restore the correct value</span>
+        <pre data-replay='{"do": "bash", "expect": ["14 passed"]}'><span class="cm"># Restore the correct value</span>
 <span class="ca">sed -i 's/rating > 10/rating > 5/' services/menu-service/src/server.js</span>
 
 <span class="cm"># Re-stage server.js (now identical to the last commit) together with the Husky files.

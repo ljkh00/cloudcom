@@ -1082,7 +1082,7 @@
               <div class="code-lang">🐧 bash</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Update system packages (always do this first!)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Update system packages (always do this first!)</span>
 sudo apt update && sudo apt upgrade -y
 
 <span class="cm"># Install essential tools</span>
@@ -1123,7 +1123,7 @@ sudo apt install -y build-essential software-properties-common apt-transport-htt
               <div class="code-lang">🐧 bash · Docker Install</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Add Docker's official GPG key (security verification)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Add Docker's official GPG key (security verification)</span>
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
 
 <span class="cm"># Add Docker repository to apt sources</span>
@@ -1160,7 +1160,7 @@ sudo reboot</pre>
               <div class="code-lang">🐧 bash · Verification</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Check Docker version</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Check Docker version</span>
 docker --version
 
 <span class="cm"># Check Docker Compose</span>
@@ -1223,7 +1223,7 @@ sudo systemctl status docker</pre>
               <div class="code-lang">🐧 bash · VS Code Server</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Install code-server (VS Code in your browser)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Install code-server (VS Code in your browser)</span>
 curl -fsSL https://code-server.dev/install.sh | sh
 
 <span class="cm"># Enable and start the service</span>
@@ -1259,7 +1259,7 @@ sudo systemctl restart code-server@$USER</pre>
               <div class="code-lang">🐧 bash · Node.js 22.x LTS</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Add NodeSource repository for Node.js 22.x</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Add NodeSource repository for Node.js 22.x</span>
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 
@@ -1285,7 +1285,7 @@ npm --version</pre>
               <div class="code-lang">🐧 bash · Python 3</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Install Python 3, pip (package manager), and venv (virtual environments)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Install Python 3, pip (package manager), and venv (virtual environments)</span>
 sudo apt install -y python3 python3-pip python3-venv
 
 <span class="cm"># Verify</span>
@@ -1309,7 +1309,7 @@ pip3 --version</pre>
               <div class="code-lang">🐧 bash · Utilities</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Install essential development CLI tools</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Install essential development CLI tools</span>
 sudo apt install -y curl jq tree htop</pre>
           </div>
           <ul class="substep-list" style="margin-top:0.75rem">
@@ -1354,7 +1354,7 @@ sudo apt install -y curl jq tree htop</pre>
               <div class="code-lang">🐧 bash · Project Setup</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># Create the main project directory</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Create the main project directory</span>
 mkdir -p ~/cloudeats-app
 cd ~/cloudeats-app
 
@@ -1413,7 +1413,7 @@ tree ~/cloudeats-app</pre>
           <p style="margin-bottom:0.5rem"><strong>Option A · Browser-based (code-server) — any computer</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · run inside VM</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Find your VM's Host-only IP (look for 192.168.56.x)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Find your VM's Host-only IP (look for 192.168.56.x)</span>
 ip addr show
 
 <span class="cm"># Print the URL automatically</span>
@@ -1451,7 +1451,7 @@ echo "VS Code → http://$(hostname -I | awk '{print $2}'):8080"</pre>
               <div class="code-lang">📄 docker-compose.yml</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre>services:
+            <pre data-replay='{"do": "write", "files": ["docker-compose.yml"]}'>services:
   web:
     image: nginx:alpine
     ports:
@@ -1489,7 +1489,7 @@ volumes:
               <div class="code-lang">📄 .gitignore</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre>node_modules/
+            <pre data-replay='{"do": "write", "files": [".gitignore"]}'>node_modules/
 __pycache__/
 *.pyc
 venv/
@@ -1528,7 +1528,7 @@ Thumbs.db
               <div class="code-lang">🐧 bash · Git Setup</div>
               <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
             </div>
-            <pre><span class="cm"># View project structure first</span>
+            <pre data-replay='{"do": "bash", "expect": ["Lab 1.1 complete"]}'><span class="cm"># View project structure first</span>
 tree ~/cloudeats-app
 
 <span class="cm"># Initialise Git repository</span>
@@ -1596,7 +1596,7 @@ git log --oneline</pre>
           <p style="margin-bottom:0.75rem">Run these commands <strong>inside your Linux VM</strong> (VirtualBox console or code-server terminal):</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · inside VM</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># 1. Confirm OpenSSH server is active</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># 1. Confirm OpenSSH server is active</span>
 sudo systemctl status ssh
 
 <span class="cm"># Expected: "Active: active (running)" in green</span>
@@ -1677,7 +1677,7 @@ hostname -I
           <p style="font-size:0.83rem;color:var(--muted);margin-bottom:0.5rem">On Windows, open Notepad or VS Code and create/edit the file at <code style="font-family:'Fira Code',monospace;font-size:0.85em;background:var(--code-bg);padding:0.1rem 0.35rem;border-radius:3px">C:\Users\YourName\.ssh\config</code>:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">💻 Windows · ~/.ssh/config</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>Host cloudeats-vm
+            <pre data-replay='{"skip": "sets up the VM"}'>Host cloudeats-vm
     HostName 192.168.56.xxx
     User developer
     Port 22
@@ -1719,7 +1719,7 @@ hostname -I
           <p style="margin-bottom:0.5rem">Run the verification commands in the VS Code terminal (this is a Linux terminal, not Windows cmd):</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · VS Code terminal (running on Linux VM)</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Confirm you are on the Linux VM, not Windows</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Confirm you are on the Linux VM, not Windows</span>
 whoami            <span class="cm"># Should print: developer</span>
 uname -a          <span class="cm"># Should say: Linux cloudeats-dev ... GNU/Linux</span>
 pwd               <span class="cm"># Should print: /home/developer/cloudeats-app</span>
@@ -1749,7 +1749,7 @@ node --version    <span class="cm"># Should print: v22.x.x</span></pre>
             <div style="color:#8ee8c4">Generate an SSH key pair on Windows and copy the public key to the VM. After this, VS Code connects with no password prompt. You'll do this properly in <strong>Week 7 Lab 2</strong> for CI/CD — but if you want it now:</div>
             <div class="code-block" style="margin-top:0.6rem">
               <div class="code-header"><div class="code-lang">💻 Windows PowerShell (run as user, not admin)</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-              <pre><span class="cm"># Generate key pair on Windows</span>
+              <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Generate key pair on Windows</span>
 ssh-keygen -t ed25519 -C "cloudeats-dev"
 <span class="cm"># Press Enter three times to accept defaults and skip passphrase</span>
 
@@ -1821,7 +1821,7 @@ ssh developer@192.168.56.xxx</pre>
           <p style="margin-top:0.5rem;font-size:0.83rem;margin-bottom:0.5rem">This usually means SSH is not running on the VM, or you're using the wrong IP.</p>
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash · inside VM</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># 1. Check SSH service is running</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># 1. Check SSH service is running</span>
 sudo systemctl status ssh
 sudo systemctl enable --now ssh   <span class="cm"># start and enable on boot</span>
 
@@ -1849,7 +1849,7 @@ sudo ufw allow ssh</pre>
           <p style="margin-top:0.5rem;font-size:0.83rem;margin-bottom:0.5rem">This happens when VS Code is trying to use an SSH key instead of a password, or the key is not set up correctly.</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">💻 Windows PowerShell</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Option 1: Force password auth — add this to ~/.ssh/config on Windows</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Option 1: Force password auth — add this to ~/.ssh/config on Windows</span>
 Host cloudeats-vm
     HostName 192.168.56.xxx
     User developer
@@ -1874,7 +1874,7 @@ ssh-copy-id developer@192.168.56.xxx</pre>
           <p style="margin-top:0.5rem;font-size:0.83rem;margin-bottom:0.5rem">VirtualBox DHCP may assign a different Host-only IP after a restart. Fix it by assigning a static IP on the VM:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · inside VM · Netplan static IP</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Find your Host-only interface name (look for enp0s8 or similar)</span>
+            <pre data-replay='{"skip": "sets up the VM"}'><span class="cm"># Find your Host-only interface name (look for enp0s8 or similar)</span>
 ip addr show
 
 <span class="cm"># Create a Netplan config for a static IP</span>
@@ -1883,7 +1883,7 @@ sudo nano /etc/netplan/99-host-only.yaml</pre>
           <p style="font-size:0.83rem;margin:0.5rem 0">Paste this content (replace <code style="font-family:'Fira Code',monospace;font-size:0.85em">enp0s8</code> if your interface name is different):</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📄 /etc/netplan/99-host-only.yaml</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>network:
+            <pre data-replay='{"skip": "sets up the VM"}'>network:
   version: 2
   ethernets:
     enp0s8:
@@ -1893,7 +1893,7 @@ sudo nano /etc/netplan/99-host-only.yaml</pre>
           </div>
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>sudo netplan apply
+            <pre data-replay='{"skip": "sets up the VM"}'>sudo netplan apply
 ip addr show enp0s8   <span class="cm"># Should now show 192.168.56.10</span></pre>
           </div>
           <p style="font-size:0.83rem;margin-top:0.5rem">Update your Windows <code style="font-family:'Fira Code',monospace;font-size:0.85em">~/.ssh/config</code> <code style="font-family:'Fira Code',monospace;font-size:0.85em">HostName</code> to <code style="font-family:'Fira Code',monospace;font-size:0.85em">192.168.56.10</code>. The IP will now be the same every reboot.</p>
@@ -1913,7 +1913,7 @@ ip addr show enp0s8   <span class="cm"># Should now show 192.168.56.10</span></p
         <div class="trouble-body">
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>sudo systemctl status code-server@$USER   <span class="cm"># Check status</span>
+            <pre data-replay='{"skip": "sets up the VM"}'>sudo systemctl status code-server@$USER   <span class="cm"># Check status</span>
 sudo systemctl restart code-server@$USER  <span class="cm"># Restart if needed</span>
 sudo ufw allow 8080                       <span class="cm"># Allow port through firewall</span>
 ip addr show                              <span class="cm"># Confirm VM IP address</span></pre>
@@ -1930,7 +1930,7 @@ ip addr show                              <span class="cm"># Confirm VM IP addre
         <div class="trouble-body">
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>sudo usermod -aG docker $USER
+            <pre data-replay='{"skip": "sets up the VM"}'>sudo usermod -aG docker $USER
 sudo reboot    <span class="cm"># Must reboot for group change to apply</span></pre>
           </div>
         </div>
@@ -1961,7 +1961,7 @@ sudo reboot    <span class="cm"># Must reboot for group change to apply</span></
         <div class="trouble-body">
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>ip addr show               <span class="cm"># Should see eth0 / enp0s3 with IP</span>
+            <pre data-replay='{"skip": "sets up the VM"}'>ip addr show               <span class="cm"># Should see eth0 / enp0s3 with IP</span>
 ping -c 3 google.com       <span class="cm"># Test internet connectivity</span>
 sudo systemctl restart networking</pre>
           </div>
@@ -1978,7 +1978,7 @@ sudo systemctl restart networking</pre>
         <div class="trouble-body">
           <div class="code-block" style="margin-top:0.5rem">
             <div class="code-header"><div class="code-lang">🐧 bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>which docker            <span class="cm"># Check Docker location</span>
+            <pre data-replay='{"skip": "sets up the VM"}'>which docker            <span class="cm"># Check Docker location</span>
 docker compose version  <span class="cm"># Note: "docker compose" (with a space), not the old "docker-compose"</span>
 
 <span class="cm"># If still not found, install as plugin:</span>

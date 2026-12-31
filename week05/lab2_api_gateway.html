@@ -409,12 +409,12 @@
       <div class="step-body">
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>mkdir -p services/api-gateway/src</pre>
+          <pre data-replay='{"do": "bash"}'>mkdir -p services/api-gateway/src</pre>
         </div>
         <p style="margin-top:.65rem">Create <code>services/api-gateway/package.json</code>:</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/api-gateway/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>{
+          <pre data-replay='{"do": "write", "files": ["services/api-gateway/package.json"]}'>{
   <span class="ca">"name"</span>: <span class="cv">"api-gateway"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats API Gateway — single entry point"</span>,
@@ -444,7 +444,7 @@
         <p>Create <code>services/api-gateway/Dockerfile</code> — identical pattern to the other services:</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/api-gateway/Dockerfile</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>FROM node:<span class="cp">22</span>-alpine
+          <pre data-replay='{"do": "write", "files": ["services/api-gateway/Dockerfile"]}'>FROM node:<span class="cp">22</span>-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
@@ -478,7 +478,7 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
         <p>Create <code>services/api-gateway/src/server.js</code>. This file contains the complete gateway:</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/api-gateway/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="ck">const</span> express      = require(<span class="cv">'express'</span>);
+          <pre data-replay='{"do": "write", "files": ["services/api-gateway/src/server.js"]}'><span class="ck">const</span> express      = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> cors         = require(<span class="cv">'cors'</span>);
 <span class="ck">const</span> { createProxyMiddleware } = require(<span class="cv">'http-proxy-middleware'</span>);
 
@@ -584,7 +584,7 @@ app.listen(PORT, () => {
 
     <div class="code-block">
       <div class="code-hd"><span class="code-lang">Week 8 preview — do not add now</span></div>
-      <pre><span class="ck">function</span> authenticateToken(req, res, next) {
+      <pre data-replay='{"skip": "preview of Week 8"}'><span class="ck">function</span> authenticateToken(req, res, next) {
   <span class="ck">const</span> header = req.headers[<span class="cv">'authorization'</span>] || <span class="cv">''</span>;
   <span class="ck">if</span> (!header.startsWith(<span class="cv">'Bearer '</span>))
     <span class="ck">return</span> res.status(<span class="cp">401</span>).json({ error: <span class="cv">'Missing token'</span> });
@@ -631,7 +631,7 @@ app.use(<span class="cv">'/api/orders'</span>, authenticateToken, proxy(SERVICES
         <p>Add this block inside the <code>services:</code> section of your <code>docker-compose.yml</code>:</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">docker-compose.yml — add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>  <span class="cv">api-gateway</span>:
+          <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"before": "^volumes:"}}'>  <span class="cv">api-gateway</span>:
     build: ./services/api-gateway
     container_name: cloudeats-api-gateway
     ports:
@@ -665,7 +665,7 @@ app.use(<span class="cv">'/api/orders'</span>, authenticateToken, proxy(SERVICES
       <div class="step-body">
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>docker compose down
+          <pre data-replay='{"do": "bash", "expect": ["cloudeats-api-gateway"]}'>docker compose down
 docker compose up --build -d
 docker compose ps</pre>
         </div>
@@ -714,7 +714,7 @@ cloudeats-api-gateway      Up                      0.0.0.0:8000->8000/tcp</div>
       <div class="step-body">
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — test via gateway port 8000 only</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm"># Gateway health</span>
+          <pre data-replay='{"do": "bash", "expect": ["\"service\":\"api-gateway\"", "Milo Ais", "Account created successfully", "Login successful"], "wait": "http://localhost:8000/api/menu"}'><span class="cm"># Gateway health</span>
 curl http://localhost:8000/health
 
 <span class="cm"># Menu (no login needed)</span>
@@ -781,7 +781,7 @@ curl -X POST http://localhost:8000/api/auth/login \
         <p>Use the <code>userId</code> from Part 6 (shown as <code>2</code> below — change it to yours).</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — all via gateway port 8000</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm"># Test 1 — User service via gateway</span>
+          <pre data-replay='{"do": "bash", "expect": ["siti@example.com", "Order placed", "Route not found in gateway", "503 Service Unavailable"]}'><span class="cm"># Test 1 — User service via gateway</span>
 curl http://localhost:8000/api/users/2
 
 <span class="cm"># Test 2 — Order service: add to cart, then place an order</span>
@@ -902,7 +902,7 @@ Test 4: HTTP/1.1 503 → {"error":"Upstream service unavailable","target":"http:
       <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">You now have the Week 5 files. Add them to your course repo and they're live instantly.</p>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">bash — from your course HTML folder</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Add the Week 5 files (paths from your repo root)</span>
+        <pre data-replay='{"skip": "publishes the course site"}'><span class="cm"># Add the Week 5 files (paths from your repo root)</span>
 git add week05/
 git commit -m <span class="cv">"Week 5: microservices + API gateway labs"</span>
 git push origin main

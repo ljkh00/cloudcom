@@ -111,6 +111,8 @@ python3 checks/check_course.py --impact origin/main
 
 It fails on versions, folders, containers, accounts, menu categories, volumes or links that don't match across the course. It also lists other pages that use a name you changed. Shared names and versions are in `checks/facts.json`.
 
+A second check does Weeks 1 to 9 in Docker, in order, the way a student would. It runs when a lab changes and every Monday. See [checks/README.md](checks/README.md).
+
 ---
 
 ## 🛠️ Built with
