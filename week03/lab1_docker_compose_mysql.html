@@ -402,7 +402,7 @@
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Stop Lab 2.2 Containers</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Stop and remove the containers from Lab 2.2</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Stop and remove the containers from Lab 2.2</span>
 docker stop menu redis 2>/dev/null || true
 docker rm   menu redis 2>/dev/null || true
 
@@ -465,7 +465,7 @@ docker ps
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · The Manual Way (Bad)</div></div>
-            <pre><span class="cm"># 1. Create the network</span>
+            <pre data-replay='{"skip": "read only"}'><span class="cm"># 1. Create the network</span>
 docker network create cloudeats-network
 
 <span class="cm"># 2. Start MySQL — 5 flags, easy to mistype</span>
@@ -497,7 +497,7 @@ docker run -d --name backend \
           <p>With Docker Compose, all of this is declared in one <code>docker-compose.yml</code> file and launched with a single command:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · The Compose Way (Good)</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>docker compose up -d    <span class="cm"># That's it. Everything starts in the right order.</span></pre>
+            <pre data-replay='{"skip": "preview of a later step"}'>docker compose up -d    <span class="cm"># That's it. Everything starts in the right order.</span></pre>
           </div>
 
           <div class="pace-block beginner">
@@ -531,7 +531,7 @@ docker run -d --name backend \
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">📁 Project Structure</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>cloudeats-app/
+            <pre data-replay='{"skip": "read only"}'>cloudeats-app/
 ├── docker-compose.yml          <span class="cm"># ← Multi-container config (created this lab)</span>
 ├── backend/
 │   ├── Dockerfile              <span class="cm"># ← Node.js image build instructions</span>
@@ -549,7 +549,7 @@ docker run -d --name backend \
           <p>Create the <code>backend/</code> folder and starter files now:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Create Folder Structure</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Navigate to your project root (the same folder since Week 1)</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Navigate to your project root (the same folder since Week 1)</span>
 cd ~/cloudeats-app
 
 <span class="cm"># Create backend directory</span>
@@ -622,7 +622,7 @@ touch backend/init.sql</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">yaml · docker-compose.yml</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">services:</span>
+            <pre data-replay='{"do": "write", "files": ["docker-compose.yml"]}'><span class="ck">services:</span>
 
   <span class="cv">backend:</span>
     <span class="ck">build:</span> <span class="cv">./backend</span>
@@ -700,7 +700,7 @@ touch backend/init.sql</pre>
           <p>Create <code>backend/Dockerfile</code>:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">dockerfile · backend/Dockerfile</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">FROM</span> <span class="cv">node:22-alpine</span>
+            <pre data-replay='{"do": "write", "files": ["backend/Dockerfile"]}'><span class="ck">FROM</span> <span class="cv">node:22-alpine</span>
 
 <span class="ck">WORKDIR</span> <span class="cv">/app</span>
 
@@ -716,7 +716,7 @@ touch backend/init.sql</pre>
           <p style="margin-top:0.75rem">Create <code>backend/package.json</code>:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">json · backend/package.json</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>{
+            <pre data-replay='{"do": "write", "files": ["backend/package.json"]}'>{
   <span class="ck">"name"</span>: <span class="cs">"cloudeats-backend"</span>,
   <span class="ck">"version"</span>: <span class="cs">"1.0.0"</span>,
   <span class="ck">"scripts"</span>: { <span class="ck">"start"</span>: <span class="cs">"node server.js"</span> },
@@ -747,7 +747,7 @@ touch backend/init.sql</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">sql · backend/init.sql</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">-- Read this file as UTF-8 so characters like the em-dash (—) are stored correctly</span>
+            <pre data-replay='{"do": "write", "files": ["backend/init.sql"]}'><span class="cm">-- Read this file as UTF-8 so characters like the em-dash (—) are stored correctly</span>
 <span class="ck">SET NAMES</span> utf8mb4;
 
 <span class="cm">-- Use the database created by Docker Compose environment variables</span>
@@ -803,7 +803,7 @@ touch backend/init.sql</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">javascript · backend/db.js</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">const</span> mysql = <span class="cv">require</span>(<span class="cs">'mysql2/promise'</span>);
+            <pre data-replay='{"do": "write", "files": ["backend/db.js"]}'><span class="ck">const</span> mysql = <span class="cv">require</span>(<span class="cs">'mysql2/promise'</span>);
 
 <span class="ck">const</span> pool = mysql.<span class="cv">createPool</span>({
   host:             process.env.<span class="cv">DB_HOST</span>     || <span class="cs">'db'</span>,         <span class="cm">// Service name in docker-compose.yml</span>
@@ -844,7 +844,7 @@ module.exports = pool;</pre>
         <div class="step-body">
           <div class="code-block">
             <div class="code-header"><div class="code-lang">javascript · backend/server.js</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">const</span> express = <span class="cv">require</span>(<span class="cs">'express'</span>);
+            <pre data-replay='{"do": "write", "files": ["backend/server.js"]}'><span class="ck">const</span> express = <span class="cv">require</span>(<span class="cs">'express'</span>);
 <span class="ck">const</span> cors    = <span class="cv">require</span>(<span class="cs">'cors'</span>);
 <span class="ck">const</span> db      = <span class="cv">require</span>(<span class="cs">'./db'</span>);
 
@@ -923,7 +923,7 @@ app.<span class="cv">listen</span>(PORT, () => console.<span class="cv">log</spa
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Launch the Stack</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># From the project root (where docker-compose.yml lives)</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># From the project root (where docker-compose.yml lives)</span>
 cd ~/cloudeats-app
 
 <span class="cm"># Build backend image and start all services in detached mode</span>
@@ -986,14 +986,14 @@ cloudeats-backend | CloudEats backend running on port 3000</div>
           <p><strong>Test 1 — Health check:</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>curl http://localhost:3000/health
+            <pre data-replay='{"do": "bash", "expect": ["\"status\":\"ok\""], "wait": "http://localhost:3000/health"}'>curl http://localhost:3000/health
 <span class="cm"># Expected: {"status":"ok","service":"cloudeats-backend"}</span></pre>
           </div>
 
           <p><strong>Test 2 — Menu API:</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>curl http://localhost:3000/api/menu | python3 -m json.tool
+            <pre data-replay='{"do": "bash", "expect": ["Nasi Lemak Special", "Milo Ais"]}'>curl http://localhost:3000/api/menu | python3 -m json.tool
 <span class="cm"># Or open in browser: http://[VM-IP]:3000/api/menu</span></pre>
           </div>
 
@@ -1008,7 +1008,7 @@ cloudeats-backend | CloudEats backend running on port 3000</div>
           <p style="margin-top:0.75rem"><strong>Test 3 — Inspect MySQL directly:</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Connect to MySQL Inside the Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Open a MySQL shell inside the db container</span>
+            <pre data-replay='{"do": "shell", "expect": ["menu_items", "Teh Tarik"]}'><span class="cm"># Open a MySQL shell inside the db container</span>
 docker exec -it cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db
 
 <span class="cm"># Inside MySQL shell — run these commands:</span>
@@ -1058,7 +1058,7 @@ EXIT;</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Persistence Test</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Step 1: Add a new menu item via MySQL</span>
+            <pre data-replay='{"do": "bash", "expect": ["Cendol"]}'><span class="cm"># Step 1: Add a new menu item via MySQL</span>
 docker exec -it cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db \
   -e "INSERT INTO menu_items (name, category, price, badge) VALUES ('Cendol', 'Desserts', 5.50, 'New');"
 

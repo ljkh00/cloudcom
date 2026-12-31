@@ -435,7 +435,7 @@
           <p style="margin-bottom:0.6rem">Start by checking what networks Docker has created on your VM:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · docker network ls</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">docker</span> network ls
+            <pre data-replay='{"do": "bash", "expect": ["bridge"]}'><span class="cc">docker</span> network ls
 
 <span class="cm"># Expected output:
 # NETWORK ID     NAME      DRIVER    SCOPE
@@ -485,7 +485,7 @@
           <p style="margin-bottom:0.75rem">Let's prove the problem first. Start two containers on the default bridge and try to ping one from the other:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Demonstrate the Problem</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># First, stop any container named 'menu' from Lab 2.1</span>
+            <pre data-replay='{"do": "bash", "expect": ["bad address"], "fails": true}'><span class="cm"># First, stop any container named 'menu' from Lab 2.1</span>
 <span class="cc">docker</span> stop menu 2>/dev/null; <span class="cc">docker</span> rm menu 2>/dev/null
 
 <span class="cm"># Start menu on the DEFAULT bridge (no --network flag)</span>
@@ -526,7 +526,7 @@
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Clean Up</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Remove the menu container — we'll recreate it on our custom network</span>
+            <pre data-replay='{"do": "bash", "fails": true}'><span class="cm"># Remove the menu container — we'll recreate it on our custom network</span>
 <span class="cc">docker</span> stop menu 2>/dev/null; <span class="cc">docker</span> rm menu 2>/dev/null
 <span class="cc">docker</span> ps  <span class="cm"># Should show: no containers running</span></pre>
           </div>
@@ -554,7 +554,7 @@
         <div class="step-body">
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Create Network</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Create a custom bridge network named cloudeats-net</span>
+            <pre data-replay='{"do": "bash", "expect": ["cloudeats-net"]}'><span class="cm"># Create a custom bridge network named cloudeats-net</span>
 <span class="cc">docker</span> network create cloudeats-net
 
 <span class="cm"># Output: a long ID like: 7d3a9c8f1b2e... (that's your network ID)</span>
@@ -593,7 +593,7 @@
           <p style="margin-bottom:0.6rem">Run the menu container and attach it to <code style="font-family:'Fira Code',monospace;font-size:0.85em">cloudeats-net</code> with the <code style="font-family:'Fira Code',monospace;font-size:0.85em">--network</code> flag:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Run on Custom Network</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">docker</span> run \
+            <pre data-replay='{"do": "bash", "expect": ["cloudeats-net"]}'><span class="cc">docker</span> run \
   -d \
   -p 3000:80 \
   --name menu \
@@ -651,7 +651,7 @@
           </div>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Run Redis</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Run Redis on the same network
+            <pre data-replay='{"do": "bash", "expect": ["menu", "redis"]}'><span class="cm"># Run Redis on the same network
 # redis:alpine is only ~30MB — tiny!</span>
 <span class="cc">docker</span> run \
   -d \
@@ -690,7 +690,7 @@
         <div class="step-body">
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Inspect Network</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Inspect the cloudeats-net network</span>
+            <pre data-replay='{"do": "bash", "expect": ["menu", "redis"]}'><span class="cm"># Inspect the cloudeats-net network</span>
 <span class="cc">docker</span> network inspect cloudeats-net
 
 <span class="cm"># Look for the "Containers" section — you should see both:
@@ -706,7 +706,7 @@
           <p style="margin-top:0.75rem">For a quick view, use this one-liner:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Quick Network Summary</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># List container names and IPs on cloudeats-net</span>
+            <pre data-replay='{"do": "bash", "expect": ["menu:", "redis:"]}'><span class="cm"># List container names and IPs on cloudeats-net</span>
 <span class="cc">docker</span> network inspect cloudeats-net \
   --format <span class="cv">'{{range $k, $v := .Containers}}{{$v.Name}}: {{$v.IPv4Address}}{{"\n"}}{{end}}'</span>
 
@@ -759,7 +759,7 @@
           <p style="margin-bottom:0.6rem">Use <code style="font-family:'Fira Code',monospace;font-size:0.85em">docker exec</code> to run commands <em>inside</em> the running <code>menu</code> container:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Test from Inside menu Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Install ping inside the nginx:alpine container (it's minimal)</span>
+            <pre data-replay='{"do": "bash", "expect": [" 0% packet loss"]}'><span class="cm"># Install ping inside the nginx:alpine container (it's minimal)</span>
 <span class="cc">docker</span> exec menu apk add --no-cache iputils 2>/dev/null || true
 
 <span class="cm"># Ping redis by NAME from inside the menu container</span>
@@ -777,7 +777,7 @@
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Now test connecting to Redis directly from the menu container:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Connect to Redis via Name</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Connect to Redis from inside the menu container
+            <pre data-replay='{"do": "shell", "expect": ["PONG", "Hello from CloudEats!"]}'><span class="cm"># Connect to Redis from inside the menu container
 # redis-cli is in the redis image, not nginx — use the redis container</span>
 <span class="cc">docker</span> exec -it redis redis-cli -h redis
 
@@ -802,7 +802,7 @@ exit</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Now test Redis from inside its own container:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Connect to Redis via Name</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">docker</span> exec -it redis redis-cli -h redis
+            <pre data-replay='{"do": "shell", "expect": ["PONG"]}'><span class="cc">docker</span> exec -it redis redis-cli -h redis
 
 <span class="cm"># redis:6379> prompt appears — try:</span>
 SET greeting <span class="cv">"Hello from CloudEats!"</span>
@@ -840,7 +840,7 @@ exit</pre>
           <p style="margin-bottom:0.6rem">Create a <em>second</em> network and run a container on it. Show that it cannot reach <code>redis</code>:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Isolation Demonstration</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Create a separate network (simulates a different service team)</span>
+            <pre data-replay='{"do": "bash", "expect": ["bad address &#39;redis&#39;", "bad address &#39;menu&#39;"], "fails": true}'><span class="cm"># Create a separate network (simulates a different service team)</span>
 <span class="cc">docker</span> network create isolated-net
 
 <span class="cm"># Run a container on the isolated network</span>
@@ -910,7 +910,7 @@ exit</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · What Week 3 Will Look Like</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># All 7 steps above become THIS in Docker Compose:</span>
+            <pre data-replay='{"skip": "preview of Lab 3.1"}'><span class="cm"># All 7 steps above become THIS in Docker Compose:</span>
 <span class="cc">docker-compose</span> up -d
 
 <span class="cm"># That's it. One command.
@@ -946,7 +946,7 @@ exit</pre>
           <p style="margin-bottom:0.6rem">There are no new files to commit this lab — the work was in Docker commands. But document what you did in your notes file:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Create Notes File</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">cd</span> ~/cloudeats-app
+            <pre data-replay='{"do": "bash"}'><span class="cc">cd</span> ~/cloudeats-app
 
 <span class="cm"># Create a notes file documenting the networking setup</span>
 <span class="cc">mkdir</span> -p docs
@@ -971,7 +971,7 @@ EOF</pre>
           </div>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Git Commit</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cc">git</span> add docs/docker-networking-notes.md
+            <pre data-replay='{"do": "bash", "expect": ["Lab 2.2"]}'><span class="cc">git</span> add docs/docker-networking-notes.md
 <span class="cc">git</span> commit -m <span class="cv">"Lab 2.2: Docker networking — multiple containers
 
 - Created cloudeats-net custom bridge network
@@ -987,7 +987,7 @@ EOF</pre>
           <p style="margin-top:0.75rem;margin-bottom:0.5rem">Leave both containers running for reference. When you're done exploring:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Clean Up (Optional)</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Stop and remove containers</span>
+            <pre data-replay='{"do": "bash"}'><span class="cm"># Stop and remove containers</span>
 <span class="cc">docker</span> stop menu redis
 <span class="cc">docker</span> rm menu redis
 
@@ -1053,7 +1053,7 @@ EOF</pre>
           <p style="margin-bottom:0.5rem">From a previous session. Either reuse it or remove and recreate:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Option A: Reuse it (check what's connected)</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Option A: Reuse it (check what's connected)</span>
 <span class="cc">docker</span> network inspect cloudeats-net
 
 <span class="cm"># Option B: Remove and recreate
@@ -1076,7 +1076,7 @@ EOF</pre>
           <p style="margin-bottom:0.5rem">The nginx:alpine image is minimal and doesn't include <code>ping</code>. Install it first, or use <code>wget</code> instead:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Install ping inside the nginx container</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Install ping inside the nginx container</span>
 <span class="cc">docker</span> exec menu apk add --no-cache iputils
 
 <span class="cm"># OR use wget to test HTTP connectivity</span>
@@ -1096,7 +1096,7 @@ EOF</pre>
           <p style="margin-bottom:0.5rem">The <code>redis-cli</code> tool is only available in the <code>redis</code> container — not in the nginx one. Use <code>docker exec</code> on the redis container:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Run redis-cli FROM the redis container itself</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Run redis-cli FROM the redis container itself</span>
 <span class="cc">docker</span> exec -it redis redis-cli
 
 <span class="cm"># Or connect to the redis server using its hostname</span>
@@ -1116,7 +1116,7 @@ EOF</pre>
           <p style="margin-bottom:0.5rem">The container was run without the <code>--network</code> flag, so it joined the default bridge. Connect it:</p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">🐧 bash · Fix</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Connect an existing container to the network</span>
+            <pre data-replay='{"skip": "troubleshooting"}'><span class="cm"># Connect an existing container to the network</span>
 <span class="cc">docker</span> network connect cloudeats-net menu
 <span class="cc">docker</span> network connect cloudeats-net redis
 

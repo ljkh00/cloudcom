@@ -31,7 +31,7 @@ IDENTIFIER = re.compile(
 
 
 def plain(s):
-    return html.unescape(re.sub(r'<[^>]+>', '', s))
+    return html.unescape(re.sub(r'<!--.*?-->|</?[a-zA-Z][^>]*>', '', s, flags=re.S))
 
 
 def read(path):

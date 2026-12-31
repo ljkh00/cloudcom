@@ -21,3 +21,4 @@ Desktop.ini
 # Uncomment if you add a CSS build step later
 # node_modules/
 # dist/
+__pycache__/

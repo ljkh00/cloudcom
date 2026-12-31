@@ -361,7 +361,7 @@
         <p>Run this from the folder containing your <code>docker-compose.yml</code> file.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>docker compose ps</pre>
+          <pre data-replay='{"do": "bash", "expect": ["cloudeats-backend", "cloudeats-db", "cloudeats-redis", "cloudeats-mongo"]}'>docker compose ps</pre>
         </div>
         <div class="out-label">Expected — 4 containers, all Up</div>
         <div class="exp-out">NAME                  STATUS    PORTS
@@ -392,7 +392,7 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
       <div class="step-body">
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — run from backend/ folder</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>cd backend
+  <pre data-replay='{"do": "bash", "expect": ["auth.js.monolith"]}'>cd backend
 cp server.js server.js.monolith
 cp auth.js auth.js.monolith
 ls -la server.js* auth.js*</pre>
@@ -408,7 +408,7 @@ ls -la server.js* auth.js*</pre>
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — optional: list the routes you really have</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>grep -nE <span class="cv">"app\.(get|post|use)"</span> server.js
+  <pre data-replay='{"do": "bash", "expect": ["/api/menu", "/register"]}'>grep -nE <span class="cv">"app\.(get|post|use)"</span> server.js
 grep -nE <span class="cv">"router\.(get|post)"</span> auth.js</pre>
 </div>
 <div class="out-label">You should see these (line numbers will differ)</div>
@@ -467,7 +467,7 @@ auth.js:   router.post('/login' ...)</div>
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">backend/server.js — add comment headers only</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm">// ════════════════════════════════════════════════════</span>
+  <pre data-replay='{"do": "edit", "files": ["backend/server.js"], "edit": {"after": "require\\(&#39;./auth&#39;\\)"}}'><span class="cm">// ════════════════════════════════════════════════════</span>
 <span class="cm">// 🟢 USER SERVICE ZONE  →  services/user-service/</span>
 <span class="cm">//    Deps: express · mysql2 · bcrypt · cors</span>
 <span class="cm">//    DB:   MySQL  (users table)</span>
@@ -529,7 +529,7 @@ auth.js:   router.post('/login' ...)</div>
         <p>Run from the folder that contains your <code>docker-compose.yml</code> — the project root.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>mkdir -p services/user-service/src
+          <pre data-replay='{"do": "bash", "in": "."}'>mkdir -p services/user-service/src
 mkdir -p services/menu-service/src
 mkdir -p services/order-service/src
 
@@ -589,7 +589,7 @@ services/order-service/src/</div>
 <p>Create a new file: <code>services/user-service/package.json</code></p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/user-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>{
+  <pre data-replay='{"do": "write", "files": ["services/user-service/package.json"]}'>{
   <span class="ca">"name"</span>: <span class="cv">"user-service"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats User &amp; Auth Service"</span>,
@@ -622,7 +622,7 @@ services/order-service/src/</div>
 <p>Create <code>services/user-service/src/server.js</code> and paste the <strong>whole file</strong> below. <code>register</code> and <code>login</code> are the same logic you wrote in <code>backend/auth.js</code> (Lab 3.2) — only the wrapper changed. <code>GET /api/users/:id</code> is <strong>new</strong>: the Order Service will call it in Part 8.</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/user-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
+  <pre data-replay='{"do": "write", "files": ["services/user-service/src/server.js"]}'><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> mysql   = require(<span class="cv">'mysql2/promise'</span>);
 <span class="ck">const</span> bcrypt  = require(<span class="cv">'bcrypt'</span>);
 <span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
@@ -771,7 +771,7 @@ app.listen(PORT, () =&gt;
       <div class="step-body">
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — from services/user-service/</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>cd services/user-service
+          <pre data-replay='{"do": "bash", "until": "Running on", "in": "."}'>cd services/user-service
 npm install
 node src/server.js</pre>
         </div>
@@ -816,7 +816,7 @@ node src/server.js</pre>
         <p>Create <code>services/menu-service/package.json</code>. Menu Service reads data only — it uses MySQL and nothing else.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/menu-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>{
+          <pre data-replay='{"do": "write", "files": ["services/menu-service/package.json"]}'>{
   <span class="ca">"name"</span>: <span class="cv">"menu-service"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats Menu &amp; Catalogue Service"</span>,
@@ -842,7 +842,7 @@ node src/server.js</pre>
 <p>Create <code>services/menu-service/src/server.js</code> and paste the whole file. Two routes are moved from <code>backend/server.js</code> (Lab 3.1); <code>GET /api/menu/:id</code> is new.</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
+  <pre data-replay='{"do": "write", "files": ["services/menu-service/src/server.js"]}'><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> mysql   = require(<span class="cv">'mysql2/promise'</span>);
 <span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
 
@@ -952,7 +952,7 @@ app.listen(PORT, () =&gt;
       <div class="step-body">
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/order-service/package.json</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>{
+  <pre data-replay='{"do": "write", "files": ["services/order-service/package.json"]}'>{
   <span class="ca">"name"</span>: <span class="cv">"order-service"</span>,
   <span class="ca">"version"</span>: <span class="cv">"1.0.0"</span>,
   <span class="ca">"description"</span>: <span class="cv">"CloudEats Cart &amp; Order Fulfilment Service"</span>,
@@ -979,7 +979,7 @@ app.listen(PORT, () =&gt;
 <p>Create <code>services/order-service/src/server.js</code> and paste the whole file. Read it top to bottom: it is Lab 4.2 turned into routes — <code>SET ... EX</code> becomes <code>POST /api/cart/:userId/items</code>, <code>insertOne</code> + <code>DEL</code> becomes <code>POST /api/orders</code>.</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/order-service/src/server.js</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
+  <pre data-replay='{"do": "write", "files": ["services/order-service/src/server.js"]}'><span class="ck">const</span> express = require(<span class="cv">'express'</span>);
 <span class="ck">const</span> { MongoClient } = require(<span class="cv">'mongodb'</span>);
 <span class="ck">const</span> redis   = require(<span class="cv">'redis'</span>);
 <span class="ck">const</span> cors    = require(<span class="cv">'cors'</span>);
@@ -1171,7 +1171,7 @@ app.listen(PORT, () =&gt;
 <p>Add these three service blocks to your existing <code>docker-compose.yml</code>, under <code>services:</code>, next to your existing <code>db</code>, <code>redis</code> and <code>mongo</code> blocks (same two-space indentation). 🟢 Beginners: add only <code>user-service</code>.</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">docker-compose.yml — add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>  user-service:
+  <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"replace": "^  backend:", "until": "restart: on-failure"}}'>  user-service:
     build: ./services/user-service
     container_name: cloudeats-user-service
     ports:
@@ -1253,7 +1253,7 @@ app.listen(PORT, () =&gt;
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">docker-compose.yml — db: already has this from Lab 3.1 (check, do not edit)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>  db:
+  <pre data-replay='{"skip": "already there since Lab 3.1"}'>  db:
     <span class="cm"># ...image, environment, volumes already there...</span>
     healthcheck:
       test: [<span class="cv">"CMD"</span>, <span class="cv">"mysqladmin"</span>, <span class="cv">"ping"</span>, <span class="cv">"-h"</span>, <span class="cv">"localhost"</span>, <span class="cv">"-u"</span>, <span class="cv">"root"</span>, <span class="cv">"-prootpassword"</span>]
@@ -1263,7 +1263,7 @@ app.listen(PORT, () =&gt;
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing mongo: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>  mongo:
+  <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"lines": "3-7", "after": "container_name: cloudeats-mongo"}}'>  mongo:
     <span class="cm"># ...keep your existing image, ports, volumes, networks unchanged...</span>
     healthcheck:
       test: [<span class="cv">"CMD"</span>, <span class="cv">"mongosh"</span>, <span class="cv">"--quiet"</span>, <span class="cv">"--eval"</span>, <span class="cv">"db.adminCommand('ping')"</span>]
@@ -1273,7 +1273,7 @@ app.listen(PORT, () =&gt;
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">docker-compose.yml — append to existing redis: service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>  redis:
+  <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"lines": "3-7", "after": "container_name: cloudeats-redis"}}'>  redis:
     <span class="cm"># ...keep your existing image, ports, networks unchanged...</span>
     healthcheck:
       test: [<span class="cv">"CMD"</span>, <span class="cv">"redis-cli"</span>, <span class="cv">"ping"</span>]
@@ -1302,7 +1302,7 @@ app.listen(PORT, () =&gt;
         <p>Each service needs its own <code>Dockerfile</code> at the service root. All three use the same pattern — only the service name in the label differs.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">services/user-service/Dockerfile  (repeat for menu + order)</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>FROM node:<span class="cp">22</span>-alpine
+          <pre data-replay='{"do": "write", "files": ["services/user-service/Dockerfile", "services/menu-service/Dockerfile", "services/order-service/Dockerfile"]}'>FROM node:<span class="cp">22</span>-alpine
 
 <span class="cm"># Set working directory inside container</span>
 WORKDIR /app
@@ -1365,7 +1365,7 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
       Save the download next to your own file and run the command below. Service order, blank lines and comments may differ — look for <strong>missing</strong> lines such as <code>networks:</code>, <code>healthcheck:</code> or the <code>DB_*</code> names.
       <div class="code-block" style="margin-top:.5rem;">
         <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre>diff docker-compose.yml lab5.1_docker-compose.yml</pre>
+        <pre data-replay='{"do": "compare", "same_as": "week05/lab5.1_docker-compose.yml"}'>diff docker-compose.yml lab5.1_docker-compose.yml</pre>
       </div>
       No output means they match exactly. Otherwise each line starting with <code>&lt;</code> is yours and <code>&gt;</code> is the checkpoint file.
     </div>
@@ -1392,7 +1392,7 @@ CMD [<span class="cv">"node"</span>, <span class="cv">"src/server.js"</span>]</p
       <div class="step-body">
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — project root</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm"># Stop old containers (including the old backend) and rebuild with the new services</span>
+  <pre data-replay='{"do": "bash", "in": "."}'><span class="cm"># Stop old containers (including the old backend) and rebuild with the new services</span>
 docker compose down --remove-orphans
 docker compose up --build -d
 
@@ -1431,7 +1431,7 @@ cloudeats-order-service   Up              0.0.0.0:3003-&gt;3003/tcp</div>
       <div class="step-body">
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash — health checks for all 3 services</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre>curl http://localhost:3001/health
+          <pre data-replay='{"do": "bash", "expect": ["user-service", "menu-service", "order-service"], "wait": "http://localhost:3003/health"}'>curl http://localhost:3001/health
 curl http://localhost:3002/health
 curl http://localhost:3003/health</pre>
         </div>
@@ -1459,7 +1459,7 @@ curl http://localhost:3003/health</pre>
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — User Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm"># ── User Service: register, login, look up a user</span>
+  <pre data-replay='{"do": "bash", "expect": ["Login successful", "ali@example.com"]}'><span class="cm"># ── User Service: register, login, look up a user</span>
 curl -s -X POST http://localhost:3001/api/auth/register \
   -H <span class="cv">"Content-Type: application/json"</span> \
   -d <span class="cv">'{"email":"lab51@example.com","password":"SecurePass1","full_name":"Lab Five"}'</span>
@@ -1474,7 +1474,7 @@ curl -s http://localhost:3001/api/users/1</pre>
 {"id":1,"email":"ali@example.com","full_name":"Ali Hassan","phone":"0123456789","created_at":"..."}</div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — Menu Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm"># ── Menu Service  (Average + Advanced)</span>
+  <pre data-replay='{"do": "bash", "expect": ["Nasi Lemak Special", "Teh Tarik"]}'><span class="cm"># ── Menu Service  (Average + Advanced)</span>
 curl -s http://localhost:3002/api/menu/1
 curl -s http://localhost:3002/api/menu/category/Beverages</pre>
 </div>
@@ -1483,7 +1483,7 @@ curl -s http://localhost:3002/api/menu/category/Beverages</pre>
 {"success":true,"data":[{"id":7,"name":"Milo Ais", ...},{"id":6,"name":"Teh Tarik", ...}]}</div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash — Order Service</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm"># ── Order Service  (Average + Advanced): cart -&gt; checkout -&gt; history</span>
+  <pre data-replay='{"do": "bash", "expect": ["Order placed", "\"total\":16"]}'><span class="cm"># ── Order Service  (Average + Advanced): cart -&gt; checkout -&gt; history</span>
 curl -s -X POST http://localhost:3003/api/cart/1/items \
   -H <span class="cv">"Content-Type: application/json"</span> \
   -d <span class="cv">'{"name":"Nasi Lemak","qty":2,"price":8}'</span>
@@ -1526,7 +1526,7 @@ curl -s http://localhost:3003/api/orders/user/1</pre>
         <p>This test proves the microservices separation actually works — stopping one service must not affect the others.</p>
         <div class="code-block">
           <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-          <pre><span class="cm"># Stop order-service only</span>
+          <pre data-replay='{"do": "bash", "expect": ["\"service\":\"user-service\"", "\"service\":\"menu-service\""], "fails": true}'><span class="cm"># Stop order-service only</span>
 docker compose stop order-service
 
 <span class="cm"># User Service and Menu Service should still respond</span>
@@ -1580,7 +1580,7 @@ docker compose start order-service</pre>
 </div>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre><span class="cm"># Scale menu-service to 2 running instances</span>
+  <pre data-replay='{"do": "bash", "expect": ["menu-service-2", "\"service\":\"menu-service\""], "pre": "cd ~/cloudeats-app &amp;&amp; cp docker-compose.yml ~/compose.bak &amp;&amp; sed -i -e &#39;/container_name: cloudeats-menu-service/d&#39; -e &#39;s/3002:3002/3010-3019:3002/&#39; docker-compose.yml"}'><span class="cm"># Scale menu-service to 2 running instances</span>
 docker compose up -d --scale menu-service=2
 
 <span class="cm"># Confirm 2 menu-service containers appear</span>
@@ -1622,7 +1622,7 @@ cloudeats-menu-service-2   Up    0.0.0.0:3011-&gt;3002/tcp</div>
 <p>In <code>services/order-service/src/server.js</code>, add the block below to <code>POST /api/orders</code> — <strong>after</strong> the <code>ordersDb</code> check and <strong>before</strong> the existing <code>try {</code>. Paste <strong>only</strong> the block that starts at <code>// ── Part 8</code>; everything else in the handler stays as it was in Part 5.</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">services/order-service/src/server.js — insert inside POST /api/orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>  <span class="cm">// ... your existing userId and ordersDb checks stay exactly as they are ...</span>
+  <pre data-replay='{"do": "edit", "files": ["services/order-service/src/server.js"], "edit": {"lines": "3-20", "before": "let items = req\\.body\\.items", "shift": -1}}'>  <span class="cm">// ... your existing userId and ordersDb checks stay exactly as they are ...</span>
 
   <span class="cm">// ── Part 8 (Advanced): verify the user exists by asking the User Service</span>
   <span class="ck">try</span> {
@@ -1648,7 +1648,7 @@ cloudeats-menu-service-2   Up    0.0.0.0:3011-&gt;3002/tcp</div>
 <p>Rebuild only that service, then test both outcomes:</p>
 <div class="code-block">
   <div class="code-hd"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-  <pre>docker compose up -d --build order-service
+  <pre data-replay='{"do": "bash", "expect": ["Order placed", "User not found"], "pre": "cp ~/compose.bak docker-compose.yml &amp;&amp; docker compose up -d --remove-orphans"}'>docker compose up -d --build order-service
 
 <span class="cm"># A user that exists -&gt; order placed (add something to the cart first)</span>
 curl -s -X POST http://localhost:3003/api/cart/1/items -H <span class="cv">"Content-Type: application/json"</span> -d <span class="cv">'{"name":"Teh Tarik","qty":1,"price":3}'</span>
@@ -1696,7 +1696,7 @@ curl -s -X POST http://localhost:3003/api/orders -H <span class="cv">"Content-Ty
             <strong style="color:var(--text)">Push your lab files</strong> into the repo — your HTML notes, screenshots, and any code you wrote for the lab.
             <div class="code-block" style="margin:.5rem 0 0">
               <div class="code-hd"><span class="code-lang">bash</span></div>
-              <pre>git init
+              <pre data-replay='{"skip": "portfolio repo, not part of the app"}'>git init
 git add .
 git commit -m "Lab 5.1 - Microservices split notes and screenshots"
 git branch -M main

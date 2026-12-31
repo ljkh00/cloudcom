@@ -388,7 +388,7 @@
 
           <div class="code-block yaml-block">
             <div class="code-header"><span class="code-lang">yaml · Add inside services:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cm">  # ── Add these two services ─────────────────────</span>
+            <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"before": "^volumes:"}}'><span class="cm">  # ── Add these two services ─────────────────────</span>
 
   <span class="cc">redis:</span>
     <span class="ck">image:</span> <span class="cv">redis:8-alpine</span>
@@ -412,7 +412,7 @@
           <p>Also add <code>mongo-data</code> to the <code>volumes:</code> section at the bottom of the file:</p>
           <div class="code-block yaml-block">
             <div class="code-header"><span class="code-lang">yaml · Under volumes:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">volumes:</span>
+            <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"lines": "3", "after": "^  mysql-data:"}}'><span class="ck">volumes:</span>
   <span class="cv">mysql-data:</span>    <span class="cm"># already exists</span>
   <span class="cv">mongo-data:</span>    <span class="cm"># ← add this line</span></pre>
           </div>
@@ -430,7 +430,7 @@
           <p style="margin-top:0.85rem">Start the new services:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker compose up -d redis mongo</pre>
+            <pre data-replay='{"do": "bash"}'>docker compose up -d redis mongo</pre>
           </div>
 
           <div class="out-label">Verify all containers are running</div>
@@ -489,7 +489,7 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
         <div class="step-body">
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker exec -it cloudeats-redis redis-cli</pre>
+            <pre data-replay='{"do": "shell"}'>docker exec -it cloudeats-redis redis-cli</pre>
           </div>
 
           <div class="out-label">You should see the Redis prompt</div>
@@ -518,14 +518,14 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
           <p>Ali adds Nasi Lemak and Teh Tarik to his cart. Store the cart:</p>
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">Redis shell · Store the cart</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cr">SET</span> cart:user1 <span class="cv">'{"items":[{"name":"Nasi Lemak","qty":2,"price":8.00},{"name":"Teh Tarik","qty":1,"price":3.00}],"total":19.00}'</span></pre>
+            <pre data-replay='{"do": "redis", "expect": ["OK"]}'><span class="cr">SET</span> cart:user1 <span class="cv">'{"items":[{"name":"Nasi Lemak","qty":2,"price":8.00},{"name":"Teh Tarik","qty":1,"price":3.00}],"total":19.00}'</span></pre>
           </div>
           <div class="expected-out redis-out">OK</div>
 
           <p style="margin-top:0.85rem">Read the cart back:</p>
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">Redis shell · Read the cart</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cr">GET</span> cart:user1</pre>
+            <pre data-replay='{"do": "redis", "expect": ["Teh Tarik"]}'><span class="cr">GET</span> cart:user1</pre>
           </div>
           <div class="expected-out redis-out">"{\"items\":[{\"name\":\"Nasi Lemak\",\"qty\":2,\"price\":8.00},{\"name\":\"Teh Tarik\",\"qty\":1,\"price\":3.00}],\"total\":19.00}"</div>
 
@@ -556,20 +556,20 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
           <p>Overwrite the cart with an expiry time of 60 seconds, so you can watch it disappear:</p>
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">Redis shell · Set cart with 60-second TTL</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cr">SET</span> cart:user1 <span class="cv">'{"items":[{"name":"Nasi Lemak","qty":2,"price":8.00}],"total":16.00}'</span> <span class="cr">EX</span> <span class="cn">60</span></pre>
+            <pre data-replay='{"do": "redis", "expect": ["OK"]}'><span class="cr">SET</span> cart:user1 <span class="cv">'{"items":[{"name":"Nasi Lemak","qty":2,"price":8.00}],"total":16.00}'</span> <span class="cr">EX</span> <span class="cn">60</span></pre>
           </div>
 
           <p style="margin-top:0.75rem">Check how many seconds are left:</p>
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">Redis shell · Check remaining seconds</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cr">TTL</span> cart:user1</pre>
+            <pre data-replay='{"do": "redis"}'><span class="cr">TTL</span> cart:user1</pre>
           </div>
           <div class="expected-out redis-out">(integer) 54</div>
 
           <p style="margin-top:0.75rem">Run <code>TTL cart:user1</code> a few more times — watch the number count down. After 60 seconds, run <code>GET cart:user1</code>:</p>
           <div class="code-block redis-block">
             <div class="code-header"><span class="code-lang">Redis shell · After expiry</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="cr">GET</span> cart:user1</pre>
+            <pre data-replay='{"skip": "needs a 60 second wait"}'><span class="cr">GET</span> cart:user1</pre>
           </div>
           <div class="expected-out redis-out">(nil)</div>
 
@@ -631,7 +631,7 @@ cloudeats-redis       Up        0.0.0.0:6379->6379/tcp</div>
         <div class="step-body">
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">bash · Open a new terminal tab first</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker exec -it cloudeats-mongo mongosh</pre>
+            <pre data-replay='{"do": "shell"}'>docker exec -it cloudeats-mongo mongosh</pre>
           </div>
 
           <div class="out-label">You'll see the MongoDB shell prompt</div>
@@ -642,7 +642,7 @@ test></div>
           <p style="margin-top:0.75rem">Switch to the CloudEats database (MongoDB creates it automatically if it doesn't exist):</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre><span class="ck">use</span> cloudeats_db</pre>
+            <pre data-replay='{"do": "mongosh"}'><span class="ck">use</span> cloudeats_db</pre>
           </div>
           <div class="expected-out mongo-out">switched to db cloudeats_db
 cloudeats_db></div>
@@ -665,7 +665,7 @@ cloudeats_db></div>
           <p>Ali places his order. The entire order — including all items — goes into one document:</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh · Insert one order</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>db.orders.insertOne({
+            <pre data-replay='{"do": "mongosh", "expect": ["acknowledged: true"]}'>db.orders.insertOne({
   userId: <span class="cn">1</span>,
   customerName: <span class="cv">"Ali Hassan"</span>,
   items: [
@@ -691,7 +691,7 @@ cloudeats_db></div>
           <p style="margin-top:0.85rem">Read the order back — see the full document:</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh · Find all orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>db.orders.find().pretty()</pre>
+            <pre data-replay='{"do": "mongosh", "expect": ["Ali Hassan"]}'>db.orders.find().pretty()</pre>
           </div>
 
           <div class="what-happened green">
@@ -720,7 +720,7 @@ cloudeats_db></div>
           <p>The restaurant confirms the order. Update the status field:</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh · Update order status</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>db.orders.updateOne(
+            <pre data-replay='{"do": "mongosh", "expect": ["modifiedCount: 1"]}'>db.orders.updateOne(
   { userId: <span class="cn">1</span> },
   { <span class="ck">$set</span>: { status: <span class="cv">"confirmed"</span> } }
 )</pre>
@@ -730,7 +730,7 @@ cloudeats_db></div>
           <p style="margin-top:0.85rem">Now add a status history entry so the customer can track their order:</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh · Push a history entry into the order</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>db.orders.updateOne(
+            <pre data-replay='{"do": "mongosh", "expect": ["modifiedCount: 1"]}'>db.orders.updateOne(
   { userId: <span class="cn">1</span> },
   { <span class="ck">$push</span>: {
       statusHistory: {
@@ -744,7 +744,7 @@ cloudeats_db></div>
           <p style="margin-top:0.75rem">Read the order again to see both changes:</p>
           <div class="code-block mongo-block">
             <div class="code-header"><span class="code-lang">mongosh</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>db.orders.find({ userId: <span class="cn">1</span> }).pretty()</pre>
+            <pre data-replay='{"do": "mongosh", "expect": ["statusHistory"]}'>db.orders.find({ userId: <span class="cn">1</span> }).pretty()</pre>
           </div>
 
           <div class="what-happened green">
@@ -810,7 +810,7 @@ cloudeats_db></div>
               <div class="flow-desc">Siti adds Roti Canai to her cart.</div>
               <div class="code-block redis-block" style="margin-top:0.4rem">
                 <div class="code-header"><span class="code-lang">redis-cli</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-                <pre><span class="cr">SET</span> cart:user2 <span class="cv">'{"items":[{"name":"Roti Canai","qty":2,"price":3.50}],"total":7.00}'</span> <span class="cr">EX</span> <span class="cn">3600</span></pre>
+                <pre data-replay='{"do": "redis", "expect": ["OK"]}'><span class="cr">SET</span> cart:user2 <span class="cv">'{"items":[{"name":"Roti Canai","qty":2,"price":3.50}],"total":7.00}'</span> <span class="cr">EX</span> <span class="cn">3600</span></pre>
               </div>
             </div>
           </div>
@@ -822,7 +822,7 @@ cloudeats_db></div>
               <div class="flow-desc">She reviews her cart before checking out.</div>
               <div class="code-block redis-block" style="margin-top:0.4rem">
                 <div class="code-header"><span class="code-lang">redis-cli</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-                <pre><span class="cr">GET</span> cart:user2</pre>
+                <pre data-replay='{"do": "redis", "expect": ["Roti Canai"]}'><span class="cr">GET</span> cart:user2</pre>
               </div>
             </div>
           </div>
@@ -834,7 +834,7 @@ cloudeats_db></div>
               <div class="flow-desc">She confirms the order. The cart contents become a permanent MongoDB document.</div>
               <div class="code-block mongo-block" style="margin-top:0.4rem">
                 <div class="code-header"><span class="code-lang">mongosh</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-                <pre>db.orders.insertOne({
+                <pre data-replay='{"do": "mongosh", "expect": ["acknowledged: true"]}'>db.orders.insertOne({
   userId: <span class="cn">2</span>,
   customerName: <span class="cv">"Siti Aminah"</span>,
   items: [{ name: <span class="cv">"Roti Canai"</span>, qty: <span class="cn">2</span>, price: <span class="cn">3.50</span> }],
@@ -853,7 +853,7 @@ cloudeats_db></div>
               <div class="flow-desc">Checkout complete — delete the cart. Redis is cleared immediately.</div>
               <div class="code-block redis-block" style="margin-top:0.4rem">
                 <div class="code-header"><span class="code-lang">redis-cli</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-                <pre><span class="cr">DEL</span> cart:user2
+                <pre data-replay='{"do": "redis", "expect": ["1"]}'><span class="cr">DEL</span> cart:user2
 <span class="cr">GET</span> cart:user2   <span class="cm"># should return (nil)</span></pre>
               </div>
             </div>
@@ -866,7 +866,7 @@ cloudeats_db></div>
               <div class="flow-desc">The order is still here — permanently stored. Update its status as the kitchen works.</div>
               <div class="code-block mongo-block" style="margin-top:0.4rem">
                 <div class="code-header"><span class="code-lang">mongosh</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-                <pre>db.orders.updateOne(
+                <pre data-replay='{"do": "mongosh", "expect": ["preparing"]}'>db.orders.updateOne(
   { userId: <span class="cn">2</span> },
   { <span class="ck">$set</span>: { status: <span class="cv">"preparing"</span> } }
 )
@@ -1023,7 +1023,7 @@ db.orders.find({ userId: <span class="cn">2</span> }).pretty()</pre>
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">Set a cart with a 10-second TTL, watch it disappear, then try to GET it:</p>
       <div class="code-block redis-block">
         <div class="code-header"><span class="code-lang">redis-cli</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cr">SET</span> cart:test <span class="cv">"test data"</span> <span class="cr">EX</span> <span class="cn">10</span>
+        <pre data-replay='{"do": "redis", "expect": ["OK"]}'><span class="cr">SET</span> cart:test <span class="cv">"test data"</span> <span class="cr">EX</span> <span class="cn">10</span>
 <span class="cm"># Run TTL every 2 seconds — watch it count down</span>
 <span class="cr">TTL</span> cart:test
 <span class="cm"># After 10 seconds:</span>
@@ -1035,7 +1035,7 @@ db.orders.find({ userId: <span class="cn">2</span> }).pretty()</pre>
       <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem">Insert two more orders, then filter by status — like a WHERE clause, but for documents:</p>
       <div class="code-block mongo-block">
         <div class="code-header"><span class="code-lang">mongosh</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">// Add a delivered order</span>
+        <pre data-replay='{"do": "mongosh", "expect": ["delivered"]}'><span class="cm">// Add a delivered order</span>
 db.orders.insertOne({ userId: <span class="cn">3</span>, status: <span class="cv">"delivered"</span>, total: <span class="cn">45.00</span>, items: [], placedAt: <span class="ck">new</span> Date() })
 
 <span class="cm">// Find only pending orders</span>

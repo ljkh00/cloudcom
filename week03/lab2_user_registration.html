@@ -301,7 +301,7 @@
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">sql · Append to backend/init.sql — users table</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">-- ── USERS TABLE ────────────────────────────────────────────────</span>
+            <pre data-replay='{"do": "append", "files": ["backend/init.sql"]}'><span class="cm">-- ── USERS TABLE ────────────────────────────────────────────────</span>
 <span class="ck">CREATE TABLE IF NOT EXISTS</span> <span class="cv">users</span> (
   <span class="cv">id</span>            <span class="cc">INT AUTO_INCREMENT PRIMARY KEY</span>,
   <span class="cv">email</span>         <span class="cc">VARCHAR(255)</span> <span class="ck">UNIQUE NOT NULL</span>,        <span class="cm">-- No duplicate accounts</span>
@@ -344,7 +344,7 @@
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">sql · Append to backend/init.sql — orders table</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">-- ── ORDERS TABLE ───────────────────────────────────────────────</span>
+            <pre data-replay='{"do": "append", "files": ["backend/init.sql"]}'><span class="cm">-- ── ORDERS TABLE ───────────────────────────────────────────────</span>
 <span class="ck">CREATE TABLE IF NOT EXISTS</span> <span class="cv">orders</span> (
   <span class="cv">id</span>               <span class="cc">INT AUTO_INCREMENT PRIMARY KEY</span>,
   <span class="cv">user_id</span>          <span class="cc">INT</span> <span class="ck">NOT NULL</span>,
@@ -366,7 +366,7 @@
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Apply New Tables to Running Database</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Method A: Run SQL directly against the running container (recommended)</span>
+            <pre data-replay='{"do": "bash", "expect": ["users", "orders"]}'><span class="cm"># Method A: Run SQL directly against the running container (recommended)</span>
 <span class="cm"># — keeps existing menu_items data intact</span>
 docker exec -i cloudeats-db mysql \
   -u cloudeats_user -pcloudeats_password cloudeats_db \
@@ -426,7 +426,7 @@ docker exec -it cloudeats-db mysql \
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">json · backend/package.json — Updated</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>{
+            <pre data-replay='{"do": "write", "files": ["backend/package.json"]}'>{
   <span class="ck">"name"</span>: <span class="cs">"cloudeats-backend"</span>,
   <span class="ck">"version"</span>: <span class="cs">"1.0.0"</span>,
   <span class="ck">"scripts"</span>: { <span class="ck">"start"</span>: <span class="cs">"node server.js"</span> },
@@ -441,7 +441,7 @@ docker exec -it cloudeats-db mysql \
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Rebuild Backend Container</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Rebuild the backend image (installs bcrypt during build)</span>
+            <pre data-replay='{"do": "bash", "expect": ["bcrypt version"]}'><span class="cm"># Rebuild the backend image (installs bcrypt during build)</span>
 docker compose up -d --build backend
 
 <span class="cm"># Confirm bcrypt is installed inside the container</span>
@@ -485,7 +485,7 @@ docker exec cloudeats-backend node -e "const b = require('bcrypt'); console.log(
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">javascript · backend/auth.js</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="ck">const</span> express = <span class="cv">require</span>(<span class="cs">'express'</span>);
+            <pre data-replay='{"do": "write", "files": ["backend/auth.js"]}'><span class="ck">const</span> express = <span class="cv">require</span>(<span class="cs">'express'</span>);
 <span class="ck">const</span> bcrypt  = <span class="cv">require</span>(<span class="cs">'bcrypt'</span>);
 <span class="ck">const</span> db      = <span class="cv">require</span>(<span class="cs">'./db'</span>);
 
@@ -596,7 +596,7 @@ module.exports = router;</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">javascript · Add to backend/server.js</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm">// Add this near the top, after existing requires:</span>
+            <pre data-replay='{"do": "edit", "files": ["backend/server.js"], "edit": [{"lines": "2", "after": "require\\(&#39;./db&#39;\\)"}, {"lines": "5", "after": "express\\.json\\(\\)"}]}'><span class="cm">// Add this near the top, after existing requires:</span>
 <span class="ck">const</span> authRoutes = <span class="cv">require</span>(<span class="cs">'./auth'</span>);
 
 <span class="cm">// Add this after app.use(express.json()):</span>
@@ -610,7 +610,7 @@ app.<span class="cv">use</span>(<span class="cs">'/api/auth'</span>, authRoutes)
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Rebuild and Restart Backend</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>docker compose up -d --build backend
+            <pre data-replay='{"do": "bash", "expect": ["MySQL connected"]}'>docker compose up -d --build backend
 docker compose logs -f backend</pre>
           </div>
 
@@ -639,13 +639,13 @@ cloudeats-backend | CloudEats backend running on port 3000</div>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>mkdir -p backend/public
+            <pre data-replay='{"do": "bash"}'>mkdir -p backend/public
 touch backend/public/register.html</pre>
           </div>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">html · backend/public/register.html</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre>&lt;!DOCTYPE html&gt;
+            <pre data-replay='{"do": "write", "files": ["backend/public/register.html"]}'>&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
@@ -763,7 +763,7 @@ touch backend/public/register.html</pre>
 
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Register via curl</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Register User 1 — Ali Hassan</span>
+            <pre data-replay='{"do": "bash", "expect": ["\"userId\": 1", "\"userId\": 2"], "wait": "http://localhost:3000/health"}'><span class="cm"># Register User 1 — Ali Hassan</span>
 curl -s -X POST http://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"ali@example.com","password":"SecurePass1","full_name":"Ali Hassan","phone":"0123456789"}' \
@@ -790,7 +790,7 @@ curl -s -X POST http://localhost:3000/api/auth/register \
           <p style="margin-top:0.75rem"><strong>Test duplicate email (UNIQUE constraint in action):</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Test Duplicate Email</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Try registering Ali again with the same email</span>
+            <pre data-replay='{"do": "bash", "expect": ["Email already registered"]}'><span class="cm"># Try registering Ali again with the same email</span>
 curl -s -X POST http://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"ali@example.com","password":"DifferentPass","full_name":"Ali Clone"}' \
@@ -820,7 +820,7 @@ curl -s -X POST http://localhost:3000/api/auth/register \
         <div class="step-body">
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Inspect Users Table in MySQL</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Connect to MySQL shell</span>
+            <pre data-replay='{"do": "shell", "expect": ["$2b$10$", "ali@example.com"]}'><span class="cm"># Connect to MySQL shell</span>
 docker exec -it cloudeats-db mysql -u cloudeats_user -pcloudeats_password cloudeats_db
 
 <span class="cm"># Inside MySQL — check the password_hash column</span>
@@ -859,7 +859,7 @@ SELECT id, email, password_hash, full_name, created_at FROM users\G</pre>
           <p style="margin-top:0.85rem"><strong>Test login via curl:</strong></p>
           <div class="code-block">
             <div class="code-header"><div class="code-lang">bash · Test Login Endpoint</div><button class="copy-btn" onclick="copyCode(this, event)">Copy</button></div>
-            <pre><span class="cm"># Correct credentials</span>
+            <pre data-replay='{"do": "bash", "expect": ["Login successful", "Invalid credentials"]}'><span class="cm"># Correct credentials</span>
 curl -s -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"ali@example.com","password":"SecurePass1"}' \

@@ -321,7 +321,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Where are you right now?</span>
+        <pre data-replay='{"do": "bash", "expect": ["docker-compose.yml"]}'><span class="cm"># Where are you right now?</span>
 <span class="ca">pwd</span>
 <span class="cm"># Expected: something like /home/yourname or /Users/yourname</span>
 
@@ -337,7 +337,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Check Git is installed</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Check Git is installed</span>
 <span class="ca">git --version</span></pre>
       </div>
       <div class="out-label">What you should see</div>
@@ -367,7 +367,7 @@ section{margin-bottom:2.25rem;}
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; replace with your real name and email</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git config --global user.name "Your Full Name"</span>
+        <pre data-replay='{"do": "bash", "expect": ["user.name"]}'><span class="ca">git config --global user.name "Your Full Name"</span>
 <span class="ca">git config --global user.email "your.email@example.com"</span>
 
 <span class="cm"># Verify it saved</span>
@@ -413,7 +413,7 @@ user.email=your.email@example.com</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash", "expect": [".git"]}'><span class="ca">cd ~/cloudeats-app</span>
 
 <span class="cm"># Check whether Git is already tracking this folder</span>
 <span class="ca">ls -la | grep \.git</span></pre>
@@ -426,7 +426,7 @@ user.email=your.email@example.com</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; only run git init if .git does NOT exist</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Initialise (creates hidden .git folder — only needed once)</span>
+        <pre data-replay='{"skip": "the folder is under Git since Lab 1.1"}'><span class="cm"># Initialise (creates hidden .git folder — only needed once)</span>
 <span class="ca">git init</span>
 
 <span class="cm"># Create .gitignore BEFORE your first commit</span>
@@ -463,7 +463,7 @@ nothing added to commit but untracked files present</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; stage and commit everything</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Stage all files (respects .gitignore automatically)</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Stage all files (respects .gitignore automatically)</span>
 <span class="ca">git add .</span>
 
 <span class="cm"># Confirm what is staged</span>
@@ -509,7 +509,7 @@ nothing added to commit but untracked files present</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; replace YOUR-USERNAME with your GitHub username</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Link local repo to GitHub remote (origin = the nickname for GitHub)</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Link local repo to GitHub remote (origin = the nickname for GitHub)</span>
 <span class="ca">git remote add origin https://github.com/YOUR-USERNAME/cloudeats-app.git</span>
 
 <span class="cm"># Rename default branch to 'main' (if it is still 'master')</span>
@@ -564,7 +564,7 @@ Branch 'main' set up to track remote branch 'main' from 'origin'.</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; confirm remote is configured correctly</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git remote -v</span></pre>
+        <pre data-replay='{"do": "bash", "expect": ["origin"]}'><span class="ca">git remote -v</span></pre>
       </div>
       <div class="out-label">What you should see</div>
       <div class="exp-out">origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (fetch)
@@ -597,7 +597,7 @@ origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (push)</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash", "expect": ["* feature/add-laksa-to-menu"]}'><span class="ca">cd ~/cloudeats-app</span>
 <span class="ca">pwd</span>
 <span class="cm"># Confirm: ~/cloudeats-app</span>
 
@@ -647,7 +647,7 @@ origin  https://github.com/YOUR-USERNAME/cloudeats-app.git (push)</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; append the laksa item to init.sql</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cat &gt;&gt; backend/init.sql &lt;&lt; 'EOF'</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">cat &gt;&gt; backend/init.sql &lt;&lt; 'EOF'</span>
 
 <span class="cm">-- Laksa (added in Lab 6.1)</span>
 <span class="cv">INSERT INTO menu_items (name, category, price, description, badge)
@@ -662,7 +662,7 @@ VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tof
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; verify the file was changed</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># See what changed since the last commit</span>
+        <pre data-replay='{"do": "bash", "expect": ["Laksa"]}'><span class="cm"># See what changed since the last commit</span>
 <span class="ca">git diff backend/init.sql</span></pre>
       </div>
       <div class="out-label">What you should see (abbreviated)</div>
@@ -707,7 +707,7 @@ VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tof
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">pwd</span>
+        <pre data-replay='{"do": "bash", "expect": ["init.sql"]}'><span class="ca">pwd</span>
 <span class="cm"># Confirm: ~/cloudeats-app</span>
 
 <span class="cm"># Always check before staging</span>
@@ -721,7 +721,7 @@ Changes not staged for commit:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Stage specifically the file you changed</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Stage specifically the file you changed</span>
 <span class="ca">git add backend/init.sql</span>
 
 <span class="cm"># Confirm it is staged (green = ready to commit)</span>
@@ -735,7 +735,7 @@ Changes to be committed:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Commit with a clear, imperative message</span>
+        <pre data-replay='{"do": "bash", "expect": ["Add Laksa"]}'><span class="cm"># Commit with a clear, imperative message</span>
 <span class="ca">git commit -m "feat(menu): Add Laksa to menu seed data
 
 - Added Laksa INSERT to backend/init.sql
@@ -776,13 +776,13 @@ a3f82b1 Initial commit: CloudEats microservices from Lab 5.1</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 1: add a column to CREATE TABLE menu_items</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre>  <span class="cp">badge</span>       VARCHAR(50),
+        <pre data-replay='{"do": "edit", "files": ["backend/init.sql"], "edit": {"lines": "2", "after": "^  badge "}}'>  <span class="cp">badge</span>       VARCHAR(50),
   <span class="cv">rating      DECIMAL(2,1) DEFAULT NULL,</span>   <span class="cm">-- add this line</span>
   <span class="cp">created_at</span>  TIMESTAMP DEFAULT CURRENT_TIMESTAMP</pre>
       </div>
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">backend/init.sql &mdash; edit 2: replace ONLY the Laksa INSERT you added in step 3.1</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cv">INSERT INTO menu_items (name, category, price, description, badge, rating)
+        <pre data-replay='{"do": "edit", "files": ["backend/init.sql"], "edit": {"replace": "^INSERT INTO menu_items \\(name, category, price, description, badge\\)$", "until": "^VALUES \\(&#39;Laksa&#39;"}}'><span class="cv">INSERT INTO menu_items (name, category, price, description, badge, rating)
 VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tofu puffs', NULL, 4.5);</span></pre>
       </div>
       <div class="trouble" onclick="toggleTrouble(this)">
@@ -792,7 +792,7 @@ VALUES ('Laksa', 'Noodles', 9.50, 'Spicy coconut noodle soup with prawns and tof
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git add backend/init.sql</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">git add backend/init.sql</span>
 <span class="ca">git commit -m "feat(menu): Add initial rating to Laksa item"</span>
 <span class="ca">git log --oneline -5</span></pre>
       </div>
@@ -815,7 +815,7 @@ a3f82b1 Initial commit: CloudEats microservices from Lab 5.1</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Push this branch to GitHub for the first time</span>
+        <pre data-replay='{"do": "bash"}'><span class="cm"># Push this branch to GitHub for the first time</span>
 <span class="cm"># --set-upstream (-u) tells Git to remember this mapping for future pushes</span>
 <span class="ca">git push -u origin feature/add-laksa-to-menu</span></pre>
       </div>
@@ -892,7 +892,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; after merging on GitHub</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Switch back to main</span>
+        <pre data-replay='{"do": "bash", "expect": ["Add initial rating"], "pre": "github_merge feature/add-laksa-to-menu"}'><span class="cm"># Switch back to main</span>
 <span class="ca">git checkout main</span>
 
 <span class="cm"># Pull the merge commit from GitHub</span>
@@ -916,7 +916,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; clean up the feature branch</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Delete the local feature branch (already merged, safe to delete)</span>
+        <pre data-replay='{"do": "bash", "expect": ["* main"]}'><span class="cm"># Delete the local feature branch (already merged, safe to delete)</span>
 <span class="ca">git branch -d feature/add-laksa-to-menu</span>
 
 <span class="cm"># Delete the remote branch on GitHub</span>
@@ -964,7 +964,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; create branch A and commit a change</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git checkout main</span>
+        <pre data-replay='{"do": "bash", "expect": ["const PORT = 3002;"]}'><span class="ca">git checkout main</span>
 
 <span class="cm"># Branch A — person sets port to 3002</span>
 <span class="ca">git checkout -b conflict/branch-a</span>
@@ -983,7 +983,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git add services/menu-service/src/server.js</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">git add services/menu-service/src/server.js</span>
 <span class="ca">git commit -m "chore(menu): Set port to 3002 for menu service"</span>
 
 <span class="cm"># Now go back to main and create a SECOND branch</span>
@@ -1016,7 +1016,7 @@ Branch 'feature/add-laksa-to-menu' set up to track remote branch from 'origin'.<
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># You are on conflict/branch-b</span>
+        <pre data-replay='{"do": "bash", "expect": ["CONFLICT"], "fails": true}'><span class="cm"># You are on conflict/branch-b</span>
 <span class="ca">git branch</span>
 <span class="cm"># Expected: * conflict/branch-b</span>
 
@@ -1035,7 +1035,7 @@ Automatic merge failed; fix conflicts and then commit the result.</div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; confirm what git status shows during a conflict</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git status</span></pre>
+        <pre data-replay='{"do": "bash", "expect": ["both modified"]}'><span class="ca">git status</span></pre>
       </div>
       <div class="out-label">What you should see</div>
       <div class="exp-out">On branch conflict/branch-b
@@ -1070,7 +1070,7 @@ Unmerged paths:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">what you will see inside server.js</span></div>
-        <pre><span class="cv">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+        <pre data-replay='{"skip": "read only"}'><span class="cv">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
 <span class="ca">const PORT = 3003;</span>
 <span class="cm">=======</span>
 <span class="cp">const PORT = 3002;</span>
@@ -1088,7 +1088,7 @@ Unmerged paths:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">services/menu-service/src/server.js &mdash; after resolving</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">const PORT = process.env.PORT || 3002;</span>
+        <pre data-replay='{"do": "edit", "files": ["services/menu-service/src/server.js"], "edit": {"lines": "1", "replace": "^&lt;&lt;&lt;&lt;&lt;&lt;&lt;", "until": "^&gt;&gt;&gt;&gt;&gt;&gt;&gt;"}}'><span class="ca">const PORT = process.env.PORT || 3002;</span>
 <span class="cm">// All three conflict marker lines deleted — file is clean</span></pre>
       </div>
 
@@ -1121,7 +1121,7 @@ Unmerged paths:
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Confirm the file no longer has conflict markers</span>
+        <pre data-replay='{"do": "bash", "expect": ["All conflicts fixed"], "fails": true}'><span class="cm"># Confirm the file no longer has conflict markers</span>
 <span class="ca">grep -nE "^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|=======|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)" services/menu-service/src/server.js</span>
 <span class="cm"># Expected: no output (empty = no markers found)</span>
 
@@ -1138,7 +1138,7 @@ All conflicts fixed but you are still merging.
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm"># Complete the merge with a descriptive commit</span>
+        <pre data-replay='{"do": "bash", "expect": ["resolve PORT conflict"]}'><span class="cm"># Complete the merge with a descriptive commit</span>
 <span class="ca">git commit -m "Merge conflict/branch-a: resolve PORT conflict, keep env-based PORT"</span>
 
 <span class="cm"># View the final graph</span>
@@ -1164,7 +1164,7 @@ All conflicts fixed but you are still merging.
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal &mdash; clean up both conflict branches</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git checkout main</span>
+        <pre data-replay='{"do": "bash", "expect": ["* main"]}'><span class="ca">git checkout main</span>
 <span class="cm"># These practice branches were never merged into main, so Git asks you to
 # confirm with -D (force delete). That is correct here: we want to throw them away.</span>
 <span class="ca">git branch -D conflict/branch-a</span>
@@ -1205,14 +1205,14 @@ All conflicts fixed but you are still merging.
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">cd ~/cloudeats-app</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">cd ~/cloudeats-app</span>
 <span class="ca">mkdir -p docs</span>
 <span class="ca">git checkout -b feature/github-pages</span></pre>
       </div>
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">docs/index.html &mdash; create this file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="cm">&lt;!-- Save as docs/index.html --&gt;</span>
+        <pre data-replay='{"do": "write", "files": ["docs/index.html"]}'><span class="cm">&lt;!-- Save as docs/index.html --&gt;</span>
 <span class="cv">&lt;!DOCTYPE html&gt;</span>
 <span class="cv">&lt;html lang="en"&gt;</span>
 <span class="cv">&lt;head&gt;</span>
@@ -1252,7 +1252,7 @@ All conflicts fixed but you are still merging.
 
       <div class="code-block">
         <div class="code-hd"><span class="code-lang">terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-        <pre><span class="ca">git add docs/index.html</span>
+        <pre data-replay='{"do": "bash"}'><span class="ca">git add docs/index.html</span>
 <span class="ca">git commit -m "docs: Add GitHub Pages portfolio site in docs/"</span>
 <span class="ca">git push -u origin feature/github-pages</span></pre>
       </div>

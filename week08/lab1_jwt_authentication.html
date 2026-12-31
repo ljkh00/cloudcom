@@ -279,7 +279,7 @@ strong{color:var(--text);}
           </div>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl http://localhost:8000/api/users/1
+            <pre data-replay='{"do": "bash", "expect": ["{"], "wait": "http://localhost:8000/health"}'>curl http://localhost:8000/api/users/1
 curl http://localhost:8000/api/orders/user/1</pre>
           </div>
           <div class="expected-output">
@@ -315,7 +315,7 @@ curl http://localhost:8000/api/orders/user/1</pre>
           <p>The JWT secret signs every token. Anyone who learns it can forge a token for any user, so it must never be in your code or in Git. In Lab 7.1 you created a <code>.env</code> file in the project root and gitignored it. We reuse it.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app
+            <pre data-replay='{"do": "bash", "expect": [".env"]}'>cd ~/cloudeats-app
 cat .env
 git check-ignore -v .env</pre>
           </div>
@@ -342,7 +342,7 @@ MYSQL_DATABASE=...
           <p>Generate a random 256-bit secret and append it to <code>.env</code>. Do not type your own phrase — predictable secrets can be guessed.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>printf &#x27;\nJWT_SECRET=%s\nJWT_EXPIRES_IN=24h\n&#x27; &quot;$(openssl rand -hex 32)&quot; &gt;&gt; .env
+            <pre data-replay='{"do": "bash", "expect": ["JWT_SECRET="]}'>printf &#x27;\nJWT_SECRET=%s\nJWT_EXPIRES_IN=24h\n&#x27; &quot;$(openssl rand -hex 32)&quot; &gt;&gt; .env
 grep JWT .env</pre>
           </div>
           <div class="expected-output">
@@ -366,17 +366,17 @@ JWT_EXPIRES_IN=24h</div>
           <p>Compose reads <code>.env</code> and passes values to containers. Two services need the secret: <strong>user-service</strong> (signs tokens) and <strong>api-gateway</strong> (verifies them). Add the highlighted lines to the <code>environment:</code> block of each. Keep everything else as it is.</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">docker-compose.yml — add to user-service → environment:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}
+            <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"after": "^      DB_NAME:", "nth": 1}}'>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}</pre>
           </div>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">docker-compose.yml — add to api-gateway → environment:</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}</pre>
+            <pre data-replay='{"do": "edit", "files": ["docker-compose.yml"], "edit": {"after": "ORDER_SERVICE_URL:"}}'>      JWT_SECRET:     ${JWT_SECRET:?Set JWT_SECRET in .env}</pre>
           </div>
           <p>Check the file is still valid:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker compose config --quiet &amp;&amp; echo &quot;compose file OK&quot;</pre>
+            <pre data-replay='{"do": "bash", "expect": ["compose file OK"]}'>docker compose config --quiet &amp;&amp; echo &quot;compose file OK&quot;</pre>
           </div>
           <div class="expected-output">
             <div class="eo-label">✅ Expected</div>
@@ -412,7 +412,7 @@ JWT_EXPIRES_IN=24h</div>
           <p>Only the user-service needs this package, because only it creates tokens. (The gateway gets its own copy in Part 3.)</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app/services/user-service
+            <pre data-replay='{"do": "bash"}'>cd ~/cloudeats-app/services/user-service
 npm install jsonwebtoken</pre>
           </div>
           <div class="expected-output">
@@ -441,7 +441,7 @@ found 0 vulnerabilities</div>
           <p><strong>Edit A</strong> — at the top, below the existing <code>require</code> lines, import the library and refuse to start without a secret:</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">src/server.js — top of file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>const express = require(&#x27;express&#x27;);
+            <pre data-replay='{"do": "edit", "files": ["services/user-service/src/server.js"], "edit": {"lines": "5-11", "after": "^const cors "}}'>const express = require(&#x27;express&#x27;);
 const mysql   = require(&#x27;mysql2/promise&#x27;);
 const bcrypt  = require(&#x27;bcrypt&#x27;);
 const cors    = require(&#x27;cors&#x27;);
@@ -456,7 +456,7 @@ if (!process.env.JWT_SECRET) {
           <p><strong>Edit B</strong> — in <code>POST /api/auth/login</code>, find the comment <code>// Week 8 will return a JWT here instead</code>. Replace that comment and the <code>res.json({...})</code> below it with:</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">src/server.js — login route, after bcrypt.compare() succeeds</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>    // Payload = who this user is. Never put password data in a token.
+            <pre data-replay='{"do": "edit", "files": ["services/user-service/src/server.js"], "edit": {"replace": "Week 8 will return a JWT", "until": "^    \\}\\);"}}'>    // Payload = who this user is. Never put password data in a token.
     const token = jwt.sign(
       { userId: user.id, email: user.email, name: user.full_name },
       process.env.JWT_SECRET,
@@ -505,13 +505,13 @@ if (!process.env.JWT_SECRET) {
           <p>The gateway is where tokens get checked, so it needs the library too.</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>cd ~/cloudeats-app/services/api-gateway
+            <pre data-replay='{"do": "bash"}'>cd ~/cloudeats-app/services/api-gateway
 npm install jsonwebtoken</pre>
           </div>
           <p>Then add the import and the same fail-fast check at the top of <code>src/server.js</code>:</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">src/server.js — api-gateway, top of file</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>const jwt = require(&#x27;jsonwebtoken&#x27;);           // ← NEW
+            <pre data-replay='{"do": "edit", "files": ["services/api-gateway/src/server.js"], "edit": {"after": "createProxyMiddleware \\}"}}'>const jwt = require(&#x27;jsonwebtoken&#x27;);           // ← NEW
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -531,7 +531,7 @@ if (!JWT_SECRET) {
           <p>Add these two functions to the <strong>gateway</strong> <code>server.js</code>, above the route table. <code>authenticateToken</code> proves <em>who</em> you are. <code>requireSelf</code> checks you are only asking for <em>your own</em> data.</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">api-gateway/src/server.js — add before the routes</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>// ── 1. Who are you? Verify the JWT ──
+            <pre data-replay='{"do": "edit", "files": ["services/api-gateway/src/server.js"], "edit": {"before": "^// ══", "nth": 1}}'>// ── 1. Who are you? Verify the JWT ──
 function authenticateToken(req, res, next) {
   const authHeader = req.headers[&#x27;authorization&#x27;];
   const token      = authHeader &amp;&amp; authHeader.split(&#x27; &#x27;)[1];
@@ -588,7 +588,7 @@ function requireSelf(req, res, next) {
           <p>Replace the route table from Lab 5.2 with this one. Order matters: Express uses the first match, so the specific <code>/api/orders/user/:userId</code> rule comes before the general <code>/api/orders</code> rule.</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">api-gateway/src/server.js — route table</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>// Public
+            <pre data-replay='{"do": "edit", "files": ["services/api-gateway/src/server.js"], "edit": {"replace": "^// ── User Service", "until": "^app\\.use\\(&#39;/api/orders&#39;"}}'>// Public
 app.use(&#x27;/api/auth&#x27;, proxy(SERVICES.user));    // register + login
 app.use(&#x27;/api/menu&#x27;, proxy(SERVICES.menu));    // anyone may browse
 
@@ -630,7 +630,7 @@ app.use(&#x27;/api/orders&#x27;,              authenticateToken, proxy(SERVICES.
           <p><code>POST /api/orders</code> carries no user id in the URL, and the client must not be allowed to choose one in the body (otherwise user 1 could place orders as user 2). The order-service now takes the identity from the header the gateway set. In <code>services/order-service/src/server.js</code>, in <code>POST /api/orders</code>, replace the first lines:</p>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">order-service/src/server.js — POST /api/orders</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>  // BEFORE
+            <pre data-replay='{"do": "edit", "files": ["services/order-service/src/server.js"], "edit": {"lines": "7-11", "replace": "const userId = Number\\(req\\.body\\.userId\\)", "until": "^  \\}"}}'>  // BEFORE
   // const userId = Number(req.body.userId);
   // if (!userId) {
   //   return res.status(400).json({ error: &#x27;userId is required&#x27; });
@@ -652,13 +652,13 @@ app.use(&#x27;/api/orders&#x27;,              authenticateToken, proxy(SERVICES.
           <div class="step-title">Close the back door — check no service port is published</div>
         </div>
         <div class="step-body">
-          <p>If a service publishes a host port, anyone who calls it directly (for example <code>localhost:3003</code>) skips the gateway, skips the token check, and can send a fake <code>x-user-id</code>. The compose file you wrote in Lab 7.1 should publish <strong>only</strong> the gateway. Check it, and remove any <code>ports:</code> from <strong>user-service, menu-service and order-service</strong> if you find them (for example, a leftover from Lab 5.1).</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre>docker compose ps --format 'table {{.Name}}\t{{.Ports}}'</pre></div><div class="expected-output"><div class="eo-label">✅ Expected — only the gateway shows <code>0.0.0.0:8000-&gt;8000</code>; the others show just <code>3001/tcp</code> etc.</div><div class="eo-body">NAME                      PORTS
+          <p>If a service publishes a host port, anyone who calls it directly (for example <code>localhost:3003</code>) skips the gateway, skips the token check, and can send a fake <code>x-user-id</code>. The compose file you wrote in Lab 7.1 should publish <strong>only</strong> the gateway. Check it, and remove any <code>ports:</code> from <strong>user-service, menu-service and order-service</strong> if you find them (for example, a leftover from Lab 5.1).</p><div class="code-block"><div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div><pre data-replay='{"do": "bash", "expect": ["cloudeats-api-gateway"], "in": "."}'>docker compose ps --format 'table {{.Name}}\t{{.Ports}}'</pre></div><div class="expected-output"><div class="eo-label">✅ Expected — only the gateway shows <code>0.0.0.0:8000-&gt;8000</code>; the others show just <code>3001/tcp</code> etc.</div><div class="eo-body">NAME                      PORTS
 cloudeats-api-gateway     0.0.0.0:8000-&gt;8000/tcp
 cloudeats-user-service    3001/tcp
 ...</div></div>
           <div class="code-block">
             <div class="code-header"><span class="file-chip">docker-compose.yml — only if you found published ports on these services</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>    # ports:
+            <pre data-replay='{"skip": "only if ports were left open"}'>    # ports:
     #   - &quot;3001:3001&quot;      ← remove for user-service  (3002 menu, 3003 order likewise)</pre>
           </div>
           <div class="callout blue">
@@ -681,7 +681,7 @@ cloudeats-user-service    3001/tcp
           <p>Rebuild only what changed, then check the ports:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal — from ~/cloudeats-app</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>docker compose up -d --build user-service order-service api-gateway
+            <pre data-replay='{"do": "bash"}'>docker compose up -d --build user-service order-service api-gateway
 docker compose ps</pre>
           </div>
           <div class="expected-output">
@@ -719,7 +719,7 @@ cloudeats-order-service   Up        3003/tcp
           <p>Protected routes with no token must return 401. The public menu must still work:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl -i http://localhost:8000/api/users/1
+            <pre data-replay='{"do": "bash", "expect": ["401 Unauthorized", "menu: 200"], "wait": "http://localhost:8000/api/menu"}'>curl -i http://localhost:8000/api/users/1
 curl -i http://localhost:8000/api/orders/user/1
 curl -s -o /dev/null -w &quot;menu: %{http_code}\n&quot; http://localhost:8000/api/menu</pre>
           </div>
@@ -746,7 +746,7 @@ menu: 200</div>
           <p>Create a test account (skip if it already exists) and log in. The commands save the token and your user id into shell variables:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre>curl -s -X POST http://localhost:8000/api/auth/register \
+            <pre data-replay='{"do": "bash", "expect": ["Login successful", "token=eyJ"]}'>curl -s -X POST http://localhost:8000/api/auth/register \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;full_name&quot;:&quot;JWT Tester&quot;,&quot;email&quot;:&quot;jwt@cloudeats.com&quot;,&quot;password&quot;:&quot;Test1234&quot;}&#x27;
 
@@ -788,7 +788,7 @@ id=4  token=eyJhbGciOiJIUzI1NiIs...</div>
           <p>Send the token in the <code>Authorization</code> header, with the word <code>Bearer</code> and a space before it:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre># Your own data → 200
+            <pre data-replay='{"do": "bash", "expect": ["200 OK", "403 Forbidden", "Order placed"]}'># Your own data → 200
 curl -i http://localhost:8000/api/users/$MYID -H &quot;Authorization: Bearer $TOKEN&quot;
 curl -s http://localhost:8000/api/orders/user/$MYID -H &quot;Authorization: Bearer $TOKEN&quot;
 
@@ -830,7 +830,7 @@ curl -s -X POST http://localhost:8000/api/orders \
           <p>Two attacks that must fail: a tampered token, and bypassing the gateway:</p>
           <div class="code-block">
             <div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this,event)">Copy</button></div>
-            <pre># Tampered token (one extra character) → 401
+            <pre data-replay='{"do": "bash", "expect": ["401 Unauthorized"], "fails": true}'># Tampered token (one extra character) → 401
 curl -i http://localhost:8000/api/users/$MYID -H &quot;Authorization: Bearer ${TOKEN}x&quot;
 
 # Skip the gateway → connection refused

@@ -1,0 +1,51 @@
+name: Lab replay
+
+on:
+  pull_request:
+    paths: ['week*/lab*', 'checks/**', '.github/workflows/replay.yml']
+  schedule:
+    - cron: '0 22 * * 0'      # Monday 6 AM in Malaysia: catches new package releases that break old labs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Do Weeks 1 to 9 in order
+        run: python3 checks/replay_labs.py
+
+  report:
+    # Nobody is watching the weekly run, so open an issue when it fails
+    needs: replay
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Weekly lab replay failed
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "Failed again: $RUN"
+          else gh issue create --title "$TITLE" --body "A lab step no longer works. Details: $RUN"; fi

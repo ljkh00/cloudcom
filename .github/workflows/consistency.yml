@@ -24,3 +24,6 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 checks/check_course.py --app .cloudeatsapp --impact "$BASE"
+      - name: Check that every lab code block has a replay tag
+        if: always()
+        run: python3 checks/replay_labs.py --list
