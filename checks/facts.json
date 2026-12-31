@@ -1,0 +1,19 @@
+{
+  "_help": "Names and versions the whole course must agree on. Change a value here first, then fix every page the check lists.",
+  "project_folder": "cloudeats-app",
+  "versions": {
+    "node": "22-alpine",
+    "mysql": "8.4",
+    "mongo": "7",
+    "redis": "8-alpine",
+    "actions/checkout": "v5",
+    "actions/setup-node": "v5"
+  },
+  "volumes_from_week07": ["mysql_data", "mongo_data", "redis_data"],
+  "accounts_that_should_fail_to_log_in": ["nobody@example.com"],
+  "must_be_in_labs_and_app": [
+    "allowPublicKeyRetrieval",
+    "--retry-all-errors",
+    "SET NAMES utf8mb4"
+  ]
+}

@@ -747,7 +747,8 @@
   database: process.env.<span class="cv">DB_NAME</span>,      <span class="cm">// 'cloudeats_db'</span>
   waitForConnections: <span class="cc">true</span>,
   connectionLimit: <span class="cc">10</span>,
-  queueLimit: <span class="cc">0</span>
+  queueLimit: <span class="cc">0</span>,
+  allowPublicKeyRetrieval: <span class="cc">true</span>  <span class="cm">// needed by mysql2 3.26+ to log in to MySQL 8.4 (lab network only)</span>
 });
 
 module.exports = pool;</pre>

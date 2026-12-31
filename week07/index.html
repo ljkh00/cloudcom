@@ -472,7 +472,7 @@ mysql -e "GRANT ALL ON cloudeats.* TO..."      <span class="ck">MYSQL_DATABASE</
     <div class="concept-card hl-green">
       <span class="cc-icon">&#128190;</span>
       <div class="cc-title">Volumes</div>
-      <div class="cc-body">Named volumes persist data outside the container lifecycle. <code>docker compose down</code> removes containers but <strong>not volumes</strong>. The MySQL database survives. <code>docker compose down -v</code> removes volumes too &mdash; use only when you want a clean slate. Three volumes in CloudEats: <code>mysql-data</code>, <code>redis-data</code>, <code>mongo-data</code>.</div>
+      <div class="cc-body">Named volumes persist data outside the container lifecycle. <code>docker compose down</code> removes containers but <strong>not volumes</strong>. The MySQL database survives. <code>docker compose down -v</code> removes volumes too &mdash; use only when you want a clean slate. Three volumes in CloudEats: <code>mysql_data</code>, <code>redis_data</code>, <code>mongo_data</code>.</div>
       <span class="cc-tag green">Survives down</span>
     </div>
     <div class="concept-card hl-purple">

@@ -101,6 +101,18 @@ Each week folder contains one lecture file (`index.html`) and one or two lab fil
 
 ---
 
+## ✅ Checking a change
+
+Every pull request runs a consistency check across all weeks. Run it yourself before you push:
+
+```bash
+python3 checks/check_course.py --impact origin/main
+```
+
+It fails on versions, folders, containers, accounts, menu categories, volumes or links that don't match across the course. It also lists other pages that use a name you changed. Shared names and versions are in `checks/facts.json`.
+
+---
+
 ## 🛠️ Built with
 
 - Plain HTML, CSS, JavaScript — no framework, no build step, no dependencies
